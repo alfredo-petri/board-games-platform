@@ -121,17 +121,17 @@ test("rejects a manifest that is a symbolic link, even with the approved content
 
 test("rejects a manifest that the packager would not have written", () => {
   const original = readFileSync(join(dir, "manifest.json"))
-  for (const change of [
-    (manifest: any) => (manifest.note = "extra"),
-    (manifest: any) => (manifest.files[0].note = "extra"),
-    (manifest: any) => manifest.files.reverse(),
-    () => {},
-  ]) {
+  const cases: [name: string, change: (manifest: any) => void, canonicalFormat: boolean][] = [
+    ["extra field", (manifest) => (manifest.note = "extra"), true],
+    ["extra field in a file", (manifest) => (manifest.files[0].note = "extra"), true],
+    ["another order", (manifest) => manifest.files.reverse(), true],
+    ["another format", () => {}, false],
+  ]
+  for (const [name, change, canonicalFormat] of cases) {
     writeFileSync(join(dir, "manifest.json"), original)
-    const digest = forge(change)
-    assert.deepEqual(verifyPackage(dir, { ...expected(), manifestSha256: digest }), [
-      "manifest.json: not in the canonical form",
-    ])
+    const digest = forge(change, canonicalFormat)
+    const problems = verifyPackage(dir, { ...expected(), manifestSha256: digest })
+    assert.deepEqual(problems, ["manifest.json: not in the canonical form"], name)
   }
 })
 
