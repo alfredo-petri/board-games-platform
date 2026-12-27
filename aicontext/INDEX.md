@@ -1,0 +1,47 @@
+# Índice de contexto
+
+Abra os guias **Geral** e apenas os do assunto. Precedência: constituição → `AGENTS.md` → guias e specs aprovadas → README. O código mostra o estado atual; uma divergência não revoga a regra aprovada, precisa ser resolvida.
+
+## Catálogo
+
+| Quando consultar | Documento | O que contém |
+| --- | --- | --- |
+| **Geral** | [Constituição](../constitution.md) | Princípios obrigatórios |
+| **Geral** | [Desenvolvimento](desenvolvimento.md) | Fluxo de entrega, revisão, uso da máquina e convenções |
+| Definir limites, contratos ou dados | [Arquitetura](arquitetura.md) | Contextos, processos e adaptadores |
+| Entender ou rever uma escolha | [Decisões](decisoes.md) | Motivo, alternativas e situação |
+| Escrever testes ou mexer na CI | [Testes e CI](testes.md) | O que roda em cada momento, portão e promoção |
+| Implantar ou dimensionar um serviço | [Infraestrutura](infraestrutura.md) | Orçamento do servidor, entrega e isolamento |
+| Distribuir trabalho entre agentes | [Agentes](agentes.md) | Papéis, modelos e revisão |
+| Preparar o repositório e a entrega contínua | [ESP-000](../specs/000-fundacao.md) | Fatias da fundação, contratos e critérios |
+
+## Onde salvar
+
+| Informação | Destino |
+| --- | --- |
+| Regras de uma área do produto | `modulos/<tema>.md` |
+| Contrato local com serviço externo | `integracoes/<servico>.md`, com link para o oficial |
+| Escolha com alternativa relevante | `decisoes.md` |
+| Requisitos e aceite de uma entrega | `../specs/<numero>-<tema>.md` |
+| Uso por jogadores, criadores e SDK | `../docs/`, em inglês, quando houver o que usar |
+| Andamento, contas, cotas, dados do servidor e material privado | Fora deste repositório |
+
+## Como documentar
+
+1. Registre só o que foi confirmado e ajuda uma tarefa futura. Uma definição em um lugar; os outros apontam para ela.
+2. Distinga **implementado**, **aprovado** e **proposto**. Guia descreve o estado atual; o histórico fica no Git.
+3. Interno em português; código, commits, PRs, README e manual em inglês. Arquivos em kebab-case, sem acentos.
+4. Limite de 2.000 palavras por guia ou spec, verificado na CI. Passou disso, divida ou resuma.
+5. Nunca grave segredos, dados pessoais ou configuração privada, nem aponte para `private/`: a CI reprova.
+6. Documento novo entra neste índice e em `PACKAGE_FILES`, em `scripts/package-foundation.mts`.
+
+## Modelo de guia
+
+```md
+# Assunto
+Consulte quando ...
+## Orientação
+Regra, condições e exceções.
+## Como verificar
+Ação e resultado esperado.
+```
