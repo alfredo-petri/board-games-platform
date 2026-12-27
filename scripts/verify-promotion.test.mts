@@ -5,7 +5,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterEach, beforeEach, test } from "node:test"
 
-import { packageFoundation, sha256 } from "./package-foundation.mts"
+import { PACKAGE_FILES, packageFoundation, sha256 } from "./package-foundation.mts"
 import { verifyApproval, verifyDispatch, verifyEnvironment, verifyOrigin, verifyPackage } from "./verify-promotion.mts"
 
 const repository = "owner/repo"
@@ -35,11 +35,14 @@ const environment = {
 
 const approval = { state: "approved", environments: [{ name: "technical-validation" }] }
 
+const files = ["README.md", "docs/guide.md"]
+
 let base: string
+let root: string
 let dir: string
 let manifestSha256: string
 
-const expected = () => ({ repository, sha, manifestSha256 })
+const expected = () => ({ repository, sha, manifestSha256, root, files })
 
 /** Rewrites the manifest and returns its new digest, as an attacker who controls the whole artifact would. */
 function forge(change: (manifest: any) => void): string {
@@ -53,12 +56,12 @@ function forge(change: (manifest: any) => void): string {
 
 beforeEach(() => {
   base = mkdtempSync(join(tmpdir(), "promotion-"))
-  const root = join(base, "repo")
+  root = join(base, "repo")
   dir = join(base, "package")
   mkdirSync(join(root, "docs"), { recursive: true })
   writeFileSync(join(root, "README.md"), "# Readme")
   writeFileSync(join(root, "docs/guide.md"), "# Guide")
-  manifestSha256 = packageFoundation({ root, out: dir, repository, sha, files: ["README.md", "docs/guide.md"] })
+  manifestSha256 = packageFoundation({ root, out: dir, repository, sha, files })
 })
 
 afterEach(() => rmSync(base, { recursive: true, force: true }))
@@ -88,6 +91,32 @@ test("rejects a manifest that is not the approved one, even when consistent with
   writeFileSync(join(dir, "README.md"), "# Changed")
   forge((manifest) => (manifest.files[0].sha256 = sha256(Buffer.from("# Changed"))))
   assert.deepEqual(verifyPackage(dir, expected()), ["manifest.json: SHA-256 differs from the approved one"])
+})
+
+test("rejects a forged package whose new digest was informed as the approved one", () => {
+  writeFileSync(join(dir, "README.md"), "# Changed")
+  const digest = forge((manifest) => (manifest.files[0].sha256 = sha256(Buffer.from("# Changed"))))
+  assert.deepEqual(verifyPackage(dir, { ...expected(), manifestSha256: digest }), [
+    "README.md: content differs from the commit",
+  ])
+})
+
+test("rejects a package that omits or adds files to the authorized list", () => {
+  const problem = ["manifest.json: not the authorized list of files"]
+  assert.deepEqual(verifyPackage(dir, { ...expected(), files: ["README.md"] }), problem)
+  assert.deepEqual(verifyPackage(dir, { ...expected(), files: [...files, "docs/other.md"] }), problem)
+})
+
+test("rejects a file that does not exist in the commit", () => {
+  rmSync(join(root, "README.md"))
+  assert.deepEqual(verifyPackage(dir, expected()), ["README.md: not in the commit"])
+})
+
+test("rejects a manifest that is a symbolic link, even with the approved content", () => {
+  writeFileSync(join(base, "manifest.json"), readFileSync(join(dir, "manifest.json")))
+  rmSync(join(dir, "manifest.json"))
+  symlinkSync(join(base, "manifest.json"), join(dir, "manifest.json"))
+  assert.deepEqual(verifyPackage(dir, expected()), ["manifest.json: not a regular file"])
 })
 
 test("rejects a missing manifest", () => {
@@ -170,14 +199,18 @@ test("requires an approval of this environment and no rejection", () => {
   assert.deepEqual(verifyApproval([approval, { ...approval, state: "rejected" }]), ["approval: rejected"])
 })
 
-function cli(files: { approvals?: unknown; environment?: unknown }, env = {}) {
+/** The command always uses the real list, so the package is built from this repository. */
+function cli(input: { approvals?: unknown; environment?: unknown }, env = {}) {
+  root = join(import.meta.dirname, "..")
+  rmSync(dir, { recursive: true })
+  manifestSha256 = packageFoundation({ root, out: dir, repository, sha, files: PACKAGE_FILES })
   const save = (name: string, content: unknown) => {
     const file = join(base, name)
     writeFileSync(file, JSON.stringify(content))
     return file
   }
-  const args = [dir, save("run.json", run), save("environment.json", files.environment ?? environment)]
-  if (files.approvals) args.push(save("approvals.json", files.approvals))
+  const args = [dir, root, save("run.json", run), save("environment.json", input.environment ?? environment)]
+  if (input.approvals) args.push(save("approvals.json", input.approvals))
   return spawnSync(process.execPath, [join(import.meta.dirname, "verify-promotion.mts"), ...args], {
     encoding: "utf8",
     env: {

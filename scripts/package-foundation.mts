@@ -50,7 +50,8 @@ export function isPackagePath(path: string): boolean {
   )
 }
 
-function readSource(root: string, path: string): Buffer {
+/** Reads a file of the repository, refusing any path that could lead outside it. */
+export function readSource(root: string, path: string): Buffer {
   if (!isPackagePath(path)) throw new Error(`path not allowed: ${path}`)
   const file = join(root, path)
   if (realpathSync(file) !== join(realpathSync(root), path)) throw new Error(`symbolic link: ${path}`)

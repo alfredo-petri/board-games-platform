@@ -43,7 +43,7 @@ O job `package` roda só no push da `main`, depois do portão `ci`. Gera o artef
 - O empacotamento falha com caminho absoluto, `..`, segmento iniciado por ponto, `private/`, arquivo repetido, arquivo ausente, link simbólico em qualquer parte do caminho ou pasta de saída já ocupada.
 - Permissões de arquivo não fazem parte do contrato, porque o artefato do GitHub não as preserva.
 
-O resumo da execução mostra os três valores que identificam o candidato: ID da execução (`run_id`, o número que aparece na URL, não o contador `#`), SHA do commit e SHA-256 do manifesto. Reexecutar a CI do mesmo commit gera o mesmo manifesto, então o candidato continua o mesmo.
+O resumo da execução mostra os três valores que identificam o candidato: ID da execução (`run_id`, o número que aparece na URL, não o contador `#`), SHA do commit e SHA-256 do manifesto. Reexecutar a CI do mesmo commit gera o mesmo manifesto, e o artefato novo substitui o anterior.
 
 ## Contrato da promoção
 
@@ -58,9 +58,12 @@ O workflow `Promotion rehearsal` só tem disparo manual e recebe esses três val
 | Disparo | A partir da `main`, com proteção ativa, na primeira tentativa da execução |
 | Execução de origem | Deste repositório, workflow de CI, push na `main`, concluída com sucesso, com o SHA informado |
 | Manifesto | SHA-256 igual ao informado; formato, repositório e SHA corretos |
-| Arquivos | Conjunto idêntico ao do manifesto, caminhos seguros, sem link simbólico, hashes iguais |
+| Arquivos | Conjunto idêntico ao do manifesto e a `PACKAGE_FILES` da `main` atual; caminhos seguros, sem link simbólico, inclusive no manifesto |
+| Conteúdo | Cada arquivo igual ao do próprio commit, lido em um checkout que nunca é executado |
 | Ambiente | Existe, exige revisor e restringe as branches que podem usá-lo |
 | Aprovação (só em `promote`) | Existe registro `approved` para o ambiente nesta execução e nenhum `rejected` |
+
+O SHA-256 informado identifica o que está sendo aprovado, mas não prova a origem, porque é digitado por quem dispara. A prova é a comparação com o commit. Se `PACKAGE_FILES` mudar, candidatos anteriores deixam de valer: use o pacote mais recente da `main`.
 
 Reexecuções da promoção são recusadas: o histórico de aprovações do GitHub não informa a tentativa, e uma aprovação antiga valeria para a nova. Para tentar de novo, faça outro disparo.
 
@@ -81,7 +84,7 @@ A conferência do ambiente é necessária porque o GitHub cria, sem proteção, 
 | T09 | Job obrigatório falho, cancelado ou pulado | `ci` reprova | GitHub |
 | T10 | Pacote autorizado e íntegro | Manifesto e hashes válidos | Teste e GitHub |
 | T11 | Arquivo proibido ou caminho externo | Empacotamento falha | Teste |
-| T12 | Manifesto adulterado ou SHA divergente | Promoção reprova | Teste e GitHub |
+| T12 | Manifesto adulterado, mesmo com o novo hash informado, ou SHA divergente | Promoção reprova | Teste e GitHub |
 | T13 | Origem incompatível, ambiente sem revisor, reexecução ou falta de aprovação | Promoção reprova | Teste e GitHub |
 | T14 | Candidato íntegro e aprovado | Ensaio conclui sem publicar | GitHub |
 | T15 | Comparação da árvore entregue | `.gitmodules` e o vínculo `private` intactos | Revisão |

@@ -1,8 +1,16 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { lstatSync, readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 import { pathToFileURL } from "node:url"
 
-import { FORMAT_VERSION, MANIFEST, MANIFEST_SUM, isPackagePath, sha256 } from "./package-foundation.mts"
+import {
+  FORMAT_VERSION,
+  MANIFEST,
+  MANIFEST_SUM,
+  PACKAGE_FILES,
+  isPackagePath,
+  readSource,
+  sha256,
+} from "./package-foundation.mts"
 import type { Manifest, Source } from "./package-foundation.mts"
 
 const CI_WORKFLOW = ".github/workflows/ci.yml"
@@ -33,10 +41,27 @@ interface Approval {
 const problemsIn = (checks: [ok: boolean, problem: string][]) =>
   checks.filter(([ok]) => !ok).map(([, problem]) => problem)
 
-export function verifyPackage(dir: string, expected: Source & { manifestSha256: string }): string[] {
-  if (!existsSync(join(dir, MANIFEST))) return [`${MANIFEST}: missing from the package`]
+function sourceDigest(root: string, path: string): string | undefined {
+  try {
+    return sha256(readSource(root, path))
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * The digest identifies what the reviewer approves, but it is typed by whoever starts the promotion.
+ * Origin is proven by comparing every file with `root`, a checkout of the commit itself.
+ */
+export function verifyPackage(
+  dir: string,
+  expected: Source & { manifestSha256: string; root: string; files?: readonly string[] },
+): string[] {
+  const { root, files = PACKAGE_FILES } = expected
+  const stat = lstatSync(join(dir, MANIFEST), { throwIfNoEntry: false })
+  if (!stat) return [`${MANIFEST}: missing from the package`]
+  if (!stat.isFile()) return [`${MANIFEST}: not a regular file`]
   const json = readFileSync(join(dir, MANIFEST))
-  // The digest comes from outside the artifact: whoever can change the files can also change the manifest.
   if (sha256(json) !== expected.manifestSha256) return [`${MANIFEST}: SHA-256 differs from the approved one`]
 
   const manifest: Manifest = JSON.parse(json.toString())
@@ -45,6 +70,10 @@ export function verifyPackage(dir: string, expected: Source & { manifestSha256: 
     [manifest.source.sha === expected.sha, `${MANIFEST}: another commit`],
     [manifest.source.repository === expected.repository, `${MANIFEST}: another repository`],
     [manifest.files.length > 0, `${MANIFEST}: no files`],
+    [
+      JSON.stringify(manifest.files.map(({ path }) => path).sort()) === JSON.stringify([...files].sort()),
+      `${MANIFEST}: not the authorized list of files`,
+    ],
   ])
 
   const entries = readdirSync(dir, { recursive: true, withFileTypes: true }).filter((entry) => !entry.isDirectory())
@@ -66,6 +95,10 @@ export function verifyPackage(dir: string, expected: Source & { manifestSha256: 
     else if (!entry.isFile()) problems.push(`${path}: not a regular file`)
     else if (sha256(readFileSync(join(dir, path))) !== digest) {
       problems.push(`${path}: content differs from the manifest`)
+    } else {
+      const committed = sourceDigest(root, path)
+      if (committed === undefined) problems.push(`${path}: not in the commit`)
+      else if (committed !== digest) problems.push(`${path}: content differs from the commit`)
     }
   }
   for (const path of present.keys()) if (!listed.has(path)) problems.push(`${path}: not in the manifest`)
@@ -119,9 +152,11 @@ export function verifyApproval(approvals: Approval[]): string[] {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const [dir, runFile, environmentFile, approvalsFile] = process.argv.slice(2)
-  if (!dir || !runFile || !environmentFile) {
-    throw new Error("usage: node scripts/verify-promotion.mts <package> <run.json> <environment.json> [approvals.json]")
+  const [dir, root, runFile, environmentFile, approvalsFile] = process.argv.slice(2)
+  if (!dir || !root || !runFile || !environmentFile) {
+    throw new Error(
+      "usage: node scripts/verify-promotion.mts <package> <commit checkout> <run.json> <environment.json> [approvals.json]",
+    )
   }
   const read = (file: string) => JSON.parse(readFileSync(file, "utf8"))
   const env = (name: string) => process.env[name] ?? ""
@@ -132,7 +167,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     ...verifyDispatch(env("GITHUB_REF"), env("GITHUB_REF_PROTECTED"), env("GITHUB_RUN_ATTEMPT")),
     ...verifyOrigin(read(runFile), { ...source, runId: env("RUN_ID") }),
     ...verifyEnvironment(environment),
-    ...verifyPackage(dir, { ...source, manifestSha256: env("MANIFEST_SHA256") }),
+    ...verifyPackage(dir, { ...source, manifestSha256: env("MANIFEST_SHA256"), root }),
     ...(approvalsFile ? verifyApproval(read(approvalsFile)) : []),
   ]
   for (const problem of problems) console.error(problem)

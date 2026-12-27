@@ -71,3 +71,5 @@ jobs:
           path: dist/foundation
           if-no-files-found: error
           retention-days: 7
+          # A re-run of the same commit produces the same package.
+          overwrite: true
