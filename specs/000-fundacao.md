@@ -43,7 +43,7 @@ O job `package` roda só no push da `main`, depois do portão `ci`. Gera o artef
 - O empacotamento falha com caminho absoluto, `..`, segmento iniciado por ponto, `private/`, arquivo repetido, arquivo ausente, link simbólico em qualquer parte do caminho ou pasta de saída já ocupada.
 - Permissões de arquivo não fazem parte do contrato, porque o artefato do GitHub não as preserva.
 
-O resumo da execução mostra os três valores que identificam o candidato: número da execução, SHA e SHA-256 do manifesto.
+O resumo da execução mostra os três valores que identificam o candidato: ID da execução (`run_id`, o número que aparece na URL, não o contador `#`), SHA do commit e SHA-256 do manifesto. Reexecutar a CI do mesmo commit gera o mesmo manifesto, então o candidato continua o mesmo.
 
 ## Contrato da promoção
 
@@ -55,12 +55,14 @@ O workflow `Promotion rehearsal` só tem disparo manual e recebe esses três val
 
 | Verificação | Condição |
 | --- | --- |
-| Disparo | A partir da `main`, com proteção ativa |
+| Disparo | A partir da `main`, com proteção ativa, na primeira tentativa da execução |
 | Execução de origem | Deste repositório, workflow de CI, push na `main`, concluída com sucesso, com o SHA informado |
 | Manifesto | SHA-256 igual ao informado; formato, repositório e SHA corretos |
 | Arquivos | Conjunto idêntico ao do manifesto, caminhos seguros, sem link simbólico, hashes iguais |
 | Ambiente | Existe, exige revisor e restringe as branches que podem usá-lo |
 | Aprovação (só em `promote`) | Existe registro `approved` para o ambiente nesta execução e nenhum `rejected` |
+
+Reexecuções da promoção são recusadas: o histórico de aprovações do GitHub não informa a tentativa, e uma aprovação antiga valeria para a nova. Para tentar de novo, faça outro disparo.
 
 A conferência do ambiente é necessária porque o GitHub cria, sem proteção, um ambiente que não existe. Sem ela, o disparo manual passaria por aprovação. Se quem dispara também puder aprovar, o resumo informa isso: há aprovação explícita, mas não independente.
 
@@ -80,7 +82,7 @@ A conferência do ambiente é necessária porque o GitHub cria, sem proteção, 
 | T10 | Pacote autorizado e íntegro | Manifesto e hashes válidos | Teste e GitHub |
 | T11 | Arquivo proibido ou caminho externo | Empacotamento falha | Teste |
 | T12 | Manifesto adulterado ou SHA divergente | Promoção reprova | Teste e GitHub |
-| T13 | Origem incompatível, ambiente sem revisor ou sem aprovação | Promoção reprova | Teste e GitHub |
+| T13 | Origem incompatível, ambiente sem revisor, reexecução ou falta de aprovação | Promoção reprova | Teste e GitHub |
 | T14 | Candidato íntegro e aprovado | Ensaio conclui sem publicar | GitHub |
 | T15 | Comparação da árvore entregue | `.gitmodules` e o vínculo `private` intactos | Revisão |
 
