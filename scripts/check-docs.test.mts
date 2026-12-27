@@ -62,3 +62,36 @@ test("fails when the index does not exist", () => {
   rmSync(join(root, "aicontext/INDEX.md"))
   assert.throws(() => checkDocs(root), /INDEX\.md/)
 })
+
+test("ignores the private submodule, whatever it contains", () => {
+  write("private/handoff.md", "[Gone](gone.md) [Out](../../secret.md)")
+  assert.deepEqual(checkDocs(root), [])
+})
+
+test("checks a folder named private that is not the submodule", () => {
+  write("aicontext/private/a.md", "[Gone](gone.md)")
+  assert.deepEqual(checkDocs(root), [
+    "aicontext/private/a.md: broken link gone.md",
+    "aicontext/private/a.md: missing from aicontext/INDEX.md",
+  ])
+})
+
+test("reports a public link to private content, present or not", () => {
+  const expected = [
+    "README.md: link to private content private",
+    "README.md: link to private content aicontext/../private/handoff.md#next",
+  ]
+  write("README.md", "[Folder](private) [File](aicontext/../private/handoff.md#next)")
+  assert.deepEqual(checkDocs(root), expected)
+  write("private/handoff.md", "# Handoff")
+  assert.deepEqual(checkDocs(root), expected)
+})
+
+test("checks links with a title, in angle brackets and by reference", () => {
+  write("README.md", '[A](a.md "Title") [B](<b.md>) [C][c]\n\n[c]: private/c.md\n')
+  assert.deepEqual(checkDocs(root), [
+    "README.md: broken link a.md",
+    "README.md: broken link b.md",
+    "README.md: link to private content private/c.md",
+  ])
+})

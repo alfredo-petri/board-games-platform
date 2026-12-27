@@ -1,16 +1,18 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs"
-import { dirname, join, relative, resolve } from "node:path"
+import { dirname, join, relative, resolve, sep } from "node:path"
 import { pathToFileURL } from "node:url"
 
 const INDEX = "aicontext/INDEX.md"
 const WORD_LIMIT = 2000
 const IGNORED = new Set([".git", "node_modules", "target", "dist"])
+const PRIVATE = "private"
 
 function markdownFiles(root: string): string[] {
   const walk = (dir: string): string[] =>
     readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
       if (IGNORED.has(entry.name)) return []
       const path = join(dir, entry.name)
+      if (relative(root, path) === PRIVATE) return []
       if (entry.isDirectory()) return walk(path)
       return entry.name.endsWith(".md") ? [relative(root, path)] : []
     })
@@ -19,7 +21,9 @@ function markdownFiles(root: string): string[] {
 
 function relativeLinks(markdown: string): string[] {
   const prose = markdown.replace(/^```[\s\S]*?^```/gm, "").replace(/`[^`\n]*`/g, "")
-  return [...prose.matchAll(/\]\(([^)\s]+)\)/g)]
+  const inline = prose.matchAll(/\]\(<?([^)\s>]+)>?(?:\s+["'][^)]*)?\)/g)
+  const references = prose.matchAll(/^\[[^\]^][^\]]*\]:\s*<?([^\s>]+)>?/gm)
+  return [...inline, ...references]
     .map((match) => match[1])
     .filter((link) => !/^([a-z][a-z+.-]*:|#)/i.test(link))
 }
@@ -37,7 +41,8 @@ export function checkDocs(root: string): string[] {
 
     for (const link of relativeLinks(content)) {
       const path = target(file, link)
-      if (path.startsWith("..")) problems.push(`${file}: link leaves the repository ${link}`)
+      if (path.split(sep)[0] === PRIVATE) problems.push(`${file}: link to private content ${link}`)
+      else if (path.startsWith("..")) problems.push(`${file}: link leaves the repository ${link}`)
       else if (!existsSync(join(root, path))) problems.push(`${file}: broken link ${link}`)
     }
 
