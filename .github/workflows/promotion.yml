@@ -1,0 +1,81 @@
+name: Promotion rehearsal
+run-name: Promotion rehearsal of CI run ${{ inputs.run_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: ID of the CI run on main that built the package (the number in its URL)
+        required: true
+        type: string
+      sha:
+        description: Full commit SHA of the candidate
+        required: true
+        type: string
+      manifest_sha256:
+        description: SHA-256 of the manifest, from the summary of the CI run
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: promotion
+  cancel-in-progress: false
+env:
+  RUN_ID: ${{ inputs.run_id }}
+  SHA: ${{ inputs.sha }}
+  MANIFEST_SHA256: ${{ inputs.manifest_sha256 }}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, submodules: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, package-manager-cache: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # Only compared with the package, never executed.
+        with: { ref: "${{ inputs.sha }}", path: candidate, persist-credentials: false, submodules: false }
+      - name: Fetch the candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$SHA" =~ ^[0-9a-f]{40}$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" > "$RUNNER_TEMP/run.json"
+          gh api "repos/$GH_REPO/environments/technical-validation" > "$RUNNER_TEMP/environment.json"
+          gh run download "$RUN_ID" --name "foundation-$SHA" --dir "$RUNNER_TEMP/package"
+      - name: Verify origin, integrity and approval rules
+        run: >-
+          node scripts/verify-promotion.mts "$RUNNER_TEMP/package" candidate "$RUNNER_TEMP/run.json"
+          "$RUNNER_TEMP/environment.json" >> "$GITHUB_STEP_SUMMARY"
+  promote:
+    needs: [verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Waits for a required reviewer. Without a deployment record, because nothing is deployed.
+    environment:
+      name: technical-validation
+      deployment: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, submodules: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, package-manager-cache: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # Only compared with the package, never executed.
+        with: { ref: "${{ inputs.sha }}", path: candidate, persist-credentials: false, submodules: false }
+      - name: Fetch the candidate and the approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" > "$RUNNER_TEMP/run.json"
+          gh api "repos/$GH_REPO/environments/technical-validation" > "$RUNNER_TEMP/environment.json"
+          gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/approvals" > "$RUNNER_TEMP/approvals.json"
+          gh run download "$RUN_ID" --name "foundation-$SHA" --dir "$RUNNER_TEMP/package"
+      - name: Verify again, with the approval
+        run: >-
+          node scripts/verify-promotion.mts "$RUNNER_TEMP/package" candidate "$RUNNER_TEMP/run.json"
+          "$RUNNER_TEMP/environment.json" "$RUNNER_TEMP/approvals.json" >> "$GITHUB_STEP_SUMMARY"
