@@ -45,10 +45,10 @@ let manifestSha256: string
 const expected = () => ({ repository, sha, manifestSha256, root, files })
 
 /** Rewrites the manifest and returns its new digest, as an attacker who controls the whole artifact would. */
-function forge(change: (manifest: any) => void): string {
+function forge(change: (manifest: any) => void, canonical = false): string {
   const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"))
   change(manifest)
-  const json = Buffer.from(JSON.stringify(manifest))
+  const json = Buffer.from(canonical ? `${JSON.stringify(manifest, null, 2)}\n` : JSON.stringify(manifest))
   writeFileSync(join(dir, "manifest.json"), json)
   writeFileSync(join(dir, "manifest.sha256"), `${sha256(json)}  manifest.json\n`)
   return sha256(json)
@@ -95,7 +95,7 @@ test("rejects a manifest that is not the approved one, even when consistent with
 
 test("rejects a forged package whose new digest was informed as the approved one", () => {
   writeFileSync(join(dir, "README.md"), "# Changed")
-  const digest = forge((manifest) => (manifest.files[0].sha256 = sha256(Buffer.from("# Changed"))))
+  const digest = forge((manifest) => (manifest.files[0].sha256 = sha256(Buffer.from("# Changed"))), true)
   assert.deepEqual(verifyPackage(dir, { ...expected(), manifestSha256: digest }), [
     "README.md: content differs from the commit",
   ])
@@ -117,6 +117,22 @@ test("rejects a manifest that is a symbolic link, even with the approved content
   rmSync(join(dir, "manifest.json"))
   symlinkSync(join(base, "manifest.json"), join(dir, "manifest.json"))
   assert.deepEqual(verifyPackage(dir, expected()), ["manifest.json: not a regular file"])
+})
+
+test("rejects a manifest that the packager would not have written", () => {
+  const original = readFileSync(join(dir, "manifest.json"))
+  for (const change of [
+    (manifest: any) => (manifest.note = "extra"),
+    (manifest: any) => (manifest.files[0].note = "extra"),
+    (manifest: any) => manifest.files.reverse(),
+    () => {},
+  ]) {
+    writeFileSync(join(dir, "manifest.json"), original)
+    const digest = forge(change)
+    assert.deepEqual(verifyPackage(dir, { ...expected(), manifestSha256: digest }), [
+      "manifest.json: not in the canonical form",
+    ])
+  }
 })
 
 test("rejects a missing manifest", () => {

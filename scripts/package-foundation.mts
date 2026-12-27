@@ -40,6 +40,18 @@ export interface Manifest {
 
 export const sha256 = (content: Buffer) => createHash("sha256").update(content).digest("hex")
 
+/** The single byte representation of a package: fixed fields, sorted paths. */
+export function manifestJson({ repository, sha }: Source, files: Manifest["files"]): Buffer {
+  const manifest: Manifest = {
+    formatVersion: FORMAT_VERSION,
+    source: { repository, sha },
+    files: files
+      .map(({ path, sha256 }) => ({ path, sha256 }))
+      .sort((a, b) => (a.path < b.path ? -1 : 1)),
+  }
+  return Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`)
+}
+
 /** Relative, without hidden segments, `..`, private content or the names used by the package itself. */
 export function isPackagePath(path: string): boolean {
   return (
@@ -69,7 +81,7 @@ export function packageFoundation(
   if (files.length === 0) throw new Error("no files to package")
   if (new Set(files).size !== files.length) throw new Error("duplicate path in the list of files")
 
-  const contents = [...files].sort().map((path) => ({ path, content: readSource(root, path) }))
+  const contents = files.map((path) => ({ path, content: readSource(root, path) }))
 
   mkdirSync(out, { recursive: true })
   if (readdirSync(out).length > 0) throw new Error(`output folder is not empty: ${out}`)
@@ -78,12 +90,10 @@ export function packageFoundation(
     writeFileSync(join(out, path), content)
   }
 
-  const manifest: Manifest = {
-    formatVersion: FORMAT_VERSION,
-    source: { repository, sha },
-    files: contents.map(({ path, content }) => ({ path, sha256: sha256(content) })),
-  }
-  const json = Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`)
+  const json = manifestJson(
+    { repository, sha },
+    contents.map(({ path, content }) => ({ path, sha256: sha256(content) })),
+  )
   const digest = sha256(json)
   writeFileSync(join(out, MANIFEST), json)
   writeFileSync(join(out, MANIFEST_SUM), `${digest}  ${MANIFEST}\n`)

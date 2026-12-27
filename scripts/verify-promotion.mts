@@ -8,6 +8,7 @@ import {
   MANIFEST_SUM,
   PACKAGE_FILES,
   isPackagePath,
+  manifestJson,
   readSource,
   sha256,
 } from "./package-foundation.mts"
@@ -102,6 +103,9 @@ export function verifyPackage(
     }
   }
   for (const path of present.keys()) if (!listed.has(path)) problems.push(`${path}: not in the manifest`)
+  if (problems.length === 0 && !json.equals(manifestJson(expected, manifest.files))) {
+    problems.push(`${MANIFEST}: not in the canonical form`)
+  }
   return problems
 }
 

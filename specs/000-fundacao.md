@@ -57,7 +57,7 @@ O workflow `Promotion rehearsal` só tem disparo manual e recebe esses três val
 | --- | --- |
 | Disparo | A partir da `main`, com proteção ativa, na primeira tentativa da execução |
 | Execução de origem | Deste repositório, workflow de CI, push na `main`, concluída com sucesso, com o SHA informado |
-| Manifesto | SHA-256 igual ao informado; formato, repositório e SHA corretos |
+| Manifesto | SHA-256 igual ao informado; formato, repositório e SHA corretos; bytes idênticos aos que o empacotador geraria |
 | Arquivos | Conjunto idêntico ao do manifesto e a `PACKAGE_FILES` da `main` atual; caminhos seguros, sem link simbólico, inclusive no manifesto |
 | Conteúdo | Cada arquivo igual ao do próprio commit, lido em um checkout que nunca é executado |
 | Ambiente | Existe, exige revisor e restringe as branches que podem usá-lo |
