@@ -17,6 +17,9 @@ export const PACKAGE_FILES: readonly string[] = [
   "aicontext/decisoes.md",
   "aicontext/desenvolvimento.md",
   "aicontext/infraestrutura.md",
+  "aicontext/modulos/criacao.md",
+  "aicontext/modulos/mesa.md",
+  "aicontext/modulos/permissoes.md",
   "aicontext/testes.md",
   "constitution.md",
   "package.json",
@@ -25,6 +28,9 @@ export const PACKAGE_FILES: readonly string[] = [
   "scripts/package-foundation.mts",
   "scripts/verify-promotion.mts",
   "specs/000-fundacao.md",
+  "specs/001-cenarios-criar.md",
+  "specs/001-cenarios-jogar.md",
+  "specs/001-piloto.md",
 ]
 
 export interface Source {

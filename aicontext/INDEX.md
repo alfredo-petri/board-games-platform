@@ -14,6 +14,12 @@ Abra os guias **Geral** e apenas os do assunto. Precedência: constituição →
 | Implantar ou dimensionar um serviço | [Infraestrutura](infraestrutura.md) | Orçamento do servidor, entrega e isolamento |
 | Distribuir trabalho entre agentes | [Agentes](agentes.md) | Papéis, modelos e revisão |
 | Preparar o repositório e a entrega contínua | [ESP-000](../specs/000-fundacao.md) | Fatias da fundação, contratos e critérios |
+| Começar qualquer entrega do piloto | [ESP-001](../specs/001-piloto.md) | Recorte, vocabulário, jornadas, pendências e rastreabilidade |
+| Especificar ou testar sala, partida e replay | [Cenários de Jogar](../specs/001-cenarios-jogar.md) | J01 a J13 |
+| Especificar ou testar autoria, revisão, IA e acessibilidade | [Cenários de Criar e transversais](../specs/001-cenarios-criar.md) | C01 a C11 e T01 a T05 |
+| Decidir quem pode agir ou ver | [Permissões](modulos/permissoes.md) | Matriz por papel, versão e visibilidade; acúmulo de papéis |
+| Trabalhar em autoria, versões, direitos ou publicação | [Criação](modulos/criacao.md) | Modalidades, operações, revisão e assistência de IA |
+| Trabalhar em sala, partida, bots ou simulação | [Mesa](modulos/mesa.md) | Regras de sala, partida, correção, simulação e replay |
 
 ## Onde salvar
 
