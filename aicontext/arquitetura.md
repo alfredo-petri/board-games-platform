@@ -22,8 +22,26 @@ cliente (web ou Electron) ──HTTP/WebSocket──► API Rust ──► Postg
 | Partida | Jogadas, turnos, resultado e visão por assento |
 | Sala | Convites, assentos, presença, chat e mídia |
 | Histórico | Eventos, replay e destaques |
+| Identidade | Sessão de convidado, conta, papéis e revogação |
+| Publicação | Pacote congelado, análise, decisão por versão e destino, audiência e catálogo |
 
-Identidade, social, catálogo, competição e comércio surgem quando uma spec precisar deles. Os contratos da primeira entrega jogável terão spec própria, ainda não escrita neste repositório.
+Identidade e Publicação são propostos pela [ESP-001](../specs/001-piloto.md), que define o piloto. Social, competição e comércio surgem quando uma spec precisar deles.
+
+## Fronteiras do piloto
+
+Proposta da ESP-001. Descreve o que atravessa cada limite; schemas, APIs e formatos ficam para a spec de cada entrega. Quem pode pedir está em [permissões](modulos/permissoes.md).
+
+| Fronteira | Entra | Sai | Quem decide | Em caso de falha | Nunca atravessa |
+| --- | --- | --- | --- | --- | --- |
+| Identidade → todos | Prova de sessão ou conta | Pessoa e papéis vigentes | Identidade | Acesso negado | Credencial |
+| Criação → Partida | Versão validada e permissão de jogar | Versão fixada na partida | Criação valida; Publicação ou aceite do Preview libera | Partida não inicia | Rascunho |
+| Criação → Publicação | Pacote congelado e destino pedido | Análise, decisão e motivo | Pessoa revisora | Bloqueio até nova análise | Outros projetos do autor |
+| Sala → Partida | Pessoas admitidas e seus assentos | Presença e resultado | Sala | Assento preservado conforme P02 | Conversa e mídia |
+| Partida → assento | Ação proposta | Visão filtrada ou recusa | Motor de regras | Estado inalterado | Segredo alheio e sorteio futuro |
+| Partida → Simulação | Estado público e parâmetro liberado | Diferenças privadas | Motor, em cópia | Cópia descartada | Segredos e sorteio reais |
+| Partida → Histórico | Eventos confirmados e versão | Replay filtrado por assento | Histórico | Replay indisponível, sem visão parcial | Conversa. Segredos ficam no histórico protegido e só saem para o assento que os via |
+| Criação ou Partida → IA do titular | Campos confirmados pela pessoa | Proposta ou explicação | Titular envia; validador ou regra confere | Trabalho manual continua | Chave, conversa, segredo alheio e envio automático |
+| Criação → equipe editorial | Conceitos e mecânicas de Preview com aceite vigente, na forma definida por P15 | Registro da seleção e aviso ao autor | Autor, pelo aceite | Sem seleção | Projeto privado e materiais do autor |
 
 ## Regras
 

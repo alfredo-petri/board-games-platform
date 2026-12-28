@@ -17,3 +17,14 @@ Consulte antes de rever uma escolha. Uma decisão substituída aponta para a suc
 | 2026-12-27 | Ensaiar a promoção com um pacote técnico da fundação | Esperar o produto adiaria a prova do controle; publicar algo fictício confundiria ensaio com entrega | Aprovada; [contrato](../specs/000-fundacao.md) |
 | 2026-12-27 | Aprovar a promoção em ambiente protegido do GitHub | O disparo manual sozinho não prova aprovação | Aprovada; configuração pendente |
 | 2026-12-27 | Licenciar à parte um futuro SDK | Criadores precisarão de permissão de uso que a plataforma não concede | Proposta |
+| 2026-12-27 | Duas modalidades de autoria, escolhidas antes da ideia e sem opção marcada | Um termo único ou uma escolha posterior esconderia da pessoa quem pode usar e jogar a criação | Aprovada; [regra](modulos/criacao.md) |
+| 2026-12-27 | Projeto privado não é jogável antes da publicação restrita, nem pelo autor | Liberar só o autor criaria um caminho sem revisão; o custo é a espera, avisada antes | Aprovada; [regra](modulos/criacao.md) |
+| 2026-12-27 | Aprovação humana por versão e por destino | Aprovar o projeto inteiro deixaria passar mudança não examinada | Aprovada; [regra](modulos/criacao.md) |
+| 2026-12-27 | Expedição é o jogo de referência; dados ensinam e cartas são modelo | Só o jogo de dados não provaria blefe, segredo e cooperação | Aprovada; [spec](../specs/001-piloto.md) |
+| 2026-12-27 | Convidado entra sem conta e desconhecido espera admissão | Exigir cadastro atrasa a partida; entrada direta exporia a mesa | Aprovada; [regra](modulos/mesa.md) |
+| 2026-12-27 | Correção por unanimidade, como evento novo | Voltar no tempo devolveria segredo já revelado | Aprovada; [regra](modulos/mesa.md) |
+| 2026-12-27 | IA opcional, só no desktop, com a chave e a iniciativa do titular | Chave no servidor daria à plataforma acesso e custo em nome da pessoa | Aprovada; [regra](modulos/criacao.md) |
+| 2026-12-28 | O que está pendente é negado, e acumular papéis não remove bloqueio | Deixar cada entrega interpretar a lacuna criaria permissões diferentes | Negativa aprovada; regra de acúmulo proposta; [regra](modulos/permissoes.md) |
+| 2026-12-28 | Contextos Identidade e Publicação separados de Sala e Criação | Juntar decisão de acesso à edição facilitaria contornar a revisão | Proposta; [fronteiras](arquitetura.md) |
+
+As decisões de produto ainda sem resposta (P01 a P15) estão na [ESP-001](../specs/001-piloto.md#decisões-pendentes).

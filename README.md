@@ -13,7 +13,7 @@ A platform to create, play and share board games. Describe an idea, try it again
 | Packaging and promotion | Technical rehearsal only: nothing is published or deployed |
 | Platform, SDK and games | Not started |
 
-The planned stack is Rust on the server and TypeScript on the client. See the [specs](specs/000-fundacao.md) for what comes next. Internal documents are written in Portuguese.
+The planned stack is Rust on the server and TypeScript on the client. See the [foundation spec](specs/000-fundacao.md) and the [pilot spec](specs/001-piloto.md), still under review, for what comes next. Internal documents are written in Portuguese.
 
 ## Commands
 

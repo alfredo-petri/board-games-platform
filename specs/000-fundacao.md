@@ -19,7 +19,7 @@ Todo código do produto nasce em um repositório público com CI, documentação
 | F3 | Imagens e testes de navegador na `main` | Proposta |
 | F4 | Entrega no servidor, com volta ao digest anterior | Proposta |
 
-F2 depende da especificação do piloto, que terá spec própria. F3 e F4 acompanham a primeira tela jogável.
+F2 depende do aceite da especificação do piloto, a [ESP-001](001-piloto.md). F3 e F4 acompanham a primeira tela jogável.
 
 ## Requisitos
 
