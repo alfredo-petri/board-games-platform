@@ -71,7 +71,7 @@ Consulte ao especificar ou testar sala, partida, replay ou biblioteca. Faz parte
 - **Dado** uma partida encerrada, **quando** Ana revê uma contestação, **então** versão, eventos e resultado são os originais, na visão do assento dela. Pode pular ou rever o destaque.
 - **Negativa:** anfitrião, autor ou link antigo não ampliam a visão. Conversa, voz e vídeo não aparecem.
 - **Recuperação:** ao recarregar, volta ao mesmo resultado final; movimento reduzido mostra o destaque em texto.
-- **Vê:** o que podia ver na partida e o que a regra revelou. **Não vê:** segredos nunca revelados.
+- **Vê:** o que podia ver na partida e o que a regra revelou. **Não vê:** segredos alheios que não foram revelados ao seu assento.
 - **Situação:** aprovada; outros espectadores em P12, versão suspensa em P07.
 
 ### J09 — Corrigir por unanimidade · #20

@@ -52,11 +52,11 @@ A **equipe editorial** não é um dos papéis de uso: só aparece em M24. Fazer 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | M14 | Criar projeto ou importar ideia | Não | Não | Não | Não | Cond. | Não | Conta e modalidade escolhida antes |
 | M15 | Editar, comparar, desfazer, validar e ver estaticamente | Não | Não | Não | Não | Sim | Não | Só projeto próprio, nas duas modalidades |
-| M16 | Jogar ou executar cenários de Preview | Cond. | Cond. | Cond. | P13 | Cond. | Não | Aceite vigente, versão validada, não submetida nem reprovada (P14), e sala de teste aberta pelo autor; só o autor executa cenários |
+| M16 | Jogar ou executar cenários de Preview | Cond. | Cond. | Cond. | P13 | Cond. | Não | Aceite vigente, versão validada, não submetida nem reprovada (P14). Para jogar, sala de teste aberta pelo autor; só o autor executa cenários |
 | M17 | Jogar ou executar cenários de Projeto privado não publicado | Não | Não | Não | Não | Não | Não | A única exceção é o teste de revisão, em M19 |
 | M18 | Submeter, contestar e reenviar versão | Não | Não | Não | Não | Sim | Não | Só projeto próprio |
 | M19 | Examinar e testar pacote congelado | Não | Não | Não | Não | Não | Cond. | Pacote atribuído. Abrir o conteúdo e testar só após análise satisfatória, em ambiente isolado e auditado; antes, só identificação e motivo do bloqueio |
-| M20 | Aprovar ou reprovar para um destino | Não | Não | Não | Não | Não | Cond. | Mesmo pacote que examinou; projeto próprio: P11. Aprovar só depois de P07 |
+| M20 | Aprovar ou reprovar para um destino | Não | Não | Não | Não | Não | Cond. | Mesmo pacote que examinou; projeto próprio: P11. Aprovar só depois de P07 e, para audiência restrita, também de P06 |
 | M21 | Suspender versão insegura | Não | Não | Não | Não | Não | P07 | — |
 | M22 | Jogar versão em publicação restrita | Cond. | Cond. | Cond. | P13 | Cond. | Não | Pessoa na audiência aprovada, depois de P06 e P07 |
 | M23 | Jogar versão do catálogo | Cond. | Cond. | Cond. | Cond. | Cond. | Cond. | Participante do piloto; bot conforme M06. Versão de autor só depois de P07 |

@@ -107,7 +107,7 @@ Todas cabem ao proprietário. P01 a P10 vieram do planejamento; P11 a P15 surgir
 | P03 | Substituição de ausente por bot e retorno da pessoa | Bot não assume assento de pessoa | #24 |
 | P04 | Efeito da retirada do aceite sobre testes, seleções anteriores e obras iniciadas | Sem nova seleção e sem novo teste | #11, #21 |
 | P05 | Mudança explícita de modalidade | Projeto fica na modalidade escolhida | #11 |
-| P06 | Quem compõe a audiência restrita, inclusive se o autor entra automaticamente | Só quem foi nomeado na aprovação | #22 |
+| P06 | Quem compõe a audiência restrita, inclusive se o autor entra automaticamente | Publicação restrita indisponível | #22 |
 | P07 | Quem suspende uma versão e o efeito em partidas em andamento, histórico e replay | Nenhum papel suspende e nenhuma versão de autor é publicada | #22, #25 |
 | P08 | Prova mínima de cada contestação | Contestação não é implementada | #6 |
 | P09 | Retenção e exclusão de fichas, auditoria e evidências | Sem dados reais | #4, #8 |

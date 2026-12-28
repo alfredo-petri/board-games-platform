@@ -27,7 +27,7 @@ Cada operação produz um resultado e não concede a seguinte.
 | Edição | Rascunho próprio, componentes e parâmetros | Nova revisão do rascunho, reversível | Alterar partida ou versão existente |
 | Validação | `GameSpec` declarativo | Versão válida ou erros por campo | Jogar, publicar ou executar código |
 | Visualização estática | Componentes e regra do rascunho | Imagem da mesa, sem jogadas | Executar turno, sorteio ou efeito |
-| Execução de cenários | Versão validada de Preview e resultados controlados | Caso reproduzível | Rodar Projeto privado não publicado |
+| Execução de cenários | Versão validada e não submetida de Preview (P14), aceite vigente e resultados controlados | Caso reproduzível | Rodar Projeto privado não publicado |
 | Teste de Preview | Versão validada e não submetida (P14), aceite vigente e pessoas admitidas | Partida de teste e resultado na ficha | Catálogo, arquivos livres ou código |
 | Análise | Pacote congelado | Satisfatória, insatisfatória ou inconclusiva | Teste humano, se não for satisfatória |
 | Teste de revisão | Pacote atribuído, com análise satisfatória | Registro do revisor | Acesso antecipado do autor ou de convidados |

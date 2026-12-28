@@ -97,7 +97,7 @@ Consulte ao especificar ou testar autoria, revisão, publicação, assistência,
 ### C11 — Levar e trazer o modelo de cartas · #13, #17, #28
 
 - **Contexto:** Criação. Autor, por editor, SDK ou MCP. M15, M16.
-- **Dado** o modelo de cartas em um Preview, **quando** é exportado, importado e executado com o mesmo cenário, **então** resultado e visibilidade de cada zona são iguais.
+- **Dado** o modelo de cartas em um Preview, **quando** é exportado, importado, validado e executado com o mesmo cenário, **então** resultado e visibilidade de cada zona são iguais.
 - **Negativa:** importar exige conta e modalidade. O arquivo não traz aceite, aprovação nem permissão. Conteúdo inválido ou com código é recusado.
 - **Recuperação:** o erro aponta o item; o projeto existente não muda.
 - **Vê:** a própria exportação. **Não vê:** segredo de partida ou credencial no arquivo.
