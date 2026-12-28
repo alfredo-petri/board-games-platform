@@ -80,7 +80,7 @@ Cada participante rola um dado de seis faces por rodada e soma os resultados. Na
 | E4 | 7 × 7 | A: 6; B: 5 | 13 × 12, sem bônus nem virada |
 | E5 | 4 × 9 | A: 5; B: 6 | 9 × 15: A não tirou seis e B não estava atrás |
 
-A ordem das jogadas não muda quem tem direito ao bônus. Resultados controlados só existem em ambiente de teste.
+Os resultados E1 a E4 vêm do plano aprovado; o texto da regra e E5 são **proposta**, a confirmar no aceite. A ordem das jogadas não muda quem tem direito ao bônus. Resultados controlados só existem em ambiente de teste.
 
 ## Jornadas
 
@@ -98,7 +98,7 @@ A escolha entre **Preview compartilhado com a equipe** e **Projeto privado** vem
 
 ## Decisões pendentes
 
-Todas cabem ao proprietário. P01 a P10 vieram do planejamento; P11 a P14 foram encontradas ao montar a matriz.
+Todas cabem ao proprietário. P01 a P10 vieram do planejamento; P11 a P15 surgiram ao montar e revisar a matriz.
 
 | ID | O que falta decidir | Até decidir | Resolver antes de |
 | --- | --- | --- | --- |
@@ -108,7 +108,7 @@ Todas cabem ao proprietário. P01 a P10 vieram do planejamento; P11 a P14 foram 
 | P04 | Efeito da retirada do aceite sobre testes, seleções anteriores e obras iniciadas | Sem nova seleção e sem novo teste | #11, #21 |
 | P05 | Mudança explícita de modalidade | Projeto fica na modalidade escolhida | #11 |
 | P06 | Quem compõe a audiência restrita, inclusive se o autor entra automaticamente | Só quem foi nomeado na aprovação | #22 |
-| P07 | Quem suspende uma versão e o efeito em partidas em andamento, histórico e replay | Nenhum papel recebe esse poder; publicação não é habilitada | #22, #25 |
+| P07 | Quem suspende uma versão e o efeito em partidas em andamento, histórico e replay | Nenhum papel suspende e nenhuma versão de autor é publicada | #22, #25 |
 | P08 | Prova mínima de cada contestação | Contestação não é implementada | #6 |
 | P09 | Retenção e exclusão de fichas, auditoria e evidências | Sem dados reais | #4, #8 |
 | P10 | Número de revisões independentes para specs de autorização e privacidade | ESP-001 não é aceita | Aceite desta spec |
@@ -116,6 +116,7 @@ Todas cabem ao proprietário. P01 a P10 vieram do planejamento; P11 a P14 foram 
 | P12 | O que vê quem está na sala sem assento | Só a sala, nunca a partida | #14, #25 |
 | P13 | Bots em jogos de autores e voto de bot em correções | Bot só na expedição; mesa com bot não aplica correção | #20, #24 |
 | P14 | Se a versão de Preview submetida ou reprovada continua testável pelo autor | Ninguém a joga, salvo o teste de revisão; outra versão validada segue testável | #18, #21, #22 |
+| P15 | O que a equipe editorial pode abrir em um Preview para selecionar conceitos | Nenhum acesso e nenhuma seleção | #11, #21 |
 
 Mecânicas da expedição ficam para #6, percursos e acessibilidade para #5 e protocolo de avaliação para #4.
 

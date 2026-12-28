@@ -1,6 +1,6 @@
 # Permissões
 
-Consulte ao implementar qualquer ação que dependa de quem pede, da versão ou do que pode ser visto. **Situação: regras do piloto especificadas, nada implementado.** Vocabulário e pendências (P01 a P14) estão na [ESP-001](../../specs/001-piloto.md).
+Consulte ao implementar qualquer ação que dependa de quem pede, da versão ou do que pode ser visto. **Situação: regras do piloto especificadas, nada implementado.** Vocabulário e pendências (P01 a P15) estão na [ESP-001](../../specs/001-piloto.md).
 
 ## Como decidir
 
@@ -26,7 +26,7 @@ A **equipe editorial** não é um dos papéis de uso: só aparece em M24. Fazer 
 
 ## Matriz
 
-**Sim**: permitido. **Cond.**: permitido se a condição da linha for cumprida. **Não**: negado. **Pnn**: pendente, portanto negado até a decisão. Cada coluna considera o papel sozinho.
+**Sim**: permitido. **Cond.**: permitido se a condição da linha for cumprida. **Não**: negado. **Pnn**: pendente, portanto negado até a decisão. Cada coluna considera o papel sozinho. Uma pendência citada na condição nega só o ponto que ela indica, até a decisão.
 
 ### Sala e partida
 
@@ -52,25 +52,27 @@ A **equipe editorial** não é um dos papéis de uso: só aparece em M24. Fazer 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | M14 | Criar projeto ou importar ideia | Não | Não | Não | Não | Cond. | Não | Conta e modalidade escolhida antes |
 | M15 | Editar, comparar, desfazer, validar e ver estaticamente | Não | Não | Não | Não | Sim | Não | Só projeto próprio, nas duas modalidades |
-| M16 | Jogar ou executar cenários de Preview | Cond. | Cond. | Cond. | P13 | Cond. | Não | Aceite vigente, versão validada e sala de teste aberta pelo autor; só o autor executa cenários |
+| M16 | Jogar ou executar cenários de Preview | Cond. | Cond. | Cond. | P13 | Cond. | Não | Aceite vigente, versão validada, não submetida nem reprovada (P14), e sala de teste aberta pelo autor; só o autor executa cenários |
 | M17 | Jogar ou executar cenários de Projeto privado não publicado | Não | Não | Não | Não | Não | Não | A única exceção é o teste de revisão, em M19 |
 | M18 | Submeter, contestar e reenviar versão | Não | Não | Não | Não | Sim | Não | Só projeto próprio |
 | M19 | Examinar e testar pacote congelado | Não | Não | Não | Não | Não | Cond. | Pacote atribuído. Abrir o conteúdo e testar só após análise satisfatória, em ambiente isolado e auditado; antes, só identificação e motivo do bloqueio |
-| M20 | Aprovar ou reprovar para um destino | Não | Não | Não | Não | Não | Cond. | Mesmo pacote que examinou; projeto próprio: P11 |
+| M20 | Aprovar ou reprovar para um destino | Não | Não | Não | Não | Não | Cond. | Mesmo pacote que examinou; projeto próprio: P11. Aprovar só depois de P07 |
 | M21 | Suspender versão insegura | Não | Não | Não | Não | Não | P07 | — |
-| M22 | Jogar versão em publicação restrita | Cond. | Cond. | Cond. | P13 | Cond. | Não | Pessoa na audiência aprovada (P06) |
-| M23 | Jogar versão do catálogo | Cond. | Cond. | Cond. | Cond. | Cond. | Cond. | Participante do piloto; bot conforme M06 |
-| M24 | Selecionar conceito ou mecânica como inspiração | Não | Não | Não | Não | Não | Não | Só equipe editorial, em Preview com aceite vigente e registro da seleção |
+| M22 | Jogar versão em publicação restrita | Cond. | Cond. | Cond. | P13 | Cond. | Não | Pessoa na audiência aprovada, depois de P06 e P07 |
+| M23 | Jogar versão do catálogo | Cond. | Cond. | Cond. | Cond. | Cond. | Cond. | Participante do piloto; bot conforme M06. Versão de autor só depois de P07 |
+| M24 | Selecionar conceito ou mecânica como inspiração | Não | Não | Não | Não | Não | Não | Só equipe editorial, em Preview com aceite vigente e registro da seleção, depois de P15 |
 | M25 | Usar assistência de IA | Não | Não | Cond. | Não | Cond. | Não | Titular, no desktop, com envio confirmado; em grupo, só regras e ações legais |
 
-Convidado sem conta pode experimentar o exemplo de dados oferecido no catálogo (M23).
+Convidado sem conta pode experimentar o exemplo de dados (M23). Proposta: o exemplo de dados e a expedição são da equipe, chegam com as próprias entregas e não dependem de P07; nenhuma versão de autor é publicada antes dessa decisão.
 
 ## Quem pode jogar cada versão
+
+Vale para versões de autores. As linhas de aprovação e suspensão descrevem o funcionamento **depois de P07**; até lá, nenhuma versão chega a esses estados.
 
 | Estado da versão | Preview compartilhado | Projeto privado |
 | --- | --- | --- |
 | Rascunho ou `GameSpec` inválido | Ninguém | Ninguém |
-| Validada | Autor e pessoas admitidas na sala de teste | Ninguém, nem o autor |
+| Validada e não submetida | Com aceite vigente, autor e pessoas admitidas na sala de teste | Ninguém, nem o autor |
 | Congelada, sem análise satisfatória | Ninguém joga essa versão (P14) | Ninguém |
 | Congelada, com análise satisfatória | Só o revisor, no teste de revisão; autor e convidados: P14 | Só o revisor, no teste de revisão |
 | Aprovada para publicação restrita | A audiência aprovada | A audiência aprovada |
@@ -89,7 +91,7 @@ Cada linha vale para uma versão: submeter uma não bloqueia o teste de outra ve
 | Mão, escolha secreta e prova não revelada | O próprio assento | Todos os demais, inclusive anfitrião, autor, revisor e bot |
 | Sorteio futuro | Ninguém | Todos, inclusive bot, simulação e assistência |
 | Rascunho e diagnósticos | Autor | Todos os demais |
-| Projeto em Preview | Autor e equipe editorial; quem testa vê só o jogo | Demais pessoas e catálogo |
+| Projeto em Preview | Autor; quem testa vê só o jogo | Demais pessoas e catálogo; equipe editorial até P15 |
 | Pacote congelado | Autor; revisor atribuído, conforme M19 | Revisor de outro pacote e equipe editorial, se for privado |
 | Motivo da reprovação | Autor e revisor | Demais pessoas |
 | Chave de acesso à IA | Dispositivo do titular | Servidor, equipe, jogos, logs e navegador |
@@ -102,7 +104,8 @@ A filtragem acontece antes de serializar. Vale também para mensagens de erro, t
 | --- | --- | --- |
 | Autor que é anfitrião tenta abrir seu Projeto privado | Negado; a edição continua | M05, M17 |
 | Autor tenta o mesmo pelo SDK ou MCP | Negado, com a mesma explicação | M17 |
-| Autor joga o próprio Preview com amigos | Permitido; vê só o próprio assento | M08, M16 |
+| Autor joga com amigos versão validada e não submetida do próprio Preview | Permitido com aceite vigente; vê só o próprio assento | M08, M16 |
+| Autor joga versão de Preview já submetida ou reprovada | Negado; outra versão validada segue testável nas condições de M16 | M16, P14 |
 | Anfitrião que também joga pede a mão de outro | Negado | M08 |
 | Anfitrião da audiência restrita convida alguém de fora | A pessoa pode entrar na sala, mas a partida dessa versão não inicia com ela | M05, M22 |
 | Revisor abre versão diferente da atribuída | Negado, sem confirmar que ela existe | M19 |

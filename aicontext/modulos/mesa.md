@@ -1,6 +1,6 @@
 # Mesa
 
-Consulte ao trabalhar em sala, partida, informação privada, bots, correção, simulação ou replay. **Situação: regras do piloto especificadas, nada implementado.** Quem pode o quê está em [permissões](permissoes.md); vocabulário e pendências (P01 a P14), na [ESP-001](../../specs/001-piloto.md).
+Consulte ao trabalhar em sala, partida, informação privada, bots, correção, simulação ou replay. **Situação: regras do piloto especificadas, nada implementado.** Quem pode o quê está em [permissões](permissoes.md); vocabulário e pendências (P01 a P15), na [ESP-001](../../specs/001-piloto.md).
 
 ## Sala
 

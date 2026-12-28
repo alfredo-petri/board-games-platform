@@ -27,4 +27,4 @@ Consulte antes de rever uma escolha. Uma decisão substituída aponta para a suc
 | 2026-12-28 | O que está pendente é negado, e acumular papéis não remove bloqueio | Deixar cada entrega interpretar a lacuna criaria permissões diferentes | Negativa aprovada; regra de acúmulo proposta; [regra](modulos/permissoes.md) |
 | 2026-12-28 | Contextos Identidade e Publicação separados de Sala e Criação | Juntar decisão de acesso à edição facilitaria contornar a revisão | Proposta; [fronteiras](arquitetura.md) |
 
-As decisões de produto ainda sem resposta (P01 a P14) estão na [ESP-001](../specs/001-piloto.md#decisões-pendentes).
+As decisões de produto ainda sem resposta (P01 a P15) estão na [ESP-001](../specs/001-piloto.md#decisões-pendentes).

@@ -45,7 +45,7 @@ Consulte ao especificar ou testar sala, partida, replay ou biblioteca. Faz parte
 - **Negativa:** sem terceira rolagem em E2; sem virada em E3 e E4; sem bônus em E5. Fora do ambiente de teste, ninguém escolhe o resultado.
 - **Recuperação:** ao voltar durante a animação, a pessoa vê o placar confirmado, sem nova rolagem.
 - **Vê:** dados e placar, públicos nesse jogo. **Não vê:** rolagem futura.
-- **Situação:** aprovada.
+- **Situação:** aprovados o bônus único, o empate, a virada e E1 a E4; texto completo da regra e E5 são proposta.
 
 ### J06 — Blefar e contestar na expedição · #6, #19
 

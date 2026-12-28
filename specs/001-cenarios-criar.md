@@ -34,7 +34,7 @@ Consulte ao especificar ou testar autoria, revisão, publicação, assistência,
 ### C04 — Testar o Preview com amigos · #21
 
 - **Contexto:** Criação e Sala. Autor e convidados. M05, M16.
-- **Dado** aceite vigente e versão 1 validada, **quando** Lia convida amigos, joga, muda a regra e abre outra partida, **então** a primeira conserva a versão 1 e a nova usa a versão 2 validada.
+- **Dado** aceite vigente e versão 1 validada e não submetida, **quando** Lia convida amigos, joga, muda a regra e abre outra partida, **então** a primeira conserva a versão 1 e a nova usa a versão 2 validada.
 - **Negativa:** aceite ausente, regra inválida, arquivo livre, código ou Projeto privado impedem o teste. O teste não entra no catálogo.
 - **Recuperação:** o rascunho é preservado e o motivo indica o que falta.
 - **Vê:** convidados veem o jogo e a própria visão. **Não vê:** rascunho e ficha, para os convidados; segredo alheio, para a autora.
@@ -65,7 +65,7 @@ Consulte ao especificar ou testar autoria, revisão, publicação, assistência,
 - **Negativa:** ela não aparece no catálogo, e a versão 4 não herda a decisão. Convidado fora da audiência entra na sala, mas não nessa partida.
 - **Recuperação:** o catálogo exige outro pedido e outra decisão humana.
 - **Vê:** a audiência vê o jogo. **Não vê:** demais pessoas não sabem da versão.
-- **Situação:** aprovada; composição da audiência em P06.
+- **Situação:** aprovada; composição da audiência em P06. Indisponível até P06 e P07.
 
 ### C08 — Preservar o que já existe · #9, #17
 
@@ -82,8 +82,8 @@ Consulte ao especificar ou testar autoria, revisão, publicação, assistência,
 - **Dado** um aceite vigente, **quando** Lia o retira, **então** a retirada é registrada e nenhuma nova seleção é possível.
 - **Negativa:** a retirada não apaga dados, não muda a modalidade nem altera o consentimento de pesquisa. Nome, texto, arte e arquivos nunca estiveram incluídos.
 - **Recuperação:** Lia continua editando e consultando a ficha.
-- **Vê:** a autora vê aceites, retiradas e seleções. **Não vê:** a equipe deixa de ter o projeto disponível para seleção.
-- **Situação:** aprovada; testes, seleções e obras anteriores em P04.
+- **Vê:** a autora vê aceites, retiradas e seleções. **Não vê:** a equipe não acessa nada do projeto até P15 e, após a retirada, não o seleciona.
+- **Situação:** aprovada; testes, seleções e obras anteriores em P04, visão da equipe em P15.
 
 ### C10 — Reprovar, contestar, reenviar e suspender · #22
 
@@ -92,7 +92,7 @@ Consulte ao especificar ou testar autoria, revisão, publicação, assistência,
 - **Negativa:** o reenvio não herda análise nem aprovação. Versão suspensa não inicia partida, nem por link antigo.
 - **Recuperação:** a última versão segura aprovada continua disponível.
 - **Vê:** motivo e evidência mínima. **Não vê:** dados de outros projetos ou detalhes que exponham a proteção.
-- **Situação:** aprovada; quem suspende e efeitos em P07, revisor autor em P11.
+- **Situação:** aprovada; quem suspende e efeitos em P07, sem a qual nada é publicado; revisor autor em P11.
 
 ### C11 — Levar e trazer o modelo de cartas · #13, #17, #28
 

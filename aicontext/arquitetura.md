@@ -39,9 +39,9 @@ Proposta da ESP-001. Descreve o que atravessa cada limite; schemas, APIs e forma
 | Sala → Partida | Pessoas admitidas e seus assentos | Presença e resultado | Sala | Assento preservado conforme P02 | Conversa e mídia |
 | Partida → assento | Ação proposta | Visão filtrada ou recusa | Motor de regras | Estado inalterado | Segredo alheio e sorteio futuro |
 | Partida → Simulação | Estado público e parâmetro liberado | Diferenças privadas | Motor, em cópia | Cópia descartada | Segredos e sorteio reais |
-| Partida → Histórico | Eventos confirmados e versão | Replay filtrado por assento | Histórico | Replay indisponível, sem visão parcial | Conversa e segredo não revelado |
+| Partida → Histórico | Eventos confirmados e versão | Replay filtrado por assento | Histórico | Replay indisponível, sem visão parcial | Conversa. Segredos ficam no histórico protegido e só saem para o assento que os via |
 | Criação ou Partida → IA do titular | Campos confirmados pela pessoa | Proposta ou explicação | Titular envia; validador ou regra confere | Trabalho manual continua | Chave, conversa, segredo alheio e envio automático |
-| Criação → equipe editorial | Conceitos e mecânicas de Preview com aceite vigente | Registro da seleção e aviso ao autor | Autor, pelo aceite | Sem seleção | Projeto privado e materiais do autor |
+| Criação → equipe editorial | Conceitos e mecânicas de Preview com aceite vigente, na forma definida por P15 | Registro da seleção e aviso ao autor | Autor, pelo aceite | Sem seleção | Projeto privado e materiais do autor |
 
 ## Regras
 

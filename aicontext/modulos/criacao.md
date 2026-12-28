@@ -1,6 +1,6 @@
 # Criação
 
-Consulte ao trabalhar em autoria, versões, direitos, revisão, publicação ou assistência de IA. **Situação: regras do piloto especificadas, nada implementado.** Quem pode o quê está em [permissões](permissoes.md); vocabulário e pendências (P01 a P14), na [ESP-001](../../specs/001-piloto.md).
+Consulte ao trabalhar em autoria, versões, direitos, revisão, publicação ou assistência de IA. **Situação: regras do piloto especificadas, nada implementado.** Quem pode o quê está em [permissões](permissoes.md); vocabulário e pendências (P01 a P15), na [ESP-001](../../specs/001-piloto.md).
 
 ## Escolha da modalidade
 
@@ -8,7 +8,7 @@ Criar exige conta. Antes de receber texto, arquivo ou importação, a interface 
 
 | | Preview compartilhado com a equipe | Projeto privado |
 | --- | --- | --- |
-| Uso pela equipe | Inspiração comercial não exclusiva, só em conceitos e mecânicas, após aceite explícito | Nenhum reaproveitamento |
+| Uso pela equipe | Inspiração comercial não exclusiva, só em conceitos e mecânicas, após aceite explícito. O que a equipe pode abrir: P15 | Nenhum reaproveitamento |
 | Textos, nomes, arte, código e arquivos do autor | Continuam do autor; o aceite não os inclui | Continuam do autor |
 | Crédito e pagamento | Crédito opcional; sem royalties automáticos, e isso é avisado antes | Não se aplica |
 | Primeira partida | Assim que a versão for validada, com convidados | Só após aprovação humana e publicação restrita, inclusive para o autor |
@@ -28,7 +28,7 @@ Cada operação produz um resultado e não concede a seguinte.
 | Validação | `GameSpec` declarativo | Versão válida ou erros por campo | Jogar, publicar ou executar código |
 | Visualização estática | Componentes e regra do rascunho | Imagem da mesa, sem jogadas | Executar turno, sorteio ou efeito |
 | Execução de cenários | Versão validada de Preview e resultados controlados | Caso reproduzível | Rodar Projeto privado não publicado |
-| Teste de Preview | Versão validada, aceite vigente e pessoas admitidas | Partida de teste e resultado na ficha | Catálogo, arquivos livres ou código |
+| Teste de Preview | Versão validada e não submetida (P14), aceite vigente e pessoas admitidas | Partida de teste e resultado na ficha | Catálogo, arquivos livres ou código |
 | Análise | Pacote congelado | Satisfatória, insatisfatória ou inconclusiva | Teste humano, se não for satisfatória |
 | Teste de revisão | Pacote atribuído, com análise satisfatória | Registro do revisor | Acesso antecipado do autor ou de convidados |
 | Publicação restrita | Decisão humana para versão e audiência | Versão jogável por essa audiência | Entrar no catálogo |
@@ -55,7 +55,7 @@ versão validada → submetida (congelada) → análise → teste de revisão �
 aprovada → suspensa
 ```
 
-O caminho é o mesmo para as duas modalidades.
+O caminho é o mesmo para as duas modalidades. Aprovar para qualquer destino só fica disponível depois de P07; publicação restrita depende também de P06.
 
 1. **Congelar.** O pacote submetido tem identificação própria. Qualquer mudança invalida a análise e exige novo envio.
 2. **Analisar.** Ferramentas especializadas conferem manifesto, dependências, arquivos, limites e isolamento. Falha, ferramenta indisponível ou resultado inconclusivo bloqueiam o teste humano, e o conteúdo não é aberto para contornar o bloqueio. Código externo é recusado sem ser executado. Material privado não vai a IA externa por padrão.
