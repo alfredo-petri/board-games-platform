@@ -1,6 +1,6 @@
 # Mesa
 
-Consulte ao trabalhar em sala, partida, informação privada, bots, correção, simulação ou replay. **Situação: regras do piloto especificadas, nada implementado.** Quem pode o quê está em [permissões](permissoes.md); vocabulário e pendências (P01 a P15), na [ESP-001](../../specs/001-piloto.md).
+Consulte ao trabalhar em sala, partida, informação privada, bots, correção, simulação ou replay. **Situação: regras do piloto especificadas, nada implementado.** Quem pode o quê está em [permissões](permissoes.md); vocabulário e pendências (P01 a P15), na [ESP-001](../../specs/001-piloto.md). Zonas, teclado, foco e avisos: [acessibilidade](acessibilidade.md).
 
 ## Sala
 
@@ -74,4 +74,4 @@ Conversas e comportamento nunca são enviados. O tutorial funciona sem IA.
 
 ## Como verificar
 
-Compare respostas, eventos, erros e textos acessíveis de dois assentos na mesma partida: nenhum contém segredo do outro. Repita após queda, replay, correção e simulação. Confirme que a partida original é idêntica antes e depois de simular. Cenários: [J01 a J13](../../specs/001-cenarios-jogar.md) e [T03](../../specs/001-cenarios-criar.md).
+Compare respostas, eventos, erros e textos acessíveis de dois assentos na mesma partida: nenhum contém segredo do outro. Repita após queda, replay, correção e simulação. Confirme que a partida original é idêntica antes e depois de simular. Cenários: [roteiro de Jogar](../../specs/003-roteiro-jogar.md), [J01 a J13](../../specs/001-cenarios-jogar.md) e [T03](../../specs/001-cenarios-criar.md).

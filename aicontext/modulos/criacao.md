@@ -1,6 +1,6 @@
 # Criação
 
-Consulte ao trabalhar em autoria, versões, direitos, revisão, publicação ou assistência de IA. **Situação: regras do piloto especificadas, nada implementado.** Quem pode o quê está em [permissões](permissoes.md); vocabulário e pendências (P01 a P15), na [ESP-001](../../specs/001-piloto.md).
+Consulte ao trabalhar em autoria, versões, direitos, revisão, publicação ou assistência de IA. **Situação: regras do piloto especificadas, nada implementado.** Quem pode o quê está em [permissões](permissoes.md); vocabulário e pendências (P01 a P15), na [ESP-001](../../specs/001-piloto.md). Teclado, foco, avisos e textos: [acessibilidade](acessibilidade.md).
 
 ## Escolha da modalidade
 
@@ -76,4 +76,4 @@ Aprovar a segurança não dá à equipe direito de usar a ideia.
 
 ## Como verificar
 
-Confirme que nenhum conteúdo chega ao servidor antes da escolha, que o Projeto privado recusa jogo e execução em todos os canais, que alterar um pacote derruba a análise e que cada decisão aponta para uma única versão e um único destino. Cenários: [C01 a C11 e T02](../../specs/001-cenarios-criar.md).
+Confirme que nenhum conteúdo chega ao servidor antes da escolha, que o Projeto privado recusa jogo e execução em todos os canais, que alterar um pacote derruba a análise e que cada decisão aponta para uma única versão e um único destino. Cenários: [C01 a C11 e T02](../../specs/001-cenarios-criar.md). Percursos: [Criar](../../specs/003-roteiro-criar.md) e [revisão](../../specs/003-roteiro-revisao.md).

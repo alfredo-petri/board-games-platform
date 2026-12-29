@@ -35,5 +35,12 @@ Consulte antes de rever uma escolha. Uma decisão substituída aponta para a suc
 | 2026-12-28 | Reconhecer a turma por código, iniciativa própria e ao menos uma pessoa da primeira partida | Exigir a mesma composição descartaria voltas reais; sem mínimo, outra turma poderia usar o código | Proposta; [retorno](modulos/avaliacao.md#retorno) |
 | 2026-12-28 | Exigir encerramento e saída do grupo, sem intervalo mínimo entre sessões | Usar só tempo decorrido confundiria reconexão com retorno e excluiria voltas rápidas | Proposta; [retorno](modulos/avaliacao.md#retorno) |
 | 2026-12-28 | Acordar retenção e exclusão por finalidade antes de coletar | Um prazo único misturaria estudo, aceites e auditoria | Proposta; [P09](modulos/avaliacao.md#retenção-e-exclusão) |
+| 2026-12-29 | WCAG 2.2 AA como referência, com critérios próprios para a mesa | Só a norma não cobre segredo por assento nem mesa espacial; o nível AAA inteiro não cabe no piloto | Proposta; [critérios](modulos/acessibilidade.md) |
+| 2026-12-29 | Evento de outra pessoa ou do servidor avisa, mas não move o foco | Levar o foco à novidade interromperia quem digita ou lê | Proposta; [foco](modulos/acessibilidade.md#foco) |
+| 2026-12-29 | O próprio segredo não entra em aviso automático | Anunciá-lo seria mais direto, mas o som pode ser ouvido por quem está perto | Proposta; [avisos](modulos/acessibilidade.md#leitor-de-tela-e-segredo) |
+| 2026-12-29 | Sem resposta do servidor, conferir a situação antes de dizer que falhou | Pedir nova tentativa logo seria mais simples, mas repetiria envios e esconderia o que foi registrado | Proposta; [retorno](modulos/acessibilidade.md#retorno-das-ações) |
+| 2026-12-29 | Público e pessoal com rótulo, símbolo e contorno juntos | Só cor ou posição se perde com zoom, leitor de tela ou daltonismo | Proposta; [zonas](modulos/acessibilidade.md#zonas-da-mesa) |
+| 2026-12-29 | Marcar a modalidade, confirmar e aceitar são passos separados | Um passo só confundiria mover a seleção com conceder direito | Proposta; [CR02 e CR03](../specs/003-roteiro-criar.md#cr02--escolher-a-modalidade) |
+| 2026-12-29 | Distinguir erro de validação, bloqueio na análise e reprovação humana | Uma mensagem única deixaria a pessoa sem saber quem decidiu e o que corrigir | Proposta; [respostas](../specs/003-roteiro-revisao.md#três-respostas-diferentes) |
 
-As decisões de produto ainda sem resposta (P01 a P15) estão na [ESP-001](../specs/001-piloto.md#decisões-pendentes).
+As decisões de produto ainda sem resposta (P01 a P15) estão na [ESP-001](../specs/001-piloto.md#decisões-pendentes); as lacunas de percurso (L01 a L08), na [ESP-003](../specs/003-jornadas-acessiveis.md#lacunas-encontradas).

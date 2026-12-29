@@ -12,6 +12,7 @@ Definir o piloto de modo que qualquer pessoa consiga decidir, para cada caso, qu
 | [Cenários de Jogar](001-cenarios-jogar.md) | J01 a J13 |
 | [Cenários de Criar e transversais](001-cenarios-criar.md) | C01 a C11 e T01 a T05 |
 | [ESP-002](002-protocolo-avaliacao.md) | Protocolo de avaliação e registro de decisões |
+| [ESP-003](003-jornadas-acessiveis.md) | Percursos e acessibilidade |
 | [Permissões](../aicontext/modulos/permissoes.md) | Matriz M01 a M25, visibilidade e acúmulo de papéis |
 | [Criação](../aicontext/modulos/criacao.md) | Modalidades, versões, direitos, revisão e publicação |
 | [Mesa](../aicontext/modulos/mesa.md) | Sala, partida, bots, correção, simulação e replay |
@@ -136,7 +137,7 @@ Mecânicas da expedição ficam para #6, percursos e acessibilidade para #5. #4 
 | Editor e validação declarativos | [Criação](../aicontext/modulos/criacao.md) | C02, C03, C08, C11 | M15 | Versão antiga intacta; ida e volta do modelo |
 | Decisão humana por versão e destino | [Criação](../aicontext/modulos/criacao.md) | C06, C07, C10 | M18–M23 | Decisão ligada ao pacote exato |
 | IA sob controle do titular | [Criação](../aicontext/modulos/criacao.md) | T02, T03 | M25 | Fluxo completo com o provedor fora do ar |
-| Mesmas regras em todo cliente, com acessibilidade e coleta mínima | [Permissões](../aicontext/modulos/permissoes.md) | T01, T04, T05 | Todas | Percurso por teclado; mesma negativa em cada canal |
+| Mesmas regras em todo cliente, com acessibilidade e coleta mínima | [Permissões](../aicontext/modulos/permissoes.md) | T01, T04, T05 | Todas | [Percurso por teclado](003-jornadas-acessiveis.md); mesma negativa em cada canal |
 | Avaliação sem identificar | [Avaliação](../aicontext/modulos/avaliacao.md) | T05, [AV01–AV26](002-cenarios-avaliacao.md) | P09 | Classificação independente das fichas sintéticas |
 
 ## Critérios de aceite

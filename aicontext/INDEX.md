@@ -20,6 +20,11 @@ Abra os guias **Geral** e apenas os do assunto. Precedência: constituição →
 | Planejar a avaliação do piloto | [ESP-002](../specs/002-protocolo-avaliacao.md) | Hipóteses, condições, tarefas equivalentes e aceite |
 | Conferir a classificação das fichas | [Cenários de avaliação](../specs/002-cenarios-avaliacao.md) | AV01 a AV26 e gabarito |
 | Medir resultados ou registrar decisões | [Avaliação](modulos/avaliacao.md) | Ficha, classificação, indicadores e proposta de retenção |
+| Desenhar ou testar uma jornada | [ESP-003](../specs/003-jornadas-acessiveis.md) | Leitura das etapas, CT01 a CT17, conferência e lacunas L01 a L08 |
+| Seguir convite, primeira rodada e reconexão | [Roteiro de Jogar](../specs/003-roteiro-jogar.md) | JG01 a JG08 e comparação de duas visões |
+| Seguir modalidade, editor, teste e envio | [Roteiro de Criar](../specs/003-roteiro-criar.md) | CR01 a CR11 |
+| Seguir análise, reprovação e reenvio | [Roteiro de revisão](../specs/003-roteiro-revisao.md) | RV01 a RV08 |
+| Criar tela, mensagem ou interação | [Acessibilidade](modulos/acessibilidade.md) | Teclado, foco, zonas, contraste, zoom, movimento, avisos e textos |
 | Decidir quem pode agir ou ver | [Permissões](modulos/permissoes.md) | Matriz por papel, versão e visibilidade; acúmulo de papéis |
 | Trabalhar em autoria, versões, direitos ou publicação | [Criação](modulos/criacao.md) | Modalidades, operações, revisão e assistência de IA |
 | Trabalhar em sala, partida, bots ou simulação | [Mesa](modulos/mesa.md) | Regras de sala, partida, correção, simulação e replay |
