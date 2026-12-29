@@ -8,7 +8,7 @@ Consulte ao desenhar, implementar ou testar tela, mensagem ou interação. **Sit
 
 ## Teclado
 
-Toda ação essencial é concluída sem mouse e sem tempo de reação.
+Toda ação essencial é concluída sem mouse. **+** Nenhuma depende de tempo de reação.
 
 | Tecla | Uso |
 | --- | --- |
@@ -19,10 +19,10 @@ Toda ação essencial é concluída sem mouse e sem tempo de reação.
 | `Esc` | Fechar sobreposição ou cancelar movimento, sem efeito no jogo |
 
 - Cada zona é uma única parada de `Tab`; as setas percorrem o conteúdo. O primeiro controle da mesa é **Ir para ações**.
-- **Mover sem arrastar:** `Enter` seleciona a peça, as setas escolhem entre os destinos permitidos, `Enter` confirma e `Esc` devolve ao lugar. Arrastar é alternativa, nunca a única forma.
-- Nenhum atalho de uma só letra. Comando do navegador ou do leitor de tela não é substituído.
+- **Mover sem arrastar:** `Enter` seleciona a peça, as setas escolhem entre os destinos permitidos, `Enter` confirma e `Esc` devolve ao lugar. Com mouse ou toque, vale o mesmo em cliques separados: peça, destino e confirmação. Arrastar é opcional, nunca a única forma, nem no teclado nem no ponteiro.
+- **+** Nenhum atalho de uma só letra. Comando do navegador ou do leitor de tela não é substituído.
 - Escolher uma opção não a envia. Ação com efeito sobre direitos, versão ou decisão tem botão próprio e confirmação.
-- Limite de tempo não está previsto. Um jogo que precise dele exige decisão e forma de ajustar o prazo.
+- **+** Limite de tempo não está previsto. Um jogo que precise dele exige decisão e forma de ajustar o prazo.
 
 ## Foco
 
@@ -31,7 +31,7 @@ Toda ação essencial é concluída sem mouse e sem tempo de reação.
 3. **Evento de outra pessoa ou do servidor não move o foco.** Ele é anunciado e, se houver algo a fazer, surge um botão. Exceção: se o conteúdo focado deixou de existir ou de ser permitido, o foco vai ao título da mensagem que o substituiu.
 4. **Sobreposição:** o foco começa no título, circula dentro dela e volta ao acionador ao fechar.
 5. **Erro:** em formulário curto, o foco vai ao primeiro campo com problema. Na validação do jogo, vai ao resumo, e cada item leva ao campo.
-6. **Ação pendente ou fora da vez:** o controle continua no lugar e focável, informa que está indisponível e diz por quê.
+6. **Ação pendente ou fora da vez:** o controle continua no lugar e focável, informa que está indisponível e diz por quê. Tentar ativá-lo repete o motivo e não envia nada.
 7. **Item removido:** o foco vai ao seguinte, ao anterior ou ao título do grupo, nessa ordem.
 8. **Reconexão:** volta ao mesmo controle, se ainda existir; caso contrário, ao título da mesa.
 
@@ -63,8 +63,8 @@ Toda ação essencial é concluída sem mouse e sem tempo de reação.
 | Texto a 200% | Nada cortado, sobreposto ou inacessível |
 | Página a 400% em janela de 1280 px (320 px úteis) | Convite, sala, escolha de modalidade, editor de regras e revisão cabem em uma coluna, sem rolagem horizontal |
 | Mesa 2D a 400% | Pode rolar nos dois sentidos. **+** A mesma informação e as mesmas ações existem em lista, na ordem de leitura das zonas |
-| Espaçamento de texto ampliado | Conteúdo e função preservados |
-| Alvo do ponteiro | 24 × 24 px, no mínimo, ou espaço equivalente |
+| Espaçamento de texto ampliado | Nada se perde com entrelinha de 1,5 vez a fonte, 2 vezes após parágrafo, 0,12 entre letras e 0,16 entre palavras |
+| Alvo do ponteiro | 24 × 24 px, no mínimo, ou espaçamento conforme o critério 2.5.8 |
 
 Dado, carta e placar mostram valor escrito, não só desenho, posição ou cor.
 
@@ -72,7 +72,7 @@ Dado, carta e placar mostram valor escrito, não só desenho, posição ou cor.
 
 - **+** Com a preferência de movimento reduzido do sistema, o resultado aparece direto, na mesma ordem e com o mesmo texto. Sem rolagem de dado, deslocamento de peça ou tremor.
 - Sem a preferência, a animação não atrasa o aviso em texto nem impede a próxima ação.
-- Movimento automático com mais de cinco segundos pode ser pausado. Nada pisca mais de três vezes por segundo.
+- Movimento automático com mais de cinco segundos pode ser pausado. **+** Nada pisca mais de três vezes por segundo, seja qual for o tamanho.
 - A animação mostra um resultado já confirmado; não o decide ([mesa](mesa.md#partida)).
 
 ## Retorno das ações
@@ -84,14 +84,16 @@ Cada ação passa por um destes estados, sempre em texto. Som, cor e animação 
 | Pendente | “Enviando…”; novo envio bloqueado | Esperar |
 | Confirmada | O que aconteceu e de quem é a vez | Seguir |
 | Recusada | Motivo ligado à própria ação; nada mudou | Alternativas permitidas |
-| Interrompida | O que se sabe e o que será conferido | Esperar a conferência ou tentar de novo |
+| Interrompida | O que se sabe e o que será conferido | Esperar a conferência |
 
-Só o servidor confirma. A interface não mostra como feito o que ainda está pendente. O aviso fica na tela até ser substituído por outro ou dispensado; não some por tempo.
+Só o servidor confirma. A interface não mostra como feito o que ainda está pendente. **+** O aviso fica na tela até ser substituído por outro ou dispensado; não some por tempo.
+
+**Sem resposta do servidor, não diga que a ação falhou.** O texto e o trabalho ficam na tela, o envio fica bloqueado e a interface consulta a situação. A consulta termina em aviso, sem mover o foco: **registrada**, com o resultado normal da etapa, ou **não registrada**, `action.not_recorded`: “Não foi registrado. Tente de novo.”, com o botão liberado. Se a consulta também falhar, `action.still_unknown`: “Ainda não foi possível conferir.”, com **Conferir de novo**. Enquanto isso, vale a leitura mais restritiva.
 
 ## Leitor de tela e segredo
 
 - Nome, função, estado e valor de cada controle estão disponíveis ao leitor. Avisos são anunciados sem mover o foco: os comuns esperam a fala atual; só perda de conexão e perda de acesso a interrompem.
-- Texto acessível segue o mesmo filtro da visão, aplicado no servidor. Carta alheia é “Carta virada para baixo”, sem valor, nome, código ou ordem que permita identificá-la.
+- Texto acessível segue o mesmo filtro da visão, aplicado no servidor. Carta alheia só é representada se a regra do jogo tornar públicas sua existência e quantidade. Nesse caso, é “Carta virada para baixo”, sem valor, nome, código ou ordem que a identifique.
 - **+** O próprio segredo nunca entra em aviso automático, porque pode ser ouvido por quem está perto. É lido quando a pessoa navega até ele, depois do rótulo “Só você”.
 - Título da página, endereço, erro e descrição de imagem não contêm segredo nem conteúdo de projeto.
 - Recusa a quem não pode saber que algo existe é igual à de algo inexistente.
@@ -101,7 +103,7 @@ Só o servidor confirma. A interface não mostra como feito o que ainda está pe
 - Mensagem completa em PT-BR, com identificador estável em inglês, como `invite.expired`. Mudar o texto não muda o identificador.
 - Valores entram por variável nomeada: “{name} tirou {value}”. Não monte frases com pedaços.
 - Plural, número, data e hora seguem o idioma. Exemplo: `{count, plural, one {# problema} other {# problemas}}`.
-- Reserve 40% a mais de espaço. **+** Rótulo quebra linha, nunca é cortado.
+- **+** Reserve 40% a mais de espaço. Rótulo quebra linha, nunca é cortado.
 - Texto visível e acessível dizem o mesmo. O nome acessível contém o rótulo visível.
 - Diga o que aconteceu, o que foi preservado e o que fazer. Sem culpa, código interno ou jargão.
 - Nome de modalidade é exato: **Preview compartilhado com a equipe** e **Projeto privado**.

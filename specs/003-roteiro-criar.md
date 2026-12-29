@@ -22,10 +22,10 @@ Consulte ao desenhar ou testar escolha de modalidade, editor, validação, teste
 
 | | Preview compartilhado com a equipe | Projeto privado |
 | --- | --- | --- |
-| Sua ideia | A equipe pode se inspirar em conceitos e mecânicas, inclusive para uso comercial e sem exclusividade, se você aceitar | A equipe não reutiliza |
+| Sua ideia | A equipe pode se inspirar em conceitos e mecânicas, inclusive para uso comercial e sem exclusividade, só com seu aceite. Hoje ela não abre nem seleciona projetos (P15) | A equipe não reutiliza |
 | Seus textos, nomes, arte, código e arquivos | Continuam seus | Continuam seus |
 | Crédito e pagamento | Crédito opcional. Não há royalties automáticos | Não se aplica |
-| Quando jogar | Assim que a regra for validada, com quem você convidar | Só depois de aprovação humana e publicação restrita. Até lá ninguém joga, nem você |
+| Quando jogar | Com a regra validada, o aceite vigente e a versão ainda não enviada para revisão, em sala de teste com quem você admitir | Só depois de aprovação humana e publicação restrita. Até lá, nem você joga; existe apenas o teste de revisão autorizado |
 | Catálogo | Nunca automático | Nunca automático |
 
 - **Aviso nas duas:** `mode.fixed`: “Por enquanto, a modalidade não pode ser trocada depois.” (P05)
@@ -41,7 +41,7 @@ Consulte ao desenhar ou testar escolha de modalidade, editor, validação, teste
 - **Contexto:** modalidade marcada, nada enviado.
 - **Interface, Preview:** título “Preview compartilhado com a equipe”; caixa desmarcada **Aceito que a equipe se inspire nos conceitos e mecânicas deste projeto**; “Você pode retirar o aceite depois. Ele não autoriza pesquisa e não trata dos seus dados pessoais: são decisões separadas. Hoje a equipe não abre nem seleciona projetos, porque essa regra ainda não foi definida.” (P15) Botões **Aceitar e continuar** e **Voltar**.
 - **Interface, Projeto privado:** título “Projeto privado”; “Você pode editar, validar e ver a mesa parada. Para jogar, será preciso esperar a revisão. Ainda não há prazo. A revisão não dá à equipe direito de usar sua ideia.” Botões **Continuar** e **Voltar**.
-- **Teclado:** `Tab`, `Espaço` na caixa, `Tab`, `Enter`.
+- **Teclado:** no Preview, `Tab`, `Espaço` na caixa, `Tab`, `Enter`. No Projeto privado, `Tab` até **Continuar**, `Enter`.
 - **Foco:** título → controles → título de CR04. **Voltar** leva ao grupo de CR02.
 - **Resultado:** `consent.recorded`: “Aceite registrado.” ou `project.private_created`: “Projeto privado criado.”
 - **Vê:** Lia, o texto e a versão do aceite. **Não vê:** a equipe não recebe conteúdo.
@@ -51,19 +51,19 @@ Consulte ao desenhar ou testar escolha de modalidade, editor, validação, teste
 ### CR04 — Escolher o ponto de partida
 
 - **Contexto:** modalidade confirmada.
-- **Interface:** título “De onde começar?”; grupo com **Modelo de dados**, **Modelo de cartas** e **Mesa vazia**, cada um com uma frase; botão **Importar arquivo**.
+- **Interface:** título “De onde começar?”; grupo com **Exemplo de dados**, **Modelo de cartas** e **Mesa vazia**, cada um com uma frase; botão **Importar arquivo**.
 - **Teclado:** `Tab` até o grupo, setas, `Enter`.
 - **Foco:** título → grupo → título do editor.
-- **Resultado:** `draft.created`: “Rascunho criado a partir do Modelo de dados.” O cabeçalho mostra a modalidade e “Quem vê este rascunho: só você”.
+- **Resultado:** `draft.created`: “Rascunho criado a partir do Exemplo de dados.” O cabeçalho mostra a modalidade e “Quem vê este rascunho: só você”.
 - **Vê:** só Lia. **Não vê:** demais contas.
-- **Recuperação:** arquivo recusado, `import.invalid`: “O arquivo não foi importado: {motivo}. Seu projeto não mudou.” Foco em **Importar arquivo**. Antes da primeira edição, **Voltar** permite outro modelo. Depois dela, outro modelo exige outro projeto, com nova escolha de modalidade; o atual fica intacto.
+- **Recuperação:** arquivo recusado, `import.invalid`: “O arquivo não foi importado: {motivo}. Seu projeto não mudou.” Foco em **Importar arquivo**. Antes da primeira edição, **Voltar** permite outro modelo. Depois dela, trocar o modelo não está disponível (L06), e o projeto fica intacto.
 - **Referência:** C01, C02, C11; M14, M15.
 
 ### CR05 — Mudar uma regra
 
 - **Contexto:** rascunho aberto, regra “Segunda chance”.
 - **Interface:** lista **Regras**; ao abrir uma, campos **Quando**, **Fazer**, **Repetir no máximo**, **Pontuar** e **Texto de ajuda**, e a frase completa da regra. Botões **Comparar**, **Desfazer**, **Salvar** e **Validar**.
-- **Teclado:** setas na lista, `Enter` abre; `Tab` entre campos; peças na mesa parada são movidas por seleção, destino e confirmação.
+- **Teclado:** setas na lista, `Enter` abre; `Tab` até **Quando** e trocar 6 por 5; `Tab` até **Comparar**, `Enter`, `Esc`; `Tab` até **Desfazer**, `Enter`; refazer a troca. Peças na mesa parada são movidas por seleção, destino e confirmação.
 - **Foco:** lista → primeiro campo; **Comparar** abre sobreposição e `Esc` volta ao botão.
 - **Resultado:** `rule.changed`: “Face que dá a segunda chance: de 6 para 5.” **Desfazer** anuncia `rule.undone`: “Desfeito: a face voltou para 6.”
 - **Vê:** diferenças em linguagem comum, só Lia. **Não vê:** projetos alheios; jogadores não recebem a edição em andamento.
@@ -78,7 +78,7 @@ Consulte ao desenhar ou testar escolha de modalidade, editor, validação, teste
 - **Interface e resultado:** `draft.saved`: “Rascunho salvo.” Ao reabrir, a regra está exatamente como foi salva, com a mesma modalidade.
 - **Vê:** só Lia. **Não vê:** outra conta com o endereço recebe `content.not_found`: “Não encontramos este conteúdo.”
 - **Recuperação:**
-  - `draft.save_failed`: “Não foi possível salvar. Sua edição continua nesta tela. Tente de novo.”
+  - `draft.save_unknown`: “Não foi possível confirmar o salvamento. Sua edição continua nesta tela.” Segue a [conferência comum](../aicontext/modulos/acessibilidade.md#retorno-das-ações).
   - Sessão encerrada, `auth.expired`: “Entre de novo para salvar. Sua edição continua nesta tela.” Depois de entrar, o foco volta a **Salvar**.
   - Sair com mudanças não salvas pede confirmação, e `Esc` mantém Lia no editor.
 - **Referência:** C02; M15.
@@ -100,31 +100,31 @@ Consulte ao desenhar ou testar escolha de modalidade, editor, validação, teste
 - **Interface:** título “Testar com amigos”; lista escrita: “Aceite: vigente”, “Versão 1: validada”, “Revisão: não enviada”. Botão **Abrir sala de teste**.
 - **Teclado:** `Tab` até o botão, `Enter`; na sala, **Copiar convite**.
 - **Foco:** título → botão → título da sala. Os convidados seguem JG01.
-- **Resultado:** `test.opened`: “Sala de teste aberta com a versão 1.” Mudar a regra gera a versão 2, para outra partida; a atual continua na 1.
+- **Resultado:** `test.opened`: “Sala de teste aberta com a versão 1.” Editar cria nova revisão do rascunho; validá-la gera a versão 2, para outra partida. A atual continua na 1.
 - **Vê:** convidados, o jogo e a própria visão. **Não vê:** convidados não recebem rascunho nem ficha; Lia não recebe segredo alheio.
-- **Recuperação:** a condição não cumprida aparece com o próximo passo. `test.consent_withdrawn`: “O aceite foi retirado. Novos testes não estão disponíveis.” `test.invalid`: “Valide a regra antes de testar.” `test.submitted`: “A versão 1 foi enviada para revisão e não pode ser testada. Outra versão validada pode.” (P14) O rascunho não muda.
+- **Recuperação:** a condição não cumprida aparece com o próximo passo. `test.consent_withdrawn`: “O aceite foi retirado. Novos testes não estão disponíveis.” `test.invalid`: “Valide a regra antes de testar.” `test.submitted`: “A versão 1 foi enviada para revisão e não pode ser testada. Outra versão pode, se estiver validada e não enviada.” (P14) Versão reprovada também não é testável. O rascunho não muda.
 - **Referência:** C04, C08; M05, M08, M16.
 
 ### CR09 — Preparar o Projeto privado
 
 - **Contexto:** Projeto privado, versão validada.
-- **Interface:** título “Seu projeto está fechado”; `private.not_playable`: “Ninguém pode jogar esta versão ainda, nem você. Ela precisa de aprovação humana e publicação restrita.” Botões **Ver mesa parada** e **Preparar envio**. Não há botão de jogar nem convite para trocar de modalidade.
-- **Teclado:** `Tab`, `Enter`; na mesa parada, setas entre zonas e `Esc` para sair.
+- **Interface:** título “Seu projeto está fechado”; `private.not_playable`: “Você ainda não pode jogar esta versão nem convidar pessoas. Ela precisa de aprovação humana e publicação restrita.” Botões **Ver mesa parada** e **Preparar envio**. Não há botão de jogar nem convite para trocar de modalidade.
+- **Teclado:** `Tab`, `Enter`; na mesa parada, `Tab` entre zonas, setas dentro delas e `Esc` para sair.
 - **Foco:** título → botão → título da mesa parada → volta ao botão.
 - **Resultado:** “Imagem da mesa, sem jogadas.”
 - **Vê:** só Lia. **Não vê:** os demais recebem `content.not_found`, igual a um projeto inexistente.
-- **Recuperação:** pedido de jogo ou cenário por sala, SDK ou MCP recebe a mesma negativa, mesmo que Lia seja anfitriã. O próximo passo é **Preparar envio**.
+- **Recuperação:** por sala, SDK ou MCP, **Lia** recebe `private.not_playable`, mesmo como anfitriã, e segue por **Preparar envio**. **Qualquer outra pessoa** recebe só `content.not_found` nos mesmos canais.
 - **Referência:** C05; M05, M15, M17.
 
 ### CR10 — Enviar para revisão
 
 - **Contexto:** versão 3 validada, em qualquer das modalidades.
-- **Interface:** título “Enviar a versão 3”; grupo **Destino**, sem marca: **Publicação restrita** ou **Catálogo**; “A versão 3 ficará congelada. Mudanças criam outra versão, com nova análise. A aprovação ainda não está disponível no piloto: a versão pode ser analisada e reprovada, mas não publicada.” (P06, P07) No Preview: “Depois do envio, esta versão não poderá ser testada.” (P14)
+- **Interface:** título “Enviar a versão 3”; grupo **Destino**, sem marca: **Publicação restrita** ou **Catálogo**; “A versão 3 ficará congelada. Mudanças criam outra versão, com nova análise. A aprovação ainda não está disponível no piloto: a versão pode ser analisada e reprovada, mas não publicada.” (P06, P07) No Preview: “Depois do envio, você e seus convidados não poderão testar esta versão. Só haverá o teste de revisão.” (P14)
 - **Teclado:** `Tab`, `Espaço`, `Tab` até **Enviar versão 3**, `Enter`; confirmar na sobreposição.
 - **Foco:** título → grupo → botão → título da confirmação → título do estado do envio.
 - **Resultado:** `review.submitted`: “Versão 3 enviada. Destino pedido: publicação restrita. Você pode continuar editando o rascunho.”
-- **Vê:** Lia e, conforme M19, o revisor atribuído. **Não vê:** demais pessoas e, no privado, a equipe editorial.
-- **Recuperação:** sem destino, `review.destination_required`: “Escolha um destino.” Foco no grupo. Falha, `review.submit_failed`: “O envio não terminou. Vamos conferir antes de permitir outro.” Não há envio duplicado.
+- **Vê:** Lia e, conforme M19, o revisor atribuído. **Não vê:** demais pessoas e equipe editorial, nas duas modalidades (P15).
+- **Recuperação:** sem destino, `review.destination_required`: “Escolha um destino.” Foco no grupo. Sem resposta, `review.submit_unknown`: “Não foi possível confirmar o envio. Vamos conferir antes de permitir outro.” **Enviar versão 3** fica indisponível, com o foco nele. Se foi recebida, surge `review.submitted`, uma só vez, e Lia segue para o estado do envio. Se não foi, `review.not_submitted`: “A versão 3 não foi enviada nem congelada. Você pode enviar de novo.”, com o botão liberado. Sem resposta também na conferência, **Conferir de novo**. O rascunho segue editável.
 - **Referência:** C06, C07, C10; M18, M19.
 
 ### CR11 — Retirar o aceite
@@ -135,5 +135,5 @@ Consulte ao desenhar ou testar escolha de modalidade, editor, validação, teste
 - **Foco:** botão → título da sobreposição → título da ficha.
 - **Resultado:** `consent.withdrawn`: “Aceite retirado. Você pode continuar editando.”
 - **Vê:** Lia, aceites e retiradas. **Não vê:** a equipe não acessa o projeto.
-- **Recuperação:** falha, `consent.withdraw_failed`: “A retirada não foi registrada. Tente de novo.” O estado mostrado continua “vigente”. Efeito sobre testes em andamento: P04.
+- **Recuperação:** sem resposta, `consent.withdraw_unknown`: “Não foi possível confirmar a retirada. Vamos conferir.” A ficha mostra “em conferência”, e novos testes e seleções ficam bloqueados até a confirmação. Segue a conferência comum. Efeito sobre testes em andamento: P04.
 - **Referência:** C09; M16, M24.

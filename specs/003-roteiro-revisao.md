@@ -25,7 +25,7 @@ Uma repetição sem limite é barrada na validação e não chega ao revisor. Po
 - **Resultado:** abre a identificação do pacote e a situação da análise.
 - **Vê:** só pacotes atribuídos e, antes da análise satisfatória, só identificação e motivo do bloqueio. **Não vê:** nome e conteúdo do projeto, outros projetos de Lia e outros pacotes.
 - **Recuperação:** lista vazia, `review.none`: “Nenhum pacote atribuído a você.” Endereço de outro pacote, `content.not_found`: “Não encontramos este conteúdo.”, sem confirmar que existe. Projeto próprio, `review.own_project`: “Você não pode decidir sobre um projeto seu.” (P11)
-- **Referência:** C06; M19, M20.
+- **Referência:** C06, C10; M19, M20.
 
 ### RV02 — Conferir a análise
 
@@ -58,7 +58,7 @@ Uma repetição sem limite é barrada na validação e não chega ao revisor. Po
 - **Foco:** título → grupo → campos → título da confirmação → título do resultado.
 - **Resultado:** `review.rejected`: “Versão 3 reprovada para publicação restrita. O autor já pode ver o motivo.”
 - **Vê:** Davi, o texto que Lia vai receber, antes de confirmar. **Não vê:** Davi não recebe outros projetos de Lia. Identidade entre os dois: L05.
-- **Recuperação:** sem motivo, `review.reason_required`: “Explique o motivo e onde corrigir.” Foco no primeiro campo vazio. Falha no envio, `review.decision_failed`: “A decisão não foi registrada. Seu texto continua aqui. Tente de novo.”
+- **Recuperação:** sem motivo, `review.reason_required`: “Explique o motivo e onde corrigir.” Foco no primeiro campo vazio. Sem resposta, `review.decision_unknown`: “Não foi possível confirmar a decisão. Seu texto continua aqui.” Foco em **Registrar decisão**; segue a [conferência comum](../aicontext/modulos/acessibilidade.md#retorno-das-ações).
 - **Referência:** C07, C10; M20.
 
 ### RV05 — Receber a reprovação
@@ -76,8 +76,8 @@ Uma repetição sem limite é barrada na validação e não chega ao revisor. Po
 
 - **Contexto:** Lia ativou **Corrigir regra**.
 - **Interface:** editor no rascunho atual, regra “Segunda chance”, campo **Texto de ajuda**, com o motivo ao lado.
-- **Teclado:** editar, `Tab` até **Salvar** e **Validar**, `Enter`.
-- **Foco:** botão → campo indicado.
+- **Teclado:** editar; `Tab` até **Salvar**, `Enter`; após a confirmação, `Tab` até **Validar**, `Enter`.
+- **Foco:** botão → campo indicado → **Salvar** → **Validar** → título do resultado.
 - **Resultado:** `draft.saved` e, depois, `version.created`: “Versão 4 criada.” A versão 3 continua igual no histórico.
 - **Vê:** só Lia. **Não vê:** Davi não acompanha a edição.
 - **Recuperação:**
@@ -89,21 +89,21 @@ Uma repetição sem limite é barrada na validação e não chega ao revisor. Po
 ### RV07 — Contestar
 
 - **Contexto:** Lia discorda da decisão.
-- **Interface:** título “Contestar a decisão sobre a versão 3”; “A decisão continua valendo durante a contestação. Você pode corrigir e enviar outra versão ao mesmo tempo.” Campo **Por que você discorda** e botão **Enviar contestação**.
+- **Interface:** título “Contestar a decisão sobre a versão 3”; “A decisão continua valendo durante a contestação e fica no histórico.” Campo **Por que você discorda** e botão **Enviar contestação**.
 - **Teclado:** `Tab`, digitar, `Tab`, `Enter`.
 - **Foco:** título → campo → botão → título do histórico.
 - **Resultado:** `dispute.sent`: “Contestação enviada.” O histórico liga a contestação à versão 3 e mantém a decisão original.
 - **Vê:** Lia, o próprio texto e a situação. **Não vê:** demais pessoas não recebem nada. Contestar não libera o jogo.
-- **Recuperação:** `dispute.failed`: “A contestação não foi enviada. Seu texto continua aqui. Tente de novo.” `Esc` não apaga o texto. Quem responde e em quanto tempo: L04; a interface não promete prazo.
+- **Recuperação:** `dispute.unknown`: “Não foi possível confirmar a contestação. Seu texto continua aqui.” Foco em **Enviar contestação**; segue a conferência comum. `Esc` não apaga o texto. Quem responde, em quanto tempo e se cabe reenviar durante a contestação: L04. A interface não promete prazo e, até a decisão, mostra o reenvio como indisponível.
 - **Referência:** C10; M18.
 
 ### RV08 — Reenviar
 
-- **Contexto:** versão 4 validada.
+- **Contexto:** Lia escolheu corrigir, sem contestação aberta. Versão 4 validada.
 - **Interface:** o envio de CR10, com `review.new_analysis`: “A versão 4 passará por nova análise. A decisão sobre a versão 3 não vale para ela.”
 - **Teclado:** o de CR10.
 - **Foco:** o de CR10, até o título do estado do envio.
 - **Resultado:** `review.submitted`, com a versão 4. **Histórico:** “Versão 3: não aprovada, motivo disponível” e “Versão 4: enviada, em análise”.
 - **Vê:** Lia, as duas versões. **Não vê:** o revisor da versão 4, antes de análise satisfatória, só recebe a identificação.
-- **Recuperação:** reenviar a mesma versão 3, `review.same_version`: “A versão 3 já foi avaliada para este destino. Corrija o rascunho e valide outra versão.” O percurso volta a RV02.
+- **Recuperação:** reenviar a mesma versão 3, `review.same_version`: “A versão 3 já foi avaliada para este destino. Corrija o rascunho e valide outra versão.” (L04) Nada é enviado. O foco fica no título da mensagem, e **Corrigir regra** leva a RV06, para validar e só então enviar. RV02 só começa com o envio da versão 4 confirmado. Sem resposta no envio, vale CR10.
 - **Referência:** C06, C10; M18, M19.
