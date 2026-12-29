@@ -143,9 +143,10 @@ Consulte ao especificar ou testar autoria, revisão, publicação, assistência,
 
 ### T05 — Medir sem identificar · #4, #33
 
-- **Contexto:** Avaliação. Equipe do estudo; pessoas que aceitaram participar.
+- **Contexto:** Avaliação. Equipe do estudo; pessoas que aceitaram participar. [Protocolo da ESP-002](002-protocolo-avaliacao.md) e [fichas AV01 a AV26](002-cenarios-avaliacao.md).
 - **Dado** registros fictícios, **quando** o retorno em 14 dias é calculado, **então** só uma nova sessão espontânea do grupo conta.
 - **Negativa:** reconexão, repetição técnica, bot, sessão agendada e teste da equipe não contam. Conversa, voz, vídeo e prompts não são coletados. Aceite editorial não autoriza pesquisa.
 - **Recuperação:** observação ausente fica como lacuna, com o motivo, e não como fracasso.
 - **Vê:** contagens e denominadores. **Não vê:** identidade nos relatórios.
 - **Situação:** aprovada; retenção em P09, sem a qual não há dado real.
+- **Proposta, sem efeito até o aceite:** contar a volta combinada entre amigos e a do grupo em mesa mista com bot. Até lá, vale a negativa acima. Ver [retorno](../aicontext/modulos/avaliacao.md#retorno).

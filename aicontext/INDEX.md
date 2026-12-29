@@ -17,6 +17,9 @@ Abra os guias **Geral** e apenas os do assunto. Precedência: constituição →
 | Começar qualquer entrega do piloto | [ESP-001](../specs/001-piloto.md) | Recorte, vocabulário, jornadas, pendências e rastreabilidade |
 | Especificar ou testar sala, partida e replay | [Cenários de Jogar](../specs/001-cenarios-jogar.md) | J01 a J13 |
 | Especificar ou testar autoria, revisão, IA e acessibilidade | [Cenários de Criar e transversais](../specs/001-cenarios-criar.md) | C01 a C11 e T01 a T05 |
+| Planejar a avaliação do piloto | [ESP-002](../specs/002-protocolo-avaliacao.md) | Hipóteses, condições, tarefas equivalentes e aceite |
+| Conferir a classificação das fichas | [Cenários de avaliação](../specs/002-cenarios-avaliacao.md) | AV01 a AV26 e gabarito |
+| Medir resultados ou registrar decisões | [Avaliação](modulos/avaliacao.md) | Ficha, classificação, indicadores e proposta de retenção |
 | Decidir quem pode agir ou ver | [Permissões](modulos/permissoes.md) | Matriz por papel, versão e visibilidade; acúmulo de papéis |
 | Trabalhar em autoria, versões, direitos ou publicação | [Criação](modulos/criacao.md) | Modalidades, operações, revisão e assistência de IA |
 | Trabalhar em sala, partida, bots ou simulação | [Mesa](modulos/mesa.md) | Regras de sala, partida, correção, simulação e replay |
