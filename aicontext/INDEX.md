@@ -25,8 +25,12 @@ Abra os guias **Geral** e apenas os do assunto. Precedência: constituição →
 | Seguir modalidade, editor, teste e envio | [Roteiro de Criar](../specs/003-roteiro-criar.md) | CR01 a CR11 |
 | Seguir análise, reprovação e reenvio | [Roteiro de revisão](../specs/003-roteiro-revisao.md) | RV01 a RV08 |
 | Criar tela, mensagem ou interação | [Acessibilidade](modulos/acessibilidade.md) | Teclado, foco, zonas, contraste, zoom, movimento, avisos e textos |
+| Especificar ou implementar a expedição | [ESP-004](../specs/004-expedicao.md) | Regras, parâmetros, encerramento, proposta para P08 e decisões a confirmar |
+| Refazer uma expedição ou comparar visões | [Partida narrada](../specs/004-partida-narrada.md) | Partidas de três e seis assentos e bifurcação de derrota |
+| Testar a expedição | [Cenários da expedição](../specs/004-cenarios-expedicao.md) | EX01 a EX24, contraprovas e conferência |
 | Decidir quem pode agir ou ver | [Permissões](modulos/permissoes.md) | Matriz por papel, versão e visibilidade; acúmulo de papéis |
 | Trabalhar em autoria, versões, direitos ou publicação | [Criação](modulos/criacao.md) | Modalidades, operações, revisão e assistência de IA |
+| Trabalhar em blefe, contestação ou `GameSpec` da expedição | [Expedição](modulos/expedicao.md) | Invariantes, quem vê o quê, exceções, lacunas e capacidades |
 | Trabalhar em sala, partida, bots ou simulação | [Mesa](modulos/mesa.md) | Regras de sala, partida, correção, simulação e replay |
 
 ## Onde salvar

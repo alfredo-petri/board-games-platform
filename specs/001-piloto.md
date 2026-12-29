@@ -13,6 +13,7 @@ Definir o piloto de modo que qualquer pessoa consiga decidir, para cada caso, qu
 | [Cenários de Criar e transversais](001-cenarios-criar.md) | C01 a C11 e T01 a T05 |
 | [ESP-002](002-protocolo-avaliacao.md) | Protocolo de avaliação e registro de decisões |
 | [ESP-003](003-jornadas-acessiveis.md) | Percursos e acessibilidade |
+| [ESP-004](004-expedicao.md) | Expedição, proposta |
 | [Permissões](../aicontext/modulos/permissoes.md) | Matriz M01 a M25, visibilidade e acúmulo de papéis |
 | [Criação](../aicontext/modulos/criacao.md) | Modalidades, versões, direitos, revisão e publicação |
 | [Mesa](../aicontext/modulos/mesa.md) | Sala, partida, bots, correção, simulação e replay |
@@ -111,7 +112,7 @@ Todas cabem ao proprietário. P01 a P10 vieram do planejamento; P11 a P15 surgir
 | P05 | Mudança explícita de modalidade | Projeto fica na modalidade escolhida | #11 |
 | P06 | Quem compõe a audiência restrita, inclusive se o autor entra automaticamente | Publicação restrita indisponível | #22 |
 | P07 | Quem suspende uma versão e o efeito em partidas em andamento, histórico e replay | Nenhum papel suspende e nenhuma versão de autor é publicada | #22, #25 |
-| P08 | Prova mínima de cada contestação | Contestação não é implementada | #6 |
+| P08 | Prova mínima de cada contestação: [proposta](004-expedicao.md#prova-mínima-p08) | Contestação não é implementada | #6 |
 | P09 | Retenção e exclusão de fichas, auditoria e evidências: [matriz proposta](../aicontext/modulos/avaliacao.md#retenção-e-exclusão) | Sem dados reais | Coleta real; #8, #33 |
 | P10 | Número de revisões independentes para specs de autorização e privacidade | ESP-001 não é aceita | Aceite desta spec |
 | P11 | Se um revisor pode decidir sobre projeto próprio | Não pode | #22 |
@@ -120,7 +121,7 @@ Todas cabem ao proprietário. P01 a P10 vieram do planejamento; P11 a P15 surgir
 | P14 | Se a versão de Preview submetida ou reprovada continua testável pelo autor | Ninguém a joga, salvo o teste de revisão; outra versão validada segue testável | #18, #21, #22 |
 | P15 | O que a equipe editorial pode abrir em um Preview para selecionar conceitos | Nenhum acesso e nenhuma seleção | #11, #21 |
 
-Mecânicas da expedição ficam para #6, percursos e acessibilidade para #5. #4 entrega só o protocolo sintético: P09 deixa de condicioná-la, continua pendente e bloqueia coleta real, #8 e #33.
+Mecânicas da expedição: #6; percursos e acessibilidade: #5. #4 entrega só o protocolo sintético: P09 deixa de condicioná-la, continua pendente e bloqueia coleta real, #8 e #33.
 
 ## Rastreabilidade
 
@@ -130,7 +131,7 @@ Mecânicas da expedição ficam para #6, percursos e acessibilidade para #5. #4 
 | --- | --- | --- | --- | --- |
 | Convidado entra sem conta e é admitido | [Mesa](../aicontext/modulos/mesa.md) | J01–J03 | M01–M06 | Teste de acesso com convite válido, vencido e revogado |
 | O servidor decide e filtra a visão | [Mesa](../aicontext/modulos/mesa.md) | J04, J05, J08, J11 | M07, M08, M11 | Comparação de respostas, eventos e erros de dois assentos |
-| Blefe com prova limitada | [Mesa](../aicontext/modulos/mesa.md) | J06, J07 | M07, M08 | Partida narrada em #6; teste por visão em #19 e #24 |
+| Blefe com prova limitada | [Mesa](../aicontext/modulos/mesa.md) | J06, J07 | M07, M08 | [Partida narrada](004-partida-narrada.md); teste por visão em #19 e #24 |
 | Correção unânime e simulação isolada | [Mesa](../aicontext/modulos/mesa.md) | J09, J10 | M09, M10 | Partida original idêntica antes e depois |
 | Voz opcional e biblioteca por acesso vigente | [Mesa](../aicontext/modulos/mesa.md) | J12, J13 | M12, M13 | Teste de queda de voz e de acesso revogado |
 | Modalidade antes da ideia | [Criação](../aicontext/modulos/criacao.md) | C01, C04, C05, C09 | M14, M16, M17, M24 | Nenhum conteúdo recebido antes da escolha |

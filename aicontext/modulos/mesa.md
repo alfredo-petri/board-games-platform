@@ -22,12 +22,14 @@ Consulte ao trabalhar em sala, partida, informação privada, bots, correção, 
 
 ## Expedição
 
-Regras já decididas; as mecânicas completas serão especificadas na entrega própria:
+Regras já decididas:
 
 - Risco, cooperação e blefe sobre recursos. Uma alegação pode ser contestada.
 - A contestação revela só a prova necessária, não toda a informação privada. O conteúdo da prova: P08.
 - Ninguém é eliminado cedo: quem volta ao acampamento continua influenciando.
 - Se a missão falhar, todos perdem. Se for cumprida, prestígio e tesouros definem o resultado individual.
+
+**Proposta, sem efeito até o aceite:** mecânicas completas na [ESP-004](../../specs/004-expedicao.md), inclusive a resposta para P08; visibilidade, exceções e lacunas no [guia da expedição](expedicao.md).
 
 ## Bots
 
