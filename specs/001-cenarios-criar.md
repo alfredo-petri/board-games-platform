@@ -112,7 +112,7 @@ Consulte ao especificar ou testar autoria, revisão, publicação, assistência,
 - **Negativa:** público e privado não se distinguem só pela cor. O leitor de tela não anuncia segredo alheio.
 - **Recuperação:** após erro ou reconexão, o foco volta a um ponto previsível.
 - **Vê:** a mesma informação da visão comum. **Não vê:** nada além dela.
-- **Situação:** aprovada; critérios medíveis em #5.
+- **Situação:** aprovada; critérios medíveis em #5, propostos na [ESP-003](003-jornadas-acessiveis.md).
 
 ### T02 — Continuar sem IA · #27, #30
 
