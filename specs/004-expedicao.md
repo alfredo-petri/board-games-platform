@@ -13,7 +13,7 @@ Fechar as regras do jogo de referência, com 3 a 6 participantes, de modo que ou
 | [Cenários](004-cenarios-expedicao.md) | EX01 a EX24, contraprovas e conferência |
 | [Guia da expedição](../aicontext/modulos/expedicao.md) | Invariantes, visibilidade, exceções e passagem para #9 |
 
-**Fora da entrega:** código, schema, API, telas, arte, balanceamento e medição de duração. A meta de 20 a 45 minutos é hipótese; nenhuma partida foi cronometrada.
+**Fora da entrega:** código, schema, API, telas, arte, balanceamento e medição de duração. Os 20 a 45 minutos são hipótese; nada foi cronometrado.
 
 ## O jogo
 
@@ -81,7 +81,7 @@ A ordem de envio nunca importa. Os achados saem um por assento, em ordem crescen
 - Qualquer assento pode contestar, inclusive no acampamento, na rodada em que retorna ou quando também fez um atalho. Ninguém contesta a própria alegação.
 - Cada alegação admite **uma contestação válida**. Se várias pessoas contestarem a mesma, vale a do primeiro assento depois de quem alegou, em ordem crescente e voltando ao 1. As demais não têm custo, ganho nem anúncio; só quem enviou sabe que a sua não foi usada.
 - Alegações diferentes são independentes. Como tudo é somado de uma vez, a ordem dos vereditos não muda o resultado.
-- Sem contestação, a mesa registra “alegação aceita” e **não diz se era verdade**, nem no fim da partida.
+- Sem contestação, a mesa registra “alegação aceita” e **nunca publica se era verdade**, nem no fim.
 - Equipamento gasto sai do jogo e não volta ao baralho.
 - Conversar é livre, mas o que alguém diz não é prova. O jogo não oferece mostrar a mão.
 
@@ -97,7 +97,7 @@ A ordem de envio nunca importa. Os achados saem um por assento, em ordem crescen
 
 **O que o veredito sempre informa.** Confirmada: havia pelo menos uma unidade no início da rodada. Refutada: não havia nenhuma. Isso é inseparável de responder à contestação. Sozinho, ele não informa quantas havia, se sobrou alguma nem quais são as outras cartas.
 
-**O que vários vereditos somam.** Quem nunca buscou tem só as duas cartas iniciais, e [dois vereditos](004-cenarios-expedicao.md#deduções-acumuladas) podem revelar a mão inteira. Toda prova verdadeira tem esse efeito. Aceitar esse limite faz parte da decisão sobre P08. Alternativa: repor em segredo a carta gasta após uma confirmação, o que reduz a dedução sem eliminá-la.
+**O que o histórico soma.** De quem nunca buscou, vereditos posteriores podem revelar, [por dedução](004-cenarios-expedicao.md#deduções-acumuladas), a mão inteira e se uma alegação aceita antes era verdade ou blefe. Toda prova verdadeira tem esse efeito. Aceitar esse limite faz parte da decisão sobre P08. Alternativa: repor em segredo a carta gasta após uma confirmação, o que reduz a dedução sem eliminá-la.
 
 ## Acampamento
 
@@ -145,8 +145,8 @@ Nenhum parâmetro está liberado para variação: isso exige decisão própria, 
 
 ## Critérios de aceite
 
-1. Uma pessoa refaz as duas partidas, a bifurcação e EX01 a EX24 e obtém os mesmos resultados.
-2. Blefe aceito e alegação verdadeira aceita são iguais para todos os outros assentos.
+1. Uma pessoa refaz partidas, bifurcação e EX01 a EX24 com os mesmos resultados.
+2. Blefe aceito e alegação verdadeira aceita têm a mesma apresentação para os outros assentos.
 3. As visões antes e depois da contestação diferem só em quem contestou, no veredito e na consequência.
 4. Todo assento tem ao menos duas ações de efeito diferente em toda rodada, inclusive no acampamento.
 5. Todo estado final cai em uma única linha do encerramento.
@@ -159,21 +159,21 @@ Todas aguardam aceite. D02 bloqueia a contestação.
 | ID | Proposta |
 | --- | --- |
 | D01 | Nome de trabalho Faróis da Maré e missão dos três faróis |
-| D02 | Prova mínima só com veredito e consequência, com o limite acumulado (P08) |
+| D02 | Prova mínima só com veredito e consequência, com o limite das deduções (P08) |
 | D03 | Prestígio mais tesouros, desempate por prestígio e vitória compartilhada |
 | D04 | Retorno definitivo, com apoio, registro e contestação |
 | D05 | Três faróis em até cinco rodadas e demais parâmetros, sem balanceamento |
 | D06 | Duas revisões independentes, uma de regras e outra de privacidade; P10 segue aberta para a ESP-001 |
 | D07 | Ganho de 1 para quem contesta certo e uma só contestação válida |
 | D08 | Maré leva o melhor tesouro de quem ficou fora |
-| D09 | Blefe aceito nunca é revelado, nem no fim |
+| D09 | A mesa nunca publica se uma alegação aceita era blefe |
 
 Motivos e alternativas em [decisões](../aicontext/decisoes.md).
 
 ## Limites conhecidos
 
 - Exemplos sintéticos não provam duração, diversão nem equilíbrio.
-- Quem está muito atrás pode preferir a derrota de todos. Atalho com o equipamento supera contribuir. São hipóteses para #19 observar.
+- Quem está muito atrás pode preferir a derrota de todos. Atalho com o equipamento supera contribuir. Hipóteses para #19.
 - As lacunas sem regra estão no [guia](../aicontext/modulos/expedicao.md#lacunas).
 
 ## Reversão

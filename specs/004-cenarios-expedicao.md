@@ -73,7 +73,7 @@ A apresentação 2D e a 3D mostram o mesmo resultado em todos os casos (J11). Co
 
 ## Contraprovas
 
-Troque só o que está indicado, com as mesmas escolhas e respostas. Se algo público mudar, a regra falhou.
+Troque só o que está indicado, com as mesmas escolhas e respostas. A igualdade vale na rodada comparada; rodadas seguintes podem permitir [deduções](#deduções-acumuladas). Se algo público mudar, a regra falhou.
 
 | ID | Situação | Mãos alternativas | Público, igual em todas |
 | --- | --- | --- | --- |
@@ -93,8 +93,10 @@ Limite conhecido da prova, levado à decisão sobre P08. Três assentos, faróis
 | DA1 | R1: alega Corda, confirmada; os outros buscam (3 de 6). R2: alega Corda, confirmada | Começou com C, C e está sem equipamentos |
 | DA2 | R1: alega Corda, refutada; os outros fazem atalhos aceitos (6 de 6). R2: alega Lanterna, refutada | Tem B, B |
 | DA3 | Só a R1 de DA1 | Começou com C e outra carta desconhecida: C, L ou B |
+| DA4 | R1: alega Corda, **aceita**; os outros buscam (3 de 6). R2: alega Corda, confirmada | A alegação da R1 era verdadeira; começou com C, C e está sem equipamentos |
+| DA5 | R1: alega Corda, **aceita**. R2: alega Lanterna, confirmada. R3: alega Bússola, confirmada. Os outros contribuem e cada rodada chega a 7 de 6 | Começou com L, B; a alegação da R1 era **blefe** |
 
-DA1 e DA2 decorrem dos vereditos e não são falha. **Falha se** a mesa entregar a dedução pronta ou publicar dado que a permita antes, como em DA3. Uma busca no meio devolve a dúvida, porque o tipo achado é secreto.
+O sigilo de uma alegação aceita vale para o que a mesa publica, não para o que um veredito posterior permite concluir. DA1, DA2, DA4 e DA5 decorrem dos vereditos e não são falha. **Falha se** a mesa entregar a dedução pronta ou publicar dado que a permita antes, como em DA3. Uma busca no meio devolve a dúvida, porque o tipo achado é secreto.
 
 ## Ordem dos achados
 
@@ -107,15 +109,15 @@ DA1 e DA2 decorrem dos vereditos e não são falha. **Falha se** a mesa entregar
 
 1. Fixe o SHA e use só os documentos dele.
 2. Refaça N3, a bifurcação e N6 a partir de mãos, escolhas, respostas e achados. Compare progresso, prestígio, tesouros e fim de cada rodada.
-3. Percorra EX01 a EX24, CP1 a CP4, DA1 a DA3, OA1 e OA2. Compare cada visão com a [matriz](../aicontext/modulos/expedicao.md#quem-vê-o-quê).
+3. Percorra EX01 a EX24, CP1 a CP4, DA1 a DA5, OA1 e OA2. Compare cada visão com a [matriz](../aicontext/modulos/expedicao.md#quem-vê-o-quê).
 4. Registre no PR, sem dado pessoal ou privado:
 
 | Indicador | Forma | Esperado |
 | --- | --- | --- |
 | Desfechos reproduzidos | reproduzidos / 24 | 24 / 24 |
 | Contraprovas | sem diferença pública / 4 | 4 / 4 |
-| Deduções acumuladas e ordem | conferidas / 5 | 5 / 5 |
-| Revelações indevidas | quantidade, caso e visão, sem contar DA1 e DA2 | 0 |
+| Deduções acumuladas e ordem | conferidas / 7 | 7 / 7 |
+| Revelações indevidas | quantidade, caso e visão, sem contar DA1, DA2, DA4 e DA5 | 0 |
 | Turnos sem participação | quantidade / 48 | 0 / 48 |
 | Divergências de conta | quantidade e rodada | 0 |
 | Ambiguidades bloqueantes | quantidade e cenário | 0 |

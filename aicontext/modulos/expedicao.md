@@ -27,7 +27,7 @@ Consulte ao especificar, implementar ou testar o jogo de referência. **Situaç�
 | Resposta, antes de todos responderem | Só a própria | Só a própria | Só a própria |
 | Contestação válida e veredito | Vê | Vê | Vê |
 | Contestação que não foi usada | Só a própria | Só a própria | Só a própria |
-| Se uma alegação aceita era verdadeira | Sabe pela própria mão | Não vê | Não vê |
+| Se uma alegação aceita era verdadeira | Sabe pela própria mão | Não vê; pode deduzir depois | Não vê; pode deduzir depois |
 | Equipamentos na mão, gastos ou achados | Só os próprios | Só os próprios | Só os próprios |
 | Quantidade de cartas na mão de outro | Não vê | Não vê | Não vê |
 | Ordem dos baralhos | Ninguém | Ninguém | Ninguém |
@@ -39,8 +39,9 @@ Por momento, a visão pública ganha só isto:
 | Antes da escolha | Farol, equipamento pedido e progresso |
 | Escolha confirmada | “Escolha feita” |
 | Revelação e alegação, juntas | Ação de cada assento e equipamento alegado |
-| Respostas | “Resposta feita”, igual para quem aceita e para quem contesta. O conteúdo da resposta não é publicado |
-| Veredito | Por alegação: “aceita” ou, se houve contestação válida, quem a fez e “confirmada” ou “refutada” |
+| Durante as respostas | “Resposta feita”, igual para quem aceita e para quem contesta |
+| Fim das respostas | Por alegação: “aceita” ou quem fez a contestação válida. Nada sobre as outras respostas |
+| Veredito | “Confirmada” ou “refutada”, só para alegação contestada |
 | Efeitos | Progresso, prestígio, tesouros, quem recebeu equipamento e retornos |
 | Encerramento | Motivo e, se houver sucesso, totais. As mãos continuam fechadas |
 | Replay | A mesma visão que o assento teve, sem nada a mais |
@@ -52,7 +53,7 @@ Por momento, a visão pública ganha só isto:
 - **Aviso ao blefar.** Um lembrete de que o equipamento falta só existe na própria visão, junto da área pessoal, e nunca como aviso automático ([acessibilidade](acessibilidade.md#leitor-de-tela-e-segredo)).
 - **Identificador de carta.** Não aparece em veredito, erro, descrição acessível, log acessível a agentes nem replay alheio.
 
-O que se deduz do que é público não é vazamento: por exemplo, quem nunca buscou recebeu só duas cartas, e uma alegação refutada mostra que não havia nenhuma unidade. Somados, dois vereditos podem revelar a mão de quem nunca buscou ([deduções acumuladas](../../specs/004-cenarios-expedicao.md#deduções-acumuladas)). A mesa não calcula nem destaca essa dedução; aceitar o limite cabe a P08.
+O que se deduz do que é público não é vazamento: por exemplo, quem nunca buscou recebeu só duas cartas, e uma alegação refutada mostra que não havia nenhuma unidade. De quem nunca buscou, vereditos posteriores podem revelar a mão e se uma alegação aceita antes era verdade ou blefe ([deduções acumuladas](../../specs/004-cenarios-expedicao.md#deduções-acumuladas)). A mesa não calcula nem destaca essa dedução; aceitar o limite cabe a P08.
 
 ## Exceções
 
