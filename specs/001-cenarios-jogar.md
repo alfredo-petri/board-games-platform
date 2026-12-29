@@ -55,6 +55,7 @@ Consulte ao especificar ou testar sala, partida, replay ou biblioteca. Faz parte
 - **Recuperação:** queda durante a escolha não a revela nem a repete.
 - **Vê:** alegação, prova e consequência. **Não vê:** demais recursos de Ana.
 - **Situação:** aprovada; conteúdo da prova em P08, sem a qual a contestação não é implementada.
+- **Proposta, sem efeito até o aceite:** regras na [ESP-004](004-expedicao.md); exemplos em [EX01 a EX24](004-cenarios-expedicao.md) e na [partida narrada](004-partida-narrada.md).
 
 ### J07 — Jogar com bot sem vantagem oculta · #24
 

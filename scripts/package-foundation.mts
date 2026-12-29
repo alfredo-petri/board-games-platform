@@ -20,6 +20,7 @@ export const PACKAGE_FILES: readonly string[] = [
   "aicontext/modulos/acessibilidade.md",
   "aicontext/modulos/avaliacao.md",
   "aicontext/modulos/criacao.md",
+  "aicontext/modulos/expedicao.md",
   "aicontext/modulos/mesa.md",
   "aicontext/modulos/permissoes.md",
   "aicontext/testes.md",
@@ -39,6 +40,9 @@ export const PACKAGE_FILES: readonly string[] = [
   "specs/003-roteiro-criar.md",
   "specs/003-roteiro-jogar.md",
   "specs/003-roteiro-revisao.md",
+  "specs/004-cenarios-expedicao.md",
+  "specs/004-expedicao.md",
+  "specs/004-partida-narrada.md",
 ]
 
 export interface Source {
