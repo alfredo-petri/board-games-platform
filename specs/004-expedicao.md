@@ -48,13 +48,13 @@ São no máximo **cinco rodadas**. Cada uma segue esta ordem:
 1. **Desafio.** Ficam à vista o farol atual, o equipamento pedido e o progresso.
 2. **Escolha.** Todos escolhem uma ação em segredo e confirmam. A confirmação é definitiva. Os outros veem só que a escolha foi feita.
 3. **Revelação.** Com todas as confirmações, as ações aparecem juntas. Todo atalho traz sua alegação, sem recuo.
-4. **Resposta.** Se houver alegação alheia, cada assento decide em segredo: aceitar todas ou contestar **uma**. As respostas também aparecem juntas. Sem alegação alheia, o assento não tem resposta a dar.
+4. **Resposta.** Se houver alegação alheia, cada assento decide em segredo: aceitar todas ou contestar **uma**. Com todas as respostas, a mesa publica de uma vez, para cada alegação, só “aceita” ou a contestação válida. Sem alegação alheia, o assento não responde.
 5. **Vereditos.** Cada alegação contestada é verificada com a mão que o assento tinha **no início da rodada**.
 6. **Efeitos.** Somam-se todos os ganhos e perdas de prestígio e todo o progresso. Depois saem os achados das buscas e, por fim, os retornos se completam.
 7. **Farol.** Se o progresso atingiu o exigido, o farol acende. O excedente se perde e o próximo farol começa em zero. Acende no máximo um por rodada.
 8. **Encerramento.** Confere-se a [tabela](#encerramento). Se nada encerrar, começa outra rodada.
 
-A ordem de envio nunca importa. Na rodada *r*, os achados são distribuídos a partir do assento *r*, em ordem crescente, voltando ao 1 depois do último.
+A ordem de envio nunca importa. Os achados saem um por assento, em ordem crescente, a partir do assento inicial: o 1 na primeira rodada e o seguinte a cada nova rodada, voltando ao 1 depois do último. Com três assentos, as rodadas 4 e 5 começam nos assentos 1 e 2.
 
 ## Ações
 
@@ -95,9 +95,9 @@ A ordem de envio nunca importa. Na rodada *r*, os achados são distribuídos a p
 | B. Veredito e símbolo da Corda | O mesmo e um desenho de Corda | Nada novo, mas sugere que uma carta foi aberta |
 | C. Mostrar a carta | A própria carta de Ana | Identidade da carta, que permite reconhecê-la depois |
 
-**O que o veredito sempre informa.** Confirmada: havia pelo menos uma unidade no início da rodada. Refutada: não havia nenhuma. Isso é inseparável de responder à contestação. Ele não informa quantas havia, se sobrou alguma nem quais são as outras cartas.
+**O que o veredito sempre informa.** Confirmada: havia pelo menos uma unidade no início da rodada. Refutada: não havia nenhuma. Isso é inseparável de responder à contestação. Sozinho, ele não informa quantas havia, se sobrou alguma nem quais são as outras cartas.
 
-Se uma conferência mostrar que a prova revela algo além disso, a regra volta para revisão antes do aceite.
+**O que vários vereditos somam.** Quem nunca buscou tem só as duas cartas iniciais, e [dois vereditos](004-cenarios-expedicao.md#deduções-acumuladas) podem revelar a mão inteira. Toda prova verdadeira tem esse efeito. Aceitar esse limite faz parte da decisão sobre P08. Alternativa: repor em segredo a carta gasta após uma confirmação, o que reduz a dedução sem eliminá-la.
 
 ## Acampamento
 
@@ -147,24 +147,26 @@ Nenhum parâmetro está liberado para variação: isso exige decisão própria, 
 
 1. Uma pessoa refaz as duas partidas, a bifurcação e EX01 a EX24 e obtém os mesmos resultados.
 2. Blefe aceito e alegação verdadeira aceita são iguais para todos os outros assentos.
-3. As visões antes e depois da contestação diferem só no veredito e na consequência.
+3. As visões antes e depois da contestação diferem só em quem contestou, no veredito e na consequência.
 4. Todo assento tem ao menos duas ações de efeito diferente em toda rodada, inclusive no acampamento.
 5. Todo estado final cai em uma única linha do encerramento.
 6. O proprietário decide P08 e as decisões abaixo.
 
 ## Decisões a confirmar
 
-| ID | Proposta | Situação |
-| --- | --- | --- |
-| D01 | Nome de trabalho Faróis da Maré e missão dos três faróis | Aguarda aceite |
-| D02 | Prova mínima só com veredito e consequência (P08) | Aguarda aceite; bloqueia a contestação |
-| D03 | Prestígio mais tesouros, desempate por prestígio e vitória compartilhada | Aguarda aceite |
-| D04 | Retorno definitivo, com apoio, registro e contestação | Aguarda aceite |
-| D05 | Três faróis em até cinco rodadas e demais parâmetros | Aguarda aceite; sem balanceamento |
-| D06 | Duas revisões independentes, uma de regras e outra de privacidade (P10) | Aguarda aceite; P10 segue aberta para a ESP-001 |
-| D07 | Ganho de 1 para quem contesta certo e uma só contestação válida | Aguarda aceite |
-| D08 | Maré leva o melhor tesouro de quem ficou fora | Aguarda aceite |
-| D09 | Blefe aceito nunca é revelado, nem no fim | Aguarda aceite |
+Todas aguardam aceite. D02 bloqueia a contestação.
+
+| ID | Proposta |
+| --- | --- |
+| D01 | Nome de trabalho Faróis da Maré e missão dos três faróis |
+| D02 | Prova mínima só com veredito e consequência, com o limite acumulado (P08) |
+| D03 | Prestígio mais tesouros, desempate por prestígio e vitória compartilhada |
+| D04 | Retorno definitivo, com apoio, registro e contestação |
+| D05 | Três faróis em até cinco rodadas e demais parâmetros, sem balanceamento |
+| D06 | Duas revisões independentes, uma de regras e outra de privacidade; P10 segue aberta para a ESP-001 |
+| D07 | Ganho de 1 para quem contesta certo e uma só contestação válida |
+| D08 | Maré leva o melhor tesouro de quem ficou fora |
+| D09 | Blefe aceito nunca é revelado, nem no fim |
 
 Motivos e alternativas em [decisões](../aicontext/decisoes.md).
 

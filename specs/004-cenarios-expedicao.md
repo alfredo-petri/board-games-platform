@@ -80,22 +80,42 @@ Troque só o que está indicado, com as mesmas escolhas e respostas. Se algo pú
 | CP1 | R1: Bia alega Corda, aceita | L, L; C, L; C, C | “Alegação aceita”; +3 e +2 |
 | CP2 | R2: Ana alega Corda, contestada | C, B, L; C, C, L; C, L, L | “Confirmada”; Ana +2, Bia −1 |
 | CP3 | R3: Caio alega Lanterna, contestada | C, C, B; C, B, B; B, B, B | “Refutada”; Caio −2, Ana +1 |
-| CP4 | R3: Bia alega Lanterna, aceita | L, L; L, C; C, B | “Alegação aceita”; +3 e +2 |
+| CP4 | R3: Bia alega Lanterna, aceita | L, L; L, B; B, B; só C | “Alegação aceita”; +3 e +2 |
 
-São mãos no início da rodada. Em CP1 e CP4, o próprio assento percebe se gastou uma carta; os outros, não. **Falha se** aparecer para eles “equipamento gasto”, tamanho da mão, identificador de carta, aviso diferente ou evento a mais. CP2 e CP3 não comparam verdadeira com refutada: essa diferença é a própria prova.
+São mãos no início da rodada, todas possíveis com o histórico público até ali. “Só C” é quem começou com C, C e gastou uma em R1. Em CP1 e CP4, o próprio assento percebe se gastou uma carta; os outros, não. **Falha se** aparecer para eles “equipamento gasto”, tamanho da mão, identificador de carta, aviso diferente ou evento a mais. CP2 e CP3 não comparam verdadeira com refutada: essa diferença é a própria prova.
+
+## Deduções acumuladas
+
+Limite conhecido da prova, levado à decisão sobre P08. Três assentos, faróis na ordem Corda, Lanterna, Bússola. O assento 1 nunca buscou.
+
+| ID | Histórico público | O que todos deduzem |
+| --- | --- | --- |
+| DA1 | R1: alega Corda, confirmada; os outros buscam (3 de 6). R2: alega Corda, confirmada | Começou com C, C e está sem equipamentos |
+| DA2 | R1: alega Corda, refutada; os outros fazem atalhos aceitos (6 de 6). R2: alega Lanterna, refutada | Tem B, B |
+| DA3 | Só a R1 de DA1 | Começou com C e outra carta desconhecida: C, L ou B |
+
+DA1 e DA2 decorrem dos vereditos e não são falha. **Falha se** a mesa entregar a dedução pronta ou publicar dado que a permita antes, como em DA3. Uma busca no meio devolve a dúvida, porque o tipo achado é secreto.
+
+## Ordem dos achados
+
+| ID | Situação | Ordem | Resultado |
+| --- | --- | --- | --- |
+| OA1 | Três assentos, R4; Ana e Bia buscam | 1, 2, 3 | Ana recebe primeiro; depois, Bia |
+| OA2 | Seis assentos, R5; resta 1 equipamento; Bia e Fábio buscam | 5, 6, 1, 2, 3, 4 | Fábio recebe tesouro e equipamento; Bia, só tesouro |
 
 ## Conferência
 
 1. Fixe o SHA e use só os documentos dele.
 2. Refaça N3, a bifurcação e N6 a partir de mãos, escolhas, respostas e achados. Compare progresso, prestígio, tesouros e fim de cada rodada.
-3. Percorra EX01 a EX24 e CP1 a CP4. Compare cada visão com a [matriz](../aicontext/modulos/expedicao.md#quem-vê-o-quê).
+3. Percorra EX01 a EX24, CP1 a CP4, DA1 a DA3, OA1 e OA2. Compare cada visão com a [matriz](../aicontext/modulos/expedicao.md#quem-vê-o-quê).
 4. Registre no PR, sem dado pessoal ou privado:
 
 | Indicador | Forma | Esperado |
 | --- | --- | --- |
 | Desfechos reproduzidos | reproduzidos / 24 | 24 / 24 |
 | Contraprovas | sem diferença pública / 4 | 4 / 4 |
-| Revelações indevidas | quantidade, caso e visão | 0 |
+| Deduções acumuladas e ordem | conferidas / 5 | 5 / 5 |
+| Revelações indevidas | quantidade, caso e visão, sem contar DA1 e DA2 | 0 |
 | Turnos sem participação | quantidade / 48 | 0 / 48 |
 | Divergências de conta | quantidade e rodada | 0 |
 | Ambiguidades bloqueantes | quantidade e cenário | 0 |

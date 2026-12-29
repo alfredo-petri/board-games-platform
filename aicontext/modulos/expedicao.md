@@ -5,7 +5,7 @@ Consulte ao especificar, implementar ou testar o jogo de referência. **Situaç�
 ## Invariantes
 
 1. A versão da partida é fixa do início ao fim.
-2. Escolha e resposta secretas só aparecem quando todos os assentos esperados confirmaram.
+2. A escolha só aparece quando todos confirmaram. Da resposta, só se publica a contestação válida ou “aceita”, também depois que todos responderam.
 3. Blefar é ação legal. A mesa nunca avisa aos outros que a alegação é falsa antes de uma contestação.
 4. Só o servidor consulta a mão para dar o veredito, e publica apenas o resultado.
 5. Alegação aceita não é verificada em público, nem no encerramento.
@@ -39,8 +39,8 @@ Por momento, a visão pública ganha só isto:
 | Antes da escolha | Farol, equipamento pedido e progresso |
 | Escolha confirmada | “Escolha feita” |
 | Revelação e alegação, juntas | Ação de cada assento e equipamento alegado |
-| Respostas | “Resposta feita”, igual para quem aceita e para quem contesta |
-| Veredito | Quem contestou e “confirmada” ou “refutada”; sem contestação, “aceita” |
+| Respostas | “Resposta feita”, igual para quem aceita e para quem contesta. O conteúdo da resposta não é publicado |
+| Veredito | Por alegação: “aceita” ou, se houve contestação válida, quem a fez e “confirmada” ou “refutada” |
 | Efeitos | Progresso, prestígio, tesouros, quem recebeu equipamento e retornos |
 | Encerramento | Motivo e, se houver sucesso, totais. As mãos continuam fechadas |
 | Replay | A mesma visão que o assento teve, sem nada a mais |
@@ -52,7 +52,7 @@ Por momento, a visão pública ganha só isto:
 - **Aviso ao blefar.** Um lembrete de que o equipamento falta só existe na própria visão, junto da área pessoal, e nunca como aviso automático ([acessibilidade](acessibilidade.md#leitor-de-tela-e-segredo)).
 - **Identificador de carta.** Não aparece em veredito, erro, descrição acessível, log acessível a agentes nem replay alheio.
 
-O que se deduz do que é público não é vazamento: por exemplo, quem nunca buscou recebeu só duas cartas, e uma alegação refutada mostra que não havia nenhuma unidade.
+O que se deduz do que é público não é vazamento: por exemplo, quem nunca buscou recebeu só duas cartas, e uma alegação refutada mostra que não havia nenhuma unidade. Somados, dois vereditos podem revelar a mão de quem nunca buscou ([deduções acumuladas](../../specs/004-cenarios-expedicao.md#deduções-acumuladas)). A mesa não calcula nem destaca essa dedução; aceitar o limite cabe a P08.
 
 ## Exceções
 
@@ -90,7 +90,7 @@ O que a #9 precisa conseguir descrever, sem antecipar formato:
 | Fases | Escolha simultânea, revelação, resposta opcional e resolução | EX04 |
 | Ações | Conjunto legal por situação do assento | EX12, EX22 |
 | Condições | Posse em um momento fixado, farol, situação e progresso | EX07, EX08 |
-| Efeitos | Soma simultânea, compra em ordem definida e gasto secreto | EX05, EX09 |
+| Efeitos | Soma simultânea, compra em ordem definida e gasto secreto | EX05, EX09, OA1, OA2 |
 | Visibilidade | Resultado público calculado de dado secreto, sem expô-lo | EX06, EX11 |
 | Término | Precedência, alcance, maré, desempate e vitória compartilhada | EX14 a EX20 |
 | Limites | 5 rodadas, 1 ação e 1 resposta por assento, 1 contestação válida por alegação | EX09, EX19 |
