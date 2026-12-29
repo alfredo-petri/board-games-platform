@@ -26,5 +26,13 @@ Consulte antes de rever uma escolha. Uma decisão substituída aponta para a suc
 | 2026-12-27 | IA opcional, só no desktop, com a chave e a iniciativa do titular | Chave no servidor daria à plataforma acesso e custo em nome da pessoa | Aprovada; [regra](modulos/criacao.md) |
 | 2026-12-28 | O que está pendente é negado, e acumular papéis não remove bloqueio | Deixar cada entrega interpretar a lacuna criaria permissões diferentes | Negativa aprovada; regra de acúmulo proposta; [regra](modulos/permissoes.md) |
 | 2026-12-28 | Contextos Identidade e Publicação separados de Sala e Criação | Juntar decisão de acesso à edição facilitaria contornar a revisão | Proposta; [fronteiras](arquitetura.md) |
+| 2026-12-28 | Separar engenharia, usabilidade e retorno, com lacunas explícitas | Uma nota única esconderia problemas de segurança e confundiria perda de observação com fracasso | Proposta; [indicadores](modulos/avaliacao.md#indicadores) |
+| 2026-12-28 | Comparar E0 a E3 com orçamento fixo e custo de toda a série | Contar só o trabalho aceito esconderia rejeições, retrabalho e revisão | Proposta; [método](../specs/002-protocolo-avaliacao.md#engenharia) |
+| 2026-12-28 | Alternar tarefas e ordem de M e I com tempo igual | Repetir a mesma tarefa sempre na mesma ordem favoreceria a segunda condição | Proposta; [sequências](../specs/002-protocolo-avaliacao.md#usabilidade) |
+| 2026-12-28 | Separar oferta de IA, uso e ajuda humana | Tratar toda assistência como intervenção humana impediria medir autonomia com o editor | Proposta; [classificação](modulos/avaliacao.md#usabilidade) |
+| 2026-12-28 | Em T05, excluir agendamento pela equipe, mas aceitar combinação entre amigos | Excluir toda volta combinada descartaria iniciativa dos participantes | Proposta; [retorno](modulos/avaliacao.md#retorno) |
+| 2026-12-28 | Em T05, descartar partida só de bots, mas aceitar a volta do grupo em mesa mista | Descartar toda partida com bot ignoraria pessoas que voltaram e completaram a mesa | Proposta; [retorno](modulos/avaliacao.md#retorno) |
+| 2026-12-28 | Exigir encerramento e saída do grupo, sem intervalo mínimo entre sessões | Usar só tempo decorrido confundiria reconexão com retorno e excluiria voltas rápidas | Proposta; [retorno](modulos/avaliacao.md#retorno) |
+| 2026-12-28 | Acordar retenção e exclusão por finalidade antes de coletar | Um prazo único misturaria estudo, aceites e auditoria | Proposta; [P09](modulos/avaliacao.md#retenção-e-exclusão) |
 
 As decisões de produto ainda sem resposta (P01 a P15) estão na [ESP-001](../specs/001-piloto.md#decisões-pendentes).

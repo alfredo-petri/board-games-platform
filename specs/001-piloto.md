@@ -11,6 +11,7 @@ Definir o piloto de modo que qualquer pessoa consiga decidir, para cada caso, qu
 | Esta spec | Recorte, vocabulário, jornadas, jogos, pendências e rastreabilidade |
 | [Cenários de Jogar](001-cenarios-jogar.md) | J01 a J13 |
 | [Cenários de Criar e transversais](001-cenarios-criar.md) | C01 a C11 e T01 a T05 |
+| [ESP-002](002-protocolo-avaliacao.md) | Protocolo de avaliação e registro de decisões |
 | [Permissões](../aicontext/modulos/permissoes.md) | Matriz M01 a M25, visibilidade e acúmulo de papéis |
 | [Criação](../aicontext/modulos/criacao.md) | Modalidades, versões, direitos, revisão e publicação |
 | [Mesa](../aicontext/modulos/mesa.md) | Sala, partida, bots, correção, simulação e replay |
@@ -110,7 +111,7 @@ Todas cabem ao proprietário. P01 a P10 vieram do planejamento; P11 a P15 surgir
 | P06 | Quem compõe a audiência restrita, inclusive se o autor entra automaticamente | Publicação restrita indisponível | #22 |
 | P07 | Quem suspende uma versão e o efeito em partidas em andamento, histórico e replay | Nenhum papel suspende e nenhuma versão de autor é publicada | #22, #25 |
 | P08 | Prova mínima de cada contestação | Contestação não é implementada | #6 |
-| P09 | Retenção e exclusão de fichas, auditoria e evidências | Sem dados reais | #4, #8 |
+| P09 | Retenção e exclusão de fichas, auditoria e evidências: [matriz proposta](../aicontext/modulos/avaliacao.md#retenção-e-exclusão) | Sem dados reais | Coleta real; #8, #33 |
 | P10 | Número de revisões independentes para specs de autorização e privacidade | ESP-001 não é aceita | Aceite desta spec |
 | P11 | Se um revisor pode decidir sobre projeto próprio | Não pode | #22 |
 | P12 | O que vê quem está na sala sem assento | Só a sala, nunca a partida | #14, #25 |
@@ -118,7 +119,7 @@ Todas cabem ao proprietário. P01 a P10 vieram do planejamento; P11 a P15 surgir
 | P14 | Se a versão de Preview submetida ou reprovada continua testável pelo autor | Ninguém a joga, salvo o teste de revisão; outra versão validada segue testável | #18, #21, #22 |
 | P15 | O que a equipe editorial pode abrir em um Preview para selecionar conceitos | Nenhum acesso e nenhuma seleção | #11, #21 |
 
-Mecânicas da expedição ficam para #6, percursos e acessibilidade para #5 e protocolo de avaliação para #4.
+Mecânicas da expedição ficam para #6, percursos e acessibilidade para #5. A proposta de #4 não resolve P09.
 
 ## Rastreabilidade
 
@@ -136,6 +137,7 @@ Mecânicas da expedição ficam para #6, percursos e acessibilidade para #5 e pr
 | Decisão humana por versão e destino | [Criação](../aicontext/modulos/criacao.md) | C06, C07, C10 | M18–M23 | Decisão ligada ao pacote exato |
 | IA sob controle do titular | [Criação](../aicontext/modulos/criacao.md) | T02, T03 | M25 | Fluxo completo com o provedor fora do ar |
 | Mesmas regras em todo cliente, com acessibilidade e coleta mínima | [Permissões](../aicontext/modulos/permissoes.md) | T01, T04, T05 | Todas | Percurso por teclado; mesma negativa em cada canal |
+| Avaliação sem identificar | [Avaliação](../aicontext/modulos/avaliacao.md) | T05, [AV01–AV26](002-cenarios-avaliacao.md) | P09 | Classificação independente das fichas sintéticas |
 
 ## Critérios de aceite
 
