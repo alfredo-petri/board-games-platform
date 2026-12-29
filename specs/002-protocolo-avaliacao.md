@@ -121,7 +121,7 @@ Sucessoras: #7, #8 (privacidade), #33 (indicadores), #35 e #36.
 
 ## Decisões a confirmar
 
-O proprietário ainda precisa aceitar o método, inclusive equivalência, ordem, tempos, critérios, fronteira de sessão sem intervalo mínimo e interpretação de agendamento e bots em T05. P09 continua pendente. Ver [decisões](../aicontext/decisoes.md) e [matriz proposta](../aicontext/modulos/avaliacao.md#retenção-e-exclusão).
+O proprietário ainda precisa aceitar o método, inclusive equivalência, ordem, tempos, critérios, fronteira de sessão sem intervalo mínimo, continuidade da turma com ao menos uma pessoa e a leitura proposta de agendamento e bots em T05, que não vale até o aceite. P09 continua pendente. Ver [decisões](../aicontext/decisoes.md) e [matriz proposta](../aicontext/modulos/avaliacao.md#retenção-e-exclusão).
 
 ## Reversão
 

@@ -93,7 +93,7 @@ Uma tarefa por série. Aceite exige todos os cenários, replay idêntico, isolam
 | AV10 | Sucesso. Autônomo com retrabalho dentro do prazo |
 | AV11 | Inconclusivo. Restrição do fluxo impede conferir o comportamento |
 | AV12 | Desistência. Interrompeu voluntariamente na alteração |
-| AV13 | Sucesso. Retornou no 13º dia por iniciativa própria, antes da perda |
+| AV13 | Sucesso. Retornou no 13º dia por iniciativa própria, antes da perda. Depende da leitura proposta de T05: sem ela, a volta combinada não conta e, perdido o acompanhamento às 310 h, fica inconclusivo |
 | AV14 | Sucesso. Retornou no limite inclusivo; vale o início |
 | AV15 | Insucesso observado. Não retornou na janela; um minuto além |
 | AV16 | Insucesso observado. Não retornou; reconexão duplicada |

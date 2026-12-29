@@ -119,7 +119,7 @@ Todas cabem ao proprietário. P01 a P10 vieram do planejamento; P11 a P15 surgir
 | P14 | Se a versão de Preview submetida ou reprovada continua testável pelo autor | Ninguém a joga, salvo o teste de revisão; outra versão validada segue testável | #18, #21, #22 |
 | P15 | O que a equipe editorial pode abrir em um Preview para selecionar conceitos | Nenhum acesso e nenhuma seleção | #11, #21 |
 
-Mecânicas da expedição ficam para #6, percursos e acessibilidade para #5. A proposta de #4 não resolve P09.
+Mecânicas da expedição ficam para #6, percursos e acessibilidade para #5. #4 entrega só o protocolo sintético: P09 deixa de condicioná-la, continua pendente e bloqueia coleta real, #8 e #33.
 
 ## Rastreabilidade
 

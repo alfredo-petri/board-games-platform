@@ -59,9 +59,11 @@ Registre explicação, restauração, erros, retrabalho, perda de rascunho, temp
 
 Unidade: grupo independente com código de estudo e primeira partida elegível entre participantes, sem exigir conta de convidado. Não derive o código de apelido, sala, conta ou biblioteca. Registre eventual sobreposição entre grupos ou com criadores, sem listar pessoas. Não conte a mesma turma sob outro código.
 
-O relógio parte do **fim da primeira partida elegível**. A sessão termina quando a partida acabou e ninguém do grupo permanece na sala. A próxima começa com nova entrada para outra partida. A proposta não exige intervalo mínimo. Meça até o **início dessa sessão**, não até o fim da nova partida. Exija o mesmo código e confirmação de iniciativa dos participantes. A composição pode mudar. Combinar entre amigos conta.
+O relógio parte do **fim da primeira partida elegível**. A sessão termina quando a partida acabou e ninguém do grupo permanece na sala. A próxima começa com nova entrada para outra partida. A proposta não exige intervalo mínimo. Meça até o **início dessa sessão**, não até o fim da nova partida. Exija o mesmo código e confirmação de iniciativa dos participantes. A composição pode mudar, mas ao menos uma pessoa da primeira partida precisa voltar. Registre quantas voltaram, sem nomes, por declaração do grupo. Se todas mudaram, é outra turma. Um mínimo maior fica a confirmar.
 
-Ignore reconexão, evento duplicado, revanche na mesma sessão, agendamento pela equipe do estudo, lembrete, incentivo, teste da equipe e partida só de bots. Mesa mista conta se o grupo voltou. Evento descartado não exclui o grupo já elegível.
+Ignore reconexão, evento duplicado, revanche na mesma sessão, agendamento pela equipe do estudo, lembrete, incentivo, teste da equipe e partida só de bots. Evento descartado não exclui o grupo já elegível.
+
+**Leitura proposta de [T05](../../specs/001-cenarios-criar.md):** a volta combinada entre amigos conta, e a mesa mista com bot conta se o grupo voltou. T05 aprovado exclui sessão agendada e bot, sem essa distinção, e prevalece até o proprietário aceitar. As fichas sintéticas usam a leitura proposta; se for recusada, reveja o gabarito.
 
 1. **Sucesso:** retornou espontaneamente em **0 < Δt ≤ 336 h**. Conte só o primeiro retorno elegível, mesmo se perder o acompanhamento depois.
 2. **Insucesso observado:** não retornou durante a janela completa e acompanhada. Volta posterior não muda o resultado.

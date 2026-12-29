@@ -32,6 +32,7 @@ Consulte antes de rever uma escolha. Uma decisão substituída aponta para a suc
 | 2026-12-28 | Separar oferta de IA, uso e ajuda humana | Tratar toda assistência como intervenção humana impediria medir autonomia com o editor | Proposta; [classificação](modulos/avaliacao.md#usabilidade) |
 | 2026-12-28 | Em T05, excluir agendamento pela equipe, mas aceitar combinação entre amigos | Excluir toda volta combinada descartaria iniciativa dos participantes | Proposta; [retorno](modulos/avaliacao.md#retorno) |
 | 2026-12-28 | Em T05, descartar partida só de bots, mas aceitar a volta do grupo em mesa mista | Descartar toda partida com bot ignoraria pessoas que voltaram e completaram a mesa | Proposta; [retorno](modulos/avaliacao.md#retorno) |
+| 2026-12-28 | Reconhecer a turma por código, iniciativa própria e ao menos uma pessoa da primeira partida | Exigir a mesma composição descartaria voltas reais; sem mínimo, outra turma poderia usar o código | Proposta; [retorno](modulos/avaliacao.md#retorno) |
 | 2026-12-28 | Exigir encerramento e saída do grupo, sem intervalo mínimo entre sessões | Usar só tempo decorrido confundiria reconexão com retorno e excluiria voltas rápidas | Proposta; [retorno](modulos/avaliacao.md#retorno) |
 | 2026-12-28 | Acordar retenção e exclusão por finalidade antes de coletar | Um prazo único misturaria estudo, aceites e auditoria | Proposta; [P09](modulos/avaliacao.md#retenção-e-exclusão) |
 
