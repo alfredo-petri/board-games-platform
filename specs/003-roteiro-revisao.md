@@ -47,7 +47,7 @@ Uma repetição sem limite é barrada na validação e não chega ao revisor. Po
 - **Foco:** botão → título da mesa de teste → volta ao botão ao encerrar.
 - **Resultado:** `review.test_closed`: “Teste encerrado. Registre sua decisão.”
 - **Vê:** Davi, a versão 3. **Não vê:** outras versões ou projetos. Lia e convidados não ganham acesso para jogar.
-- **Recuperação:** pacote alterado, `analysis.outdated`: “Este pacote não corresponde ao que foi analisado. O teste foi bloqueado.” Ambiente indisponível, `review.test_unavailable`: “O teste não abriu. O pacote continua bloqueado. Tente de novo.” Nos dois casos, foco no título da mensagem.
+- **Recuperação:** pacote alterado, `analysis.outdated`: “Este pacote não corresponde ao que foi analisado. O teste foi bloqueado.” Ambiente indisponível, `review.test_unavailable`: “O teste não abriu. Nada foi mostrado.” Nos dois casos, foco no título da mensagem. No segundo, `Tab` até **Abrir teste de revisão** para tentar de novo; no primeiro, Davi volta à lista e aguarda nova análise (L03).
 - **Referência:** C06; M17, M19.
 
 ### RV04 — Decidir
@@ -58,7 +58,7 @@ Uma repetição sem limite é barrada na validação e não chega ao revisor. Po
 - **Foco:** título → grupo → campos → título da confirmação → título do resultado.
 - **Resultado:** `review.rejected`: “Versão 3 reprovada para publicação restrita. O autor já pode ver o motivo.”
 - **Vê:** Davi, o texto que Lia vai receber, antes de confirmar. **Não vê:** Davi não recebe outros projetos de Lia. Identidade entre os dois: L05.
-- **Recuperação:** sem motivo, `review.reason_required`: “Explique o motivo e onde corrigir.” Foco no primeiro campo vazio. Sem resposta, `review.decision_unknown`: “Não foi possível confirmar a decisão. Seu texto continua aqui.” Foco em **Registrar decisão**; segue a [conferência comum](../aicontext/modulos/acessibilidade.md#retorno-das-ações).
+- **Recuperação:** sem motivo, `review.reason_required`: “Explique o motivo e onde corrigir.” Foco no primeiro campo vazio. Sem resposta, `review.decision_unknown`: “Não foi possível confirmar a decisão. Seu texto continua aqui.” Foco em **Registrar decisão**; segue a [conferência comum](../aicontext/modulos/acessibilidade.md#retorno-das-ações), e **Continuar** leva ao resultado.
 - **Referência:** C07, C10; M20.
 
 ### RV05 — Receber a reprovação
@@ -69,7 +69,7 @@ Uma repetição sem limite é barrada na validação e não chega ao revisor. Po
 - **Foco:** item da lista → título da reprovação.
 - **Resultado:** Lia sabe a versão, o destino, o motivo, a evidência mínima, o lugar e o que fazer.
 - **Vê:** Lia e Davi, o motivo. **Não vê:** demais pessoas não recebem nada; Lia não recebe dados de outros projetos. Identidade entre os dois: L05.
-- **Recuperação:** se o motivo não carregar, `review.reason_unavailable`: “Não foi possível abrir o motivo. A decisão e seu rascunho estão guardados. Tente de novo.”
+- **Recuperação:** se o motivo não carregar, `review.reason_unavailable`: “Não foi possível abrir o motivo. A decisão e seu rascunho estão guardados.” O foco continua no título; `Tab` até **Tentar de novo**, `Enter`. Se carregar, o motivo e os três botões aparecem na mesma tela, com o foco no título. Se não, a mensagem se repete e o foco fica no botão.
 - **Referência:** C10; M18, M20.
 
 ### RV06 — Corrigir sem perder o trabalho
@@ -94,7 +94,7 @@ Uma repetição sem limite é barrada na validação e não chega ao revisor. Po
 - **Foco:** título → campo → botão → título do histórico.
 - **Resultado:** `dispute.sent`: “Contestação enviada.” O histórico liga a contestação à versão 3 e mantém a decisão original.
 - **Vê:** Lia, o próprio texto e a situação. **Não vê:** demais pessoas não recebem nada. Contestar não libera o jogo.
-- **Recuperação:** `dispute.unknown`: “Não foi possível confirmar a contestação. Seu texto continua aqui.” Foco em **Enviar contestação**; segue a conferência comum. `Esc` não apaga o texto. Quem responde, em quanto tempo e se cabe reenviar durante a contestação: L04. A interface não promete prazo e, até a decisão, mostra o reenvio como indisponível.
+- **Recuperação:** `dispute.unknown`: “Não foi possível confirmar a contestação. Seu texto continua aqui.” Foco em **Enviar contestação**; segue a conferência comum, e **Continuar** leva ao histórico. `Esc` não apaga o texto. Quem responde, em quanto tempo e se cabe reenviar durante a contestação: L04. A interface não promete prazo e, até a decisão, mostra o reenvio como indisponível.
 - **Referência:** C10; M18.
 
 ### RV08 — Reenviar

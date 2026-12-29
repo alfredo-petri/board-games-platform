@@ -134,7 +134,7 @@ Para a #8, os pontos de partida são JG01, JG02 e JG08 (sessão, recusa e retorn
 
 ## Decisões a confirmar
 
-O proprietário ainda precisa aceitar WCAG 2.2 AA e os critérios adicionais, as teclas, a regra de que evento alheio não move o foco, o segredo fora dos avisos automáticos, a redação das mensagens e as respostas provisórias de L01 a L08. Motivos em [decisões](../aicontext/decisoes.md).
+O proprietário ainda precisa aceitar WCAG 2.2 AA e os critérios adicionais, as teclas, a regra de que evento alheio não move o foco, o segredo fora dos avisos automáticos, a conferência quando o servidor não responde, a redação das mensagens e as respostas provisórias de L01 a L08. Motivos em [decisões](../aicontext/decisoes.md).
 
 ## Reversão
 

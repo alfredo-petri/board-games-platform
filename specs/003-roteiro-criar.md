@@ -86,7 +86,7 @@ Consulte ao desenhar ou testar escolha de modalidade, editor, validação, teste
 ### CR07 — Validar
 
 - **Contexto:** Lia apagou o valor de **Repetir no máximo**.
-- **Interface:** `validation.failed`: título “1 problema para corrigir”; item “Segunda chance: informe quantas vezes a rolagem extra pode se repetir.” “Nenhuma versão nova foi criada. A última versão válida continua disponível.”
+- **Interface:** `validation.failed`: título “1 problema para corrigir”; item “Segunda chance: informe quantas vezes a rolagem extra pode se repetir.” “Nenhuma versão foi criada. Seu rascunho está preservado.” Só se já houver versão válida, acrescenta: “A versão {n} continua disponível.”
 - **Teclado:** `Enter` em **Validar**; `Tab` até o item, `Enter`; digitar 1; **Validar** de novo.
 - **Foco:** botão → título do resumo → campo com o erro ao lado → título do resultado.
 - **Resultado:** `version.created`: “Versão 1 criada.” e o próximo passo da modalidade: CR08 ou CR09. Validar não libera jogo por si só.
@@ -102,7 +102,7 @@ Consulte ao desenhar ou testar escolha de modalidade, editor, validação, teste
 - **Foco:** título → botão → título da sala. Os convidados seguem JG01.
 - **Resultado:** `test.opened`: “Sala de teste aberta com a versão 1.” Editar cria nova revisão do rascunho; validá-la gera a versão 2, para outra partida. A atual continua na 1.
 - **Vê:** convidados, o jogo e a própria visão. **Não vê:** convidados não recebem rascunho nem ficha; Lia não recebe segredo alheio.
-- **Recuperação:** a condição não cumprida aparece com o próximo passo. `test.consent_withdrawn`: “O aceite foi retirado. Novos testes não estão disponíveis.” `test.invalid`: “Valide a regra antes de testar.” `test.submitted`: “A versão 1 foi enviada para revisão e não pode ser testada. Outra versão pode, se estiver validada e não enviada.” (P14) Versão reprovada também não é testável. O rascunho não muda.
+- **Recuperação:** **Abrir sala de teste** fica indisponível, mas focável, e diz a condição que falta. `test.consent_withdrawn`: “O aceite foi retirado. Novos testes não estão disponíveis.” `test.invalid`: “Valide a regra antes de testar.” `test.submitted`: “A versão 1 foi enviada para revisão e não pode ser testada. Outra versão pode, se estiver validada e não enviada.” (P14) Versão reprovada também não é testável. O rascunho não muda.
 - **Referência:** C04, C08; M05, M08, M16.
 
 ### CR09 — Preparar o Projeto privado
@@ -124,7 +124,7 @@ Consulte ao desenhar ou testar escolha de modalidade, editor, validação, teste
 - **Foco:** título → grupo → botão → título da confirmação → título do estado do envio.
 - **Resultado:** `review.submitted`: “Versão 3 enviada. Destino pedido: publicação restrita. Você pode continuar editando o rascunho.”
 - **Vê:** Lia e, conforme M19, o revisor atribuído. **Não vê:** demais pessoas e equipe editorial, nas duas modalidades (P15).
-- **Recuperação:** sem destino, `review.destination_required`: “Escolha um destino.” Foco no grupo. Sem resposta, `review.submit_unknown`: “Não foi possível confirmar o envio. Vamos conferir antes de permitir outro.” **Enviar versão 3** fica indisponível, com o foco nele. Se foi recebida, surge `review.submitted`, uma só vez, e Lia segue para o estado do envio. Se não foi, `review.not_submitted`: “A versão 3 não foi enviada nem congelada. Você pode enviar de novo.”, com o botão liberado. Sem resposta também na conferência, **Conferir de novo**. O rascunho segue editável.
+- **Recuperação:** sem destino, `review.destination_required`: “Escolha um destino.” Foco no grupo. Sem resposta, `review.submit_unknown`: “Não foi possível confirmar o envio. Vamos conferir antes de permitir outro.” Foco em **Enviar versão 3**, indisponível; segue a conferência comum. Se foi recebida, surge `review.submitted`, uma só vez, e **Continuar** leva ao estado do envio. Se não foi, `review.not_submitted`: “A versão 3 não foi enviada nem congelada. Tente de novo.”, com o botão liberado.
 - **Referência:** C06, C07, C10; M18, M19.
 
 ### CR11 — Retirar o aceite
@@ -135,5 +135,5 @@ Consulte ao desenhar ou testar escolha de modalidade, editor, validação, teste
 - **Foco:** botão → título da sobreposição → título da ficha.
 - **Resultado:** `consent.withdrawn`: “Aceite retirado. Você pode continuar editando.”
 - **Vê:** Lia, aceites e retiradas. **Não vê:** a equipe não acessa o projeto.
-- **Recuperação:** sem resposta, `consent.withdraw_unknown`: “Não foi possível confirmar a retirada. Vamos conferir.” A ficha mostra “em conferência”, e novos testes e seleções ficam bloqueados até a confirmação. Segue a conferência comum. Efeito sobre testes em andamento: P04.
+- **Recuperação:** sem resposta, `consent.withdraw_unknown`: “Não foi possível confirmar a retirada. Vamos conferir.” A ficha mostra “em conferência”, e novos testes e seleções ficam bloqueados até a confirmação. A sobreposição fecha e o foco volta a **Retirar aceite**; segue a conferência comum, na própria ficha. Efeito sobre testes em andamento: P04.
 - **Referência:** C09; M16, M24.

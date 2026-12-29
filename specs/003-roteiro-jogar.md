@@ -17,7 +17,7 @@ Consulte ao desenhar ou testar convite, sala, primeira rodada e reconexão. Faz 
 - **Recuperação:**
   - Link vencido, `invite.expired`: “Este convite expirou. Peça um novo link ao anfitrião.” Link revogado ou inexistente, `invite.invalid`: “Este convite não vale mais. Peça um novo link ao anfitrião.” O foco vai ao título da mensagem. Não aparecem campo, nome da sala ou mesa.
   - Apelido vazio, `join.name_required`: “Escreva um apelido para continuar.” Foco no campo.
-  - Sem resposta, `join.unknown`: “Não foi possível confirmar seu pedido. Vamos conferir antes de permitir outro.” Apelido mantido e foco no botão; segue a [conferência comum](../aicontext/modulos/acessibilidade.md#retorno-das-ações).
+  - Sem resposta, `join.unknown`: “Não foi possível confirmar seu pedido. Vamos conferir antes de permitir outro.” Apelido mantido e foco no botão; segue a [conferência comum](../aicontext/modulos/acessibilidade.md#retorno-das-ações). Se o pedido foi registrado, **Continuar** leva a JG02.
 - **Referência:** J01; M01, M02.
 
 ### JG02 — Esperar a admissão
@@ -30,7 +30,7 @@ Consulte ao desenhar ou testar convite, sala, primeira rodada e reconexão. Faz 
 - **Resultado:** `join.accepted`: “Sua entrada foi aceita.” Surge **Ir para a sala**.
 - **Vê:** Bia, o nome da sala e a situação do pedido. Ana, o apelido e o pedido. **Não vê:** Bia não recebe quem está na sala, assentos nem jogo.
 - **Recuperação:**
-  - Recusa, `join.refused`: “Seu pedido não foi aceito. Se foi engano, peça um novo link ao anfitrião.”
+  - Recusa, `join.refused`: “Seu pedido não foi aceito. Se foi engano, peça um novo link ao anfitrião.” A espera é substituída, e o foco vai ao título da mensagem.
   - Remoção posterior, `room.removed`: “Você saiu desta sala por decisão do anfitrião. Para voltar, peça um novo link.” A sala some e o foco vai ao título da mensagem. Link e conexão antigos não a reabrem; o novo pedido passa por nova admissão.
   - Queda durante a espera: ao voltar, Bia vê a situação atual do pedido, sem duplicá-lo.
 - **Referência:** J02; M01–M03.
@@ -103,7 +103,7 @@ Consulte ao desenhar ou testar convite, sala, primeira rodada e reconexão. Faz 
 - **Teclado:** no primeiro caso, `Tab` até **Últimas jogadas** para conferir; no segundo, `Tab` até **Rolar dado**, se o foco não estiver nele, e `Enter`.
 - **Foco:** no mesmo controle; se a página foi recarregada, no título da mesa.
 - **Vê:** a visão atual do próprio assento e a última ação confirmada. **Não vê:** segredo ou jogada pendente de outro assento.
-- **Recuperação:**
+- **Recuperação:** nos quatro casos, a mensagem ocupa a tela e o foco vai ao título dela.
   - Sessão anterior não reconhecida, `reconnect.no_session`: “Não reconhecemos sua sessão. Para entrar, peça um novo link ao anfitrião.” Não recupera assento nem visão (L07).
   - Mesa aberta em duas janelas, `seat.other_window`: “Este assento está sendo usado em outra janela.” Só uma controla; a outra não envia ações (L02).
   - Partida encerrada durante a queda: título “Partida encerrada” e o resultado confirmado.

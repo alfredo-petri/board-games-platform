@@ -27,7 +27,7 @@ Toda ação essencial é concluída sem mouse. **+** Nenhuma depende de tempo de
 ## Foco
 
 1. **Sempre visível**, com contraste de 3:1 em relação ao fundo, e nunca encoberto por aviso ou barra fixa. **+** Nem parcialmente.
-2. **Tela trocada pela própria pessoa:** o foco vai ao título da nova tela.
+2. **Tela trocada por ação da própria pessoa:** o foco vai ao título da nova tela ou da mensagem que a ocupa. Vale também quando a resposta chega durante “Enviando…”.
 3. **Evento de outra pessoa ou do servidor não move o foco.** Ele é anunciado e, se houver algo a fazer, surge um botão. Exceção: se o conteúdo focado deixou de existir ou de ser permitido, o foco vai ao título da mensagem que o substituiu.
 4. **Sobreposição:** o foco começa no título, circula dentro dela e volta ao acionador ao fechar.
 5. **Erro:** em formulário curto, o foco vai ao primeiro campo com problema. Na validação do jogo, vai ao resumo, e cada item leva ao campo.
@@ -88,7 +88,7 @@ Cada ação passa por um destes estados, sempre em texto. Som, cor e animação 
 
 Só o servidor confirma. A interface não mostra como feito o que ainda está pendente. **+** O aviso fica na tela até ser substituído por outro ou dispensado; não some por tempo.
 
-**Sem resposta do servidor, não diga que a ação falhou.** O texto e o trabalho ficam na tela, o envio fica bloqueado e a interface consulta a situação. A consulta termina em aviso, sem mover o foco: **registrada**, com o resultado normal da etapa, ou **não registrada**, `action.not_recorded`: “Não foi registrado. Tente de novo.”, com o botão liberado. Se a consulta também falhar, `action.still_unknown`: “Ainda não foi possível conferir.”, com **Conferir de novo**. Enquanto isso, vale a leitura mais restritiva.
+**Sem resposta do servidor, não diga que a ação falhou.** O texto e o trabalho ficam na tela, o envio fica bloqueado e a interface consulta a situação. A consulta termina em aviso, sem mover o foco nem trocar a tela. **Registrada:** o aviso traz a mensagem de resultado da etapa e, se ela levar a outra tela, o botão **Continuar**; com `Tab` e `Enter`, a pessoa segue para o título previsto na etapa. **Não registrada:** `action.not_recorded`: “Não foi registrado. Tente de novo.”, com o botão liberado. Se a consulta também falhar, `action.still_unknown`: “Ainda não foi possível conferir.”, com **Conferir de novo**. Enquanto isso, vale a leitura mais restritiva.
 
 ## Leitor de tela e segredo
 
