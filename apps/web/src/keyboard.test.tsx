@@ -214,6 +214,7 @@ describe("focus and notices", () => {
     await activate()
     expect(button().getAttribute("aria-disabled")).toBe("true")
     expect(button().hasAttribute("disabled")).toBe(false)
+    expect(button().getAttribute("aria-describedby")).toBe(screen.getByRole("status").id)
     await userEvent.keyboard("{Enter}")
     await userEvent.keyboard(" ")
     await userEvent.click(button())
