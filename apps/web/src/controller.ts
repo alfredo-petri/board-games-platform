@@ -20,8 +20,10 @@ export type State =
 
 export type Controller = ReturnType<typeof createController>
 
-export function createController(_reopenPage: () => void) {
+/** Drives one page, independently of how it is displayed. */
+export function createController(reopenPage: () => void) {
   let state: State = { status: "opening" }
+  let reference = ""
   const listeners = new Set<() => void>()
 
   function show(next: State) {
@@ -29,33 +31,77 @@ export function createController(_reopenPage: () => void) {
     for (const listener of listeners) listener()
   }
 
-  async function check(reference: string) {
+  async function open() {
+    try {
+      const stored = await readReference()
+      if (!stored) return show({ status: "initial" })
+      reference = stored
+    } catch {
+      return show({ status: "storage" })
+    }
+
+    show({ status: "loading" })
     const reply = await send("GET", reference)
-    show(reply?.session ? { status: "recovered", session: reply.session } : { status: "missing" })
+    if (reply?.session) show({ status: "recovered", session: reply.session })
+    else show({ status: reply?.code === "session_not_found" ? "missing" : "unavailable" })
+  }
+
+  async function create(action: "create" | "retry") {
+    show({ status: "creating", action })
+    try {
+      if (action === "create") reference = await readOrCreateReference()
+      else if ((await readReference()) !== reference) return show({ status: "storage" })
+    } catch {
+      return show({ status: "storage" })
+    }
+
+    const reply = await send("PUT", reference)
+    if (reply?.session) return show({ status: "confirmed", session: reply.session })
+    if (reply?.code === "invalid_request") return show({ status: "refused" })
+
+    show({ status: "interrupted", action })
+    await settle()
+  }
+
+  async function check() {
+    show({ status: "checking" })
+    await settle()
+  }
+
+  /** Finds out what happened to an earlier request. */
+  async function settle() {
+    const reply = await send("GET", reference)
+    if (reply?.session) show({ status: "registered", session: reply.session })
+    else show({ status: reply?.code === "session_not_found" ? "missing" : "unknown" })
+  }
+
+  /** Runs the command offered by the current state, if there is one. */
+  async function activate() {
+    switch (state.status) {
+      case "initial":
+        return create("create")
+      case "missing":
+        return create("retry")
+      case "unavailable":
+      case "unknown":
+        return check()
+      case "registered":
+        return show({ status: "continued", session: state.session })
+      case "storage":
+      case "refused":
+        return reopenPage()
+    }
   }
 
   return {
-    getState: (): State => state,
+    open,
+    activate,
+    getState: () => state,
     subscribe: (listener: () => void) => {
       listeners.add(listener)
       return () => {
         listeners.delete(listener)
       }
-    },
-    open: async () => {
-      const reference = await readReference().catch(() => undefined)
-      if (!reference) return show({ status: "initial" })
-      show({ status: "loading" })
-      await check(reference)
-    },
-    activate: async () => {
-      show({ status: "creating", action: "create" })
-      const reference = await readOrCreateReference().catch(() => "")
-      const reply = await send("PUT", reference)
-      if (reply?.session) return show({ status: "confirmed", session: reply.session })
-      if (reply?.code === "invalid_request") return show({ status: "missing" })
-      show({ status: "interrupted", action: "create" })
-      await check(reference)
     },
   }
 }
