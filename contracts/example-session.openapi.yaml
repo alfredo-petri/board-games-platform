@@ -21,7 +21,13 @@ paths:
     put:
       operationId: createOrReadExampleSession
       description: |
-        Send no body. A nonempty body is invalid. Create once per reference;
+        Send no body. Validate the reference before waiting for the body;
+        an invalid reference returns 400 immediately. The first body byte
+        returns 400 without waiting for the end. If neither a byte nor the
+        end arrives by the absolute request deadline, return 503 (internal
+        diagnostic: deadline). Do not access storage or start a write until
+        an empty body ends, including when the client disconnects early.
+        Create once per reference;
         never update a stored session. A 5xx response does not establish
         whether the write committed. Check with GET using the same reference.
       responses:
@@ -77,7 +83,10 @@ paths:
   /health/ready:
     get:
       operationId: checkReadiness
-      description: Check database access and exact agreement with embedded migrations.
+      description: |
+        Check database access and exact agreement with embedded migrations.
+        Internal readiness errors, including panics, return 503 service_unavailable,
+        never 500 (internal diagnostic: internal). Liveness still returns 200.
       responses:
         '200':
           $ref: '#/components/responses/Healthy'
@@ -257,7 +266,10 @@ components:
             $ref: '#/components/schemas/MethodNotAllowed'
           example: { code: method_not_allowed }
     Unavailable:
-      description: Database unavailable, migrations not ready, deadline reached or write outcome unknown.
+      description: |
+        Database unavailable, migrations not ready, internal readiness error,
+        deadline reached (including an unfinished PUT body with no bytes received)
+        or write outcome unknown.
       headers:
         Cache-Control:
           $ref: '#/components/headers/NoStore'
