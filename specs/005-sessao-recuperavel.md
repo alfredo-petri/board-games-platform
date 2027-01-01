@@ -1,6 +1,6 @@
 # ESP-005 — Sessão de exemplo recuperável
 
-**Estado:** aceita para BGP-7 (#7). Cliente web implementado, salvo prazo do IndexedDB; sem prova em navegador. API e persistência: só esqueleto e testes em falha.
+**Estado:** aceita para BGP-7 (#7). Cliente web implementado, sem prova em navegador. API e persistência: só esqueleto e testes em falha.
 
 ## Exceção técnica à F2
 
