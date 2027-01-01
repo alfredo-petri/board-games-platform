@@ -1,7 +1,8 @@
-import { screen } from "@testing-library/react"
+import { act, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { readOrCreateReference } from "./reference"
+import { stubClock } from "./testing/clock"
 import { stubDatabase } from "./testing/database"
 import { button, expectFocus, notice, openPage, reply, shown, title } from "./testing/page"
 import { stubTransport } from "./testing/transport"
@@ -9,11 +10,13 @@ import { stubTransport } from "./testing/transport"
 const INTERRUPTED = "Não foi possível confirmar a gravação. Vamos conferir."
 const MISSING = /^Nesta consulta, a sessão ainda não estava registrada\./
 const UNKNOWN = "Ainda não foi possível conferir a sessão."
+const STORAGE = "Não foi possível usar os dados deste navegador. Verifique o armazenamento e reabra a página."
 
+let database: ReturnType<typeof stubDatabase>
 let transport: ReturnType<typeof stubTransport>
 
 beforeEach(() => {
-  stubDatabase()
+  database = stubDatabase()
   transport = stubTransport()
 })
 
@@ -172,9 +175,7 @@ describe("rows of the table of states", () => {
     vi.stubGlobal("indexedDB", undefined)
     await activate()
     const same = button()
-    await shown(
-      "Não foi possível usar os dados deste navegador. Verifique o armazenamento e reabra a página.",
-    )
+    await shown(STORAGE)
     expectFocus(same)
     expect(same.textContent).toBe("Reabrir página")
     expect(transport.methods()).toEqual([])
@@ -256,5 +257,64 @@ describe("focus and notices", () => {
 
     expect(screen.getByRole("status")).toBe(region)
     expect(announced).toEqual(["Criando a sessão…", INTERRUPTED, "A sessão foi registrada."])
+  })
+})
+
+describe("storage deadline", () => {
+  /** Lets the withheld event arrive after the deadline, when nothing may change. */
+  async function expectNoEffect(deliver: () => void, settle: () => Promise<void>, focused: HTMLElement) {
+    await act(async () => {
+      deliver()
+      await settle()
+    })
+    expect(notice()).toBe(STORAGE)
+    expect(button().textContent).toBe("Reabrir página")
+    expectFocus(focused)
+  }
+
+  it("S17: an opening without answer keeps the focus on the title and leads to a new one", async () => {
+    await readOrCreateReference()
+    const clock = stubClock()
+    const opening = database.holdOpening()
+    openPage()
+    const heading = title()
+    const deliver = await opening
+
+    await act(() => clock.pass(6000))
+    expect(notice()).toBe(STORAGE)
+    expectFocus(heading)
+    await expectNoEffect(deliver, clock.settle, heading)
+    expect(transport.methods()).toEqual([])
+
+    await activate()
+    expect(title()).not.toBe(heading)
+    expectFocus(title())
+    await shown("Buscando a sessão de exemplo…")
+    await reply(transport, "GET", "get-recorded")
+    await shown("Sua sessão foi recuperada.")
+    expectFocus(title())
+  })
+
+  it("S17: a creation without confirmation keeps the focus on the button and leads to the title", async () => {
+    await openWithoutReference()
+    const clock = stubClock()
+    const completion = database.holdCompletion()
+    await activate()
+    const same = button()
+    const deliver = await completion
+
+    await act(() => clock.pass(6000))
+    expect(notice()).toBe(STORAGE)
+    expect(button()).toBe(same)
+    expectFocus(same)
+    await expectNoEffect(deliver, clock.settle, same)
+    expect(transport.methods()).toEqual([])
+
+    await activate()
+    expectFocus(title())
+    await shown("Buscando a sessão de exemplo…")
+    await reply(transport, "GET", "get-unknown")
+    await shown(MISSING)
+    expectFocus(title())
   })
 })

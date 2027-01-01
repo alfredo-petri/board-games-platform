@@ -1,10 +1,16 @@
-import { IDBObjectStore } from "fake-indexeddb"
+import { IDBDatabase, IDBObjectStore, IDBTransaction } from "fake-indexeddb"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { readOrCreateReference, readReference, StorageUnavailable } from "./reference"
+import { stubClock } from "./testing/clock"
 import { done, stubDatabase } from "./testing/database"
 
 const CANONICAL = /^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/
 const VALID = `${"A".repeat(42)}E`
+
+const operations = [
+  ["reading", readReference],
+  ["creating", readOrCreateReference],
+] as const
 
 let database: ReturnType<typeof stubDatabase>
 
@@ -78,11 +84,6 @@ describe("creating the reference", () => {
 })
 
 describe("unavailable storage", () => {
-  const operations = [
-    ["reading", readReference],
-    ["creating", readOrCreateReference],
-  ] as const
-
   it.each(operations)("S16: %s rejects when the browser has no IndexedDB", async (_, operation) => {
     vi.stubGlobal("indexedDB", undefined)
 
@@ -138,5 +139,189 @@ describe("unavailable storage", () => {
     await expect(readOrCreateReference()).rejects.toBeInstanceOf(StorageUnavailable)
 
     expect(await database.storedValues()).toEqual([])
+  })
+})
+
+describe("deadline", () => {
+  let clock: ReturnType<typeof stubClock>
+
+  beforeEach(() => {
+    clock = stubClock()
+  })
+
+  /** Collects how an operation ended. Empty while it is pending. */
+  function observe(operation: Promise<string | undefined>) {
+    const ends: unknown[] = []
+    operation.then(
+      (reference) => ends.push(reference),
+      (error) => ends.push(error),
+    )
+    return ends
+  }
+
+  const unavailable = [expect.any(StorageUnavailable)]
+
+  it.each(operations)("S16: %s ends at 6 seconds when the opening never answers", async (_, operation) => {
+    await database.store(VALID)
+    const opening = database.holdOpening()
+
+    const ends = observe(operation())
+    await opening
+    await clock.pass(5999)
+    expect(ends).toEqual([])
+    await clock.pass(1)
+
+    expect(ends).toEqual(unavailable)
+    expect(await database.storedValues()).toEqual([VALID])
+  })
+
+  it.each(
+    operations.flatMap(([name, operation]) => [
+      { name, operation, order: "after", advance: () => clock.pass(6000) },
+      { name, operation, order: "before", advance: () => clock.move(6000) },
+    ]),
+  )(
+    "S16: $name closes, unused, a connection received at 6 seconds $order the timer",
+    async ({ operation, advance }) => {
+      await database.store(VALID)
+      const begin = vi.spyOn(IDBDatabase.prototype, "transaction")
+      const opening = database.holdOpening()
+
+      const ends = observe(operation())
+      const deliver = await opening
+      await advance()
+      deliver()
+      await clock.settle()
+
+      expect(ends).toEqual(unavailable)
+      expect(begin).not.toHaveBeenCalled()
+      expect(clock.pending()).toBe(0)
+      expect(await database.storedValues()).toEqual([VALID])
+      expect(await database.isInUse()).toBe(false)
+    },
+  )
+
+  it.each(operations)("S16: %s leaves a database created late with its store", async (_, operation) => {
+    const release = await database.delayCreation()
+
+    const ends = observe(operation())
+    await clock.pass(6000)
+    expect(ends).toEqual(unavailable)
+    release()
+
+    const next = await done(database.factory.open("example-session", 1))
+    expect([...next.objectStoreNames]).toEqual(["reference"])
+    next.close()
+    expect(await database.storedValues()).toEqual([])
+    expect(await database.isInUse()).toBe(false)
+  })
+
+  it.each(operations)(
+    "S16: %s counts the opening and aborts a transaction that does not end",
+    async (_, operation) => {
+      const release = await database.occupy()
+      const abort = vi.spyOn(IDBTransaction.prototype, "abort")
+      const opening = database.holdOpening()
+
+      const ends = observe(operation())
+      const deliver = await opening
+      await clock.pass(2000)
+      deliver()
+      await clock.pass(3999)
+      expect(ends).toEqual([])
+      await clock.pass(1)
+
+      expect(ends).toEqual(unavailable)
+      expect(abort).toHaveBeenCalledOnce()
+      release()
+      expect(await database.storedValues()).toEqual([])
+      expect(await database.isInUse()).toBe(false)
+    },
+  )
+
+  it.each(operations)("S16: %s ignores a transaction that completes late", async (_, operation) => {
+    await database.store(VALID)
+    const completion = database.holdCompletion()
+
+    const ends = observe(operation())
+    const deliver = await completion
+    await clock.pass(6000)
+    expect(ends).toEqual(unavailable)
+    deliver()
+    await clock.settle()
+
+    expect(ends).toEqual(unavailable)
+    expect(await database.storedValues()).toEqual([VALID])
+    expect(await database.isInUse()).toBe(false)
+  })
+
+  it("S16: finds, when reading again, a reference whose confirmation came late", async () => {
+    await readReference()
+    const completion = database.holdCompletion()
+
+    const ends = observe(readOrCreateReference())
+    await completion
+    await clock.pass(6000)
+
+    expect(ends).toEqual(unavailable)
+    expect(await database.storedValues()).toEqual([await readReference()])
+  })
+
+  it.each(operations)("S16: %s accepts a completion at 5,999 ms", async (_, operation) => {
+    await database.store(VALID)
+    const completion = database.holdCompletion()
+
+    const ends = observe(operation())
+    const deliver = await completion
+    clock.move(5999)
+    deliver()
+    await clock.settle()
+
+    expect(ends).toEqual([VALID])
+    expect(clock.pending()).toBe(0)
+  })
+
+  it.each(operations)(
+    "S16: %s refuses a completion at 6,000 ms, even before the timer",
+    async (_, operation) => {
+      await database.store(VALID)
+      const completion = database.holdCompletion()
+
+      const ends = observe(operation())
+      const deliver = await completion
+      clock.move(6000)
+      deliver()
+      await clock.settle()
+
+      expect(ends).toEqual(unavailable)
+      expect(clock.pending()).toBe(0)
+      expect(await database.storedValues()).toEqual([VALID])
+    },
+  )
+
+  it("S16: writes nothing when the reading ends at 6,000 ms, even before the timer", async () => {
+    const get = IDBObjectStore.prototype.get
+    vi.spyOn(IDBObjectStore.prototype, "get").mockImplementation(function (this: IDBObjectStore, ...args) {
+      const request = get.apply(this, args)
+      request.addEventListener("success", () => clock.move(6000))
+      return request
+    })
+
+    await expect(readOrCreateReference()).rejects.toBeInstanceOf(StorageUnavailable)
+
+    expect(await database.storedValues()).toEqual([])
+  })
+
+  it.each(operations)("S16: %s leaves no timer behind when it ends early", async (_, operation) => {
+    await operation()
+    expect(clock.pending()).toBe(0)
+
+    await database.store("AAAA")
+    await expect(operation()).rejects.toBeInstanceOf(StorageUnavailable)
+    expect(clock.pending()).toBe(0)
+
+    vi.stubGlobal("indexedDB", undefined)
+    await expect(operation()).rejects.toBeInstanceOf(StorageUnavailable)
+    expect(clock.pending()).toBe(0)
   })
 })

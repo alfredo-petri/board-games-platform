@@ -2,6 +2,7 @@ import { IDBObjectStore } from "fake-indexeddb"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { type Controller, createController } from "./controller"
 import { readOrCreateReference, readReference } from "./reference"
+import { stubClock } from "./testing/clock"
 import { stubDatabase } from "./testing/database"
 import { divergences, fixture } from "./testing/fixtures"
 import { stubTransport } from "./testing/transport"
@@ -358,5 +359,102 @@ describe("unavailable storage", () => {
     expect(controller.getState()).toEqual({ status: "storage" })
     expect(transport.methods()).toEqual(["GET"])
     expect(await database.storedValues()).toEqual([])
+  })
+})
+
+describe("storage deadline", () => {
+  it("S16: an opening without answer ends in storage, whatever arrives later", async () => {
+    const reference = await readOrCreateReference()
+    const clock = stubClock()
+    const opening = database.holdOpening()
+
+    const { history } = openPage()
+    const deliver = await opening
+    await clock.pass(5999)
+    expect(history).toEqual(["opening"])
+    await clock.pass(1)
+    expect(history).toEqual(["opening", "storage"])
+
+    deliver()
+    expect(await database.storedValues()).toEqual([reference])
+    expect(history).toEqual(["opening", "storage"])
+    expect(transport.methods()).toEqual([])
+  })
+
+  it("S16: a creation confirmed late sends nothing and is found by the next page", async () => {
+    const { controller, history } = await openWithoutReference()
+    const clock = stubClock()
+    const completion = database.holdCompletion()
+
+    controller.activate()
+    const deliver = await completion
+    await clock.pass(6000)
+    expect(history).toEqual(["opening", "initial", "creating", "storage"])
+
+    deliver()
+    const [reference] = await database.storedValues()
+    expect(history).toEqual(["opening", "initial", "creating", "storage"])
+    expect(transport.methods()).toEqual([])
+
+    const next = openPage()
+    await reply("GET", "get-unknown")
+    await next.opened
+    expect(next.history).toEqual(["opening", "loading", "missing"])
+    expect(transport.references()).toEqual(new Set([reference]))
+  })
+
+  it("S16: a repetition without answer keeps the reference and sends nothing", async () => {
+    const { controller, history, reference } = await openWithReference("get-unknown")
+    const clock = stubClock()
+    const opening = database.holdOpening()
+
+    controller.activate()
+    const deliver = await opening
+    await clock.pass(6000)
+    expect(history).toEqual(["opening", "loading", "missing", "creating", "storage"])
+
+    deliver()
+    expect(await database.storedValues()).toEqual([reference])
+    expect(history).toEqual(["opening", "loading", "missing", "creating", "storage"])
+    expect(transport.methods()).toEqual(["GET"])
+  })
+
+  it("S16: the time spent in storage does not shorten the deadline of the request", async () => {
+    const { controller } = await openWithoutReference()
+    const clock = stubClock()
+    const completion = database.holdCompletion()
+
+    const created = controller.activate()
+    const deliver = await completion
+    await clock.pass(5999)
+    deliver()
+    const exchange = await transport.next()
+    await clock.pass(5999)
+    expect(controller.getState()).toEqual({ status: "creating", action: "create" })
+    exchange.respond("put-created")
+    await created
+
+    expect(controller.getState()).toEqual({ status: "confirmed", session })
+    expect(transport.methods()).toEqual(["PUT"])
+    expect(clock.pending()).toBe(0)
+  })
+
+  it("S16: a creation aborted at the deadline leaves the next page without a reference", async () => {
+    const { controller, history } = await openWithoutReference()
+    const release = await database.occupy()
+    const clock = stubClock()
+    const opening = database.holdOpening()
+
+    controller.activate()
+    const deliver = await opening
+    await clock.pass(2000)
+    deliver()
+    await clock.pass(4000)
+    expect(history).toEqual(["opening", "initial", "creating", "storage"])
+
+    release()
+    await openWithoutReference()
+    expect(history).toEqual(["opening", "initial", "creating", "storage"])
+    expect(transport.methods()).toEqual([])
   })
 })
