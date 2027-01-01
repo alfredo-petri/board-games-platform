@@ -19,7 +19,7 @@ Não há identidade de convidado (#8), concessão na [matriz](../aicontext/modul
 - `crates/session-core`: domínio, casos de uso e contrato de armazenamento (criar ou devolver a existente; consultar). Adaptador em memória só para teste. A mesma suíte verifica ambos os adaptadores.
 - `crates/session-postgres`: adaptador SQLx e migrações. `crates/api`: composição, HTTP em Rust com Axum/Tokio, configuração e saúde. Dependências apontam para dentro; o núcleo desconhece HTTP e SQL.
 - `apps/web`: React, TypeScript e Vite. Mesma origem da API, sem CORS.
-- `contracts/example-session.openapi.yaml`: OpenAPI 3.1 define métodos, campos, limites, cabeçalhos e códigos. Rust e TypeScript leem os mesmos exemplos em `contracts/fixtures/*.json`. Cada arquivo contém nome, pedido e resposta. No pedido, cada valor da lista representa uma ocorrência do cabeçalho; corpo omitido significa zero bytes.
+- [Contrato](../contracts/example-session.openapi.yaml): OpenAPI 3.1 define métodos, campos, limites, cabeçalhos e códigos. Rust e TypeScript leem os mesmos exemplos em `contracts/fixtures/*.json`. Cada arquivo contém nome, pedido e resposta. No pedido, cada valor da lista representa uma ocorrência do cabeçalho; corpo omitido significa zero bytes. Contrato e exemplos entram no pacote técnico da fundação; o código do produto, não.
 
 ## Registro
 
@@ -27,7 +27,7 @@ Na rota `/api/v1/example-session`, exigir um único `Example-Session-Reference`:
 
 `PUT` sem corpo. O servidor gera UUID v4, nome fictício da lista fixa com número, estado fictício (cor do peão e casa), versão 1 e instante UTC truncado a milissegundos antes de gravar. Persistir o estado em JSONB, o instante em `timestamptz(3)` e, da referência, somente SHA-256 dos bytes **decodificados**, com 32 bytes, obrigatório e único. Serializar o registro persistido em ambas as operações, com instante RFC 3339, três casas e `Z`.
 
-Executar `INSERT … ON CONFLICT DO NOTHING RETURNING …` atômico, sem indicar alvo: quem garante a criação única é a restrição do banco, e retirá-la precisa aparecer como duplicação (S20). Se inseriu, responder 201 só depois da confirmação. Sem linha retornada, ler pelo resumo em **outra instrução** e responder 200, sem atualizar. Em `READ COMMITTED`, o índice único espera a transação concorrente: se ela abortar, a inserção pode prosseguir; se confirmar, a linha pode estar fora da visão inicial. A instrução seguinte ganha nova visão e a encontra. Não há exclusão. Se mesmo assim faltar o registro, tratar a gravação como não confirmada. `GET` só lê: 200 ou 404 no instante da consulta.
+Executar `INSERT … ON CONFLICT DO NOTHING RETURNING …` atômico, sem indicar alvo: quem garante a criação única é a restrição do banco, e retirá-la precisa aparecer como duplicação (S20). Se inseriu, responder 201 só depois da confirmação. Sem linha retornada, ler pelo resumo em **outra instrução** e responder 200, sem atualizar. Em `READ COMMITTED`, o índice único espera a transação concorrente: se ela abortar, a inserção pode prosseguir; se confirmar, a linha pode estar fora da visão inicial. A instrução seguinte ganha nova visão e a encontra. Não há exclusão. Se mesmo assim faltar o registro, como numa colisão de `id` com outra sessão, o contrato de armazenamento devolve “não confirmada” (503): nunca informa criação nem devolve a sessão alheia; a repetição gera outro `id`. `GET` só lê: 200 ou 404 no instante da consulta.
 
 ## Operação
 
@@ -44,7 +44,7 @@ Validar toda a configuração de ambiente antes de abrir porta. Padrões só par
 | `DB_STATEMENT_TIMEOUT_MS` | 100–3000 | 1000 |
 | `REQUEST_TIMEOUT_MS` | 500–5000 | 4000 |
 
-Cada prazo do banco deve ser menor que o da requisição inteira. Limitar aquisição de conexão e definir `statement_timeout` no PostgreSQL por conexão, inclusive para espera por trava após abandono do pedido. Prazo esgotado, banco indisponível ou gravação sem confirmação: 503. Erro interno inesperado: 500.
+Cada prazo do banco deve ser menor que o da requisição. Este é absoluto: cobre aquisição, prontidão, instruções e confirmação somadas, e prevalece mesmo que reste prazo individual. O PUT roda em tarefa própria. Prazo vencido ou cliente desconectado encerra a espera, não a gravação, que termina sozinha: a aquisição tem limite e cada instrução, inclusive à espera de trava, tem `statement_timeout` por conexão no PostgreSQL. Prazo esgotado, banco indisponível ou gravação sem confirmação: 503. Erro interno inesperado: 500.
 
 Somente o comando explícito `migrate` aplica migrações versionadas, cada uma em transação. Ele usa só `DATABASE_URL` e `LOG_LEVEL`, sem os prazos da API, e termina com código diferente de zero em falha. Repetir preserva dados. A API inicia sem conectar, nunca migra e volta a conectar sob demanda. `GET /health/live`: 200 sem consultar o banco. `GET /health/ready`: 200 só com conexão e correspondência exata entre versões e checksums aplicados com sucesso e os embutidos. Banco inacessível, histórico ausente, incompleto, alterado ou desconhecido: 503; bloquear operações de sessão válidas com 503 até normalizar.
 
@@ -52,11 +52,11 @@ Diagnóstico interno de falhas limitado a `configuration`, `request`, `connectio
 
 ## Cliente
 
-Ao abrir, apenas ler o IndexedDB. Sem referência, nenhuma requisição à API nem geração até **Criar sessão de exemplo**. Com referência, somente GET. Ao criar, ler e, se faltar, gerar e guardar sob chave única em **uma transação de leitura e escrita**. Só enviar PUT após a conclusão da transação. Duas abas serializam esse acesso: ambas usam a mesma referência; quem chegar primeiro ao registro recebe 201, a outra recebe 200 e vê os mesmos dados. Uma aba ociosa não muda de tela.
+Ao abrir, apenas ler o IndexedDB. Sem referência, nenhuma requisição à API nem geração até **Criar sessão de exemplo**. Com referência, somente GET. Ao criar, ler e, se faltar, gerar e guardar sob chave única em **uma transação de leitura e escrita**, sem esperar nada alheio ao IndexedDB dentro dela. Só enviar PUT após a conclusão da transação. Duas abas serializam esse acesso: ambas usam a mesma referência; quem chegar primeiro ao registro recebe 201, a outra recebe 200 e vê os mesmos dados. Uma aba ociosa não muda de tela.
 
 Repetições reutilizam a referência original; conferir a mesma chave antes de reenviar. Se divergir, sumir durante repetição, for inválida ou o armazenamento estiver indisponível, avisar sem enviar nem substituir.
 
-Cada pedido HTTP tem 6 segundos até terminar a leitura; cancelar ao vencer e ignorar retornos tardios. Validar status, cabeçalhos e corpo, inclusive calendário de `createdAt`. No PUT, qualquer 5xx, tempo esgotado, resposta inválida ou falha de rede significa **não confirmado**: fazer um GET. Só `404 session_not_found` permite oferecer criação após consulta. A gravação anterior ainda pode terminar.
+Cada pedido HTTP tem 6 segundos até terminar a leitura; cancelar ao vencer e ignorar retornos tardios. Validar status, cabeçalhos e corpo, inclusive calendário de `createdAt`. No PUT, qualquer 5xx, tempo esgotado, resposta inválida ou falha de rede significa **não confirmado**: fazer um GET. Só `404 session_not_found` permite oferecer criação após consulta. A gravação anterior ainda pode terminar; por isso `missing` fala só da consulta feita e substitui, neste percurso, o texto de `action.not_recorded` do [guia](../aicontext/modulos/acessibilidade.md#retorno-das-ações).
 
 ### Textos
 
@@ -70,7 +70,7 @@ Identificadores estáveis com prefixo `example.`. Título inicial `title`: “Se
 | `confirmed` | A sessão foi registrada. |
 | `interrupted` | Não foi possível confirmar a gravação. Vamos conferir. |
 | `checking` | Conferindo a sessão… |
-| `missing` | A sessão ainda não foi registrada. |
+| `missing` | Nesta consulta, a sessão ainda não estava registrada. Se uma gravação anterior terminar, **Tentar novamente** mostrará a mesma sessão. |
 | `unknown` | Ainda não foi possível conferir a sessão. |
 | `unavailable` | Não foi possível consultar a sessão. |
 | `storage` | Não foi possível usar os dados deste navegador. Verifique o armazenamento e reabra a página. |

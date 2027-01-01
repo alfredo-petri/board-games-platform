@@ -18,10 +18,10 @@ Controlar relógio, valores gerados, portas e dados iniciais. Usar falha injetad
 | S02 | Sessão gravada | Consultar pela mesma referência | GET 200 idêntico, sem escrita | `rust` contrato em memória e HTTP; `db` mesmo contrato | Muda campo, precisão ou quantidade de linhas |
 | S03 | Criação confirmada | Fechar e reabrir a página no mesmo perfil e origem | Só GET, estado Recuperada e mesmos dados | `web` remontagem com armazenamento preservado e transporte simulado | Exige criar, envia PUT ou troca referência |
 | S04 | Sessão persistida | Encerrar e iniciar outra instância da API com o mesmo banco | GET recupera todos os campos | `db` reinício da API e leitura HTTP | Depende da memória do processo, migra ao iniciar ou altera o resultado |
-| S05 | Duas abas simultâneas sem chave inicial | Ambas criam; repetir depois com a mesma referência | Uma chave, um 201, demais 200, mesmo resultado e uma linha | `web` transações concorrentes; `rust` contrato em memória; `db` contrato e concorrência entre conexões | Abas divergem, há sobrescrita, erro de conflito ou duplicação |
+| S05 | Duas abas simultâneas sem chave inicial | Ambas criam, com a [barreira](#barreira-de-gravação) no banco; repetir depois com a mesma referência | Uma chave, um 201, demais 200, mesmo resultado e uma linha | `web` transações concorrentes; `rust` contrato em memória; `db` contrato e concorrência entre conexões | Abas divergem, há sobrescrita, erro de conflito ou duplicação |
 | S06 | Primeiro PUT em trânsito | Interromper antes da gravação, conferir e ativar **Tentar novamente** | GET 404, estado Ausente, novo PUT com a mesma referência, 201 | `rust` falha antes do adaptador; `web` sequência de pedidos e foco | A interface afirma falha definitiva, repete sozinha ou não oferece o botão |
 | S07 | PUT confirmado no banco | Descartar a resposta antes de entregá-la ao cliente | GET 200, estado Registrada; só **Continuar** abre Recuperada | `db` confirmação e leitura; `web` perda simulada, aviso, foco e botão | Segundo PUT, foco deslocado pelo aviso ou mudança automática de tela |
-| S08 | Primeira inserção ainda sem confirmação, resposta interrompida | Manter a transação aberta, conferir, reenviar após 404, aguardar conflito e liberar a primeira | GET não vê a linha; segundo PUT espera, retorna 200 com o primeiro registro; uma linha | `db` trava de unicidade e leitura posterior; `web` resposta tardia controlada | GET cria, repetição perde a linha concorrente ou resposta tardia substitui a tela atual |
+| S08 | Primeira inserção presa na [barreira](#barreira-de-gravação), resposta interrompida no cliente | Conferir, reenviar após 404, observar a espera do segundo PUT e liberar a primeira; repetir com as [variantes](#variantes-obrigatórias) | GET não vê a linha; segundo PUT espera, retorna 200 com o primeiro registro; uma linha | `db` trava de unicidade e leitura posterior; `web` resposta tardia controlada | GET cria, repetição perde a linha concorrente ou resposta tardia substitui a tela atual |
 | S09 | Banco inacessível ao iniciar a API ou instrução bloqueada | Consultar saúde e enviar PUT válido; simular também conexão sem resposta no cliente | `live` 200; banco inacessível dá `ready` 503; operação limitada, 503; PUT incerto leva a GET; sem resposta, estado Incerta | `db` prazos e cancelamento no servidor; `web` relógio e avisos | Porta não abre, espera excede o prazo aplicável, trava persiste sem limite ou há diagnóstico na tela |
 | S10 | Sessão existente, API viva, banco indisponível | Reabrir a página, observar Indisponível, restaurar o banco migrado e ativar **Conferir de novo** | `ready` 200 e GET 200, sem reiniciar a API; **Continuar** mostra os mesmos dados | `db` reconexão e saúde; `web` recuperação após indisponibilidade | Após a volta do banco precisa reiniciar, recarregar ou emitir PUT |
 | S11 | Banco vazio e referência local válida | Iniciar API, verificar saúde, executar `migrate` e abrir página | Antes: `live` 200, `ready` e sessão 503; depois: `ready` 200, GET 404, estado Ausente | `db` inicialização e esquema; `web` abertura | Servidor cria tabelas, fica pronto cedo ou cliente cria sozinho |
@@ -33,7 +33,27 @@ Controlar relógio, valores gerados, portas e dados iniciais. Usar falha injetad
 | S17 | Fluxos normal, interrompido, recusado e indisponível | Percorrer a tabela só por teclado, inclusive reativar botão pendente | Avisos, rótulos, foco e próximos passos previstos; reativação explica sem enviar | `web` teclado, semântica e foco em componentes | Perde foco ou contexto, prende navegação, exige mouse ou repete o envio |
 | S18 | Contrato e fixtures de referência | Comparar API e leitor do cliente; introduzir isoladamente status, código, tipo, limite, campo extra ou cabeçalho divergente | Originais passam; cada divergência reprova a verificação correspondente; resposta inválida ao PUT leva à conferência | `rust` HTTP e OpenAPI; `web` validação e transporte | Um lado aceita divergência, inclusive ausência de `no-store` em erro ou saúde, ou ignora rota e método desconhecidos |
 | S19 | Falha interna com marcadores sintéticos | Injetar erro inesperado e inspecionar resposta, diagnósticos, avisos e indicadores | 500 com código público; diagnóstico só por categoria; PUT segue para conferência | `rust` HTTP e captura de logs; `db` driver; `web` mensagens | Vaza marcador ou dado proibido, inclusive em rastreamento automático |
-| S20 | Suíte verde e banco descartável | Remover apenas a unicidade do resumo após migrar, repetir S05 e restaurar a restrição em base limpa | Suíte detecta a quebra da criação única e volta a passar sem a mutação | `db` mutação e suíte comum de armazenamento | Mutante passa ou reprova só por preparação, checksum ou causa alheia à unicidade |
+| S20 | Suíte verde e banco descartável | Remover apenas a unicidade do resumo após migrar, repetir a criação concorrente de S05 com a barreira e restaurar a restrição em base limpa | As duas inserções chegam à barreira e a verificação de S05 reprova com duas linhas para o mesmo resumo; volta a passar sem a mutação | `db` mutação e suíte comum de armazenamento | Mutante passa ou reprova só por preparação, checksum ou causa alheia à unicidade |
+
+## Barreira de gravação
+
+Só no banco descartável de teste: gatilho `AFTER INSERT` por linha que pede uma trava consultiva da transação, antes tomada pelo teste. Nesse ponto a linha e sua entrada no índice existem, sem confirmação. Liberar a trava deixa a transação terminar. O teste avança só depois de observar cada espera nas visões do PostgreSQL:
+
+- com a restrição, uma inserção espera na trava consultiva e a outra, no conflito de unicidade;
+- sem ela (S20), as duas esperam na trava consultiva, com `id` distintos.
+
+Usar 4 conexões, `DB_STATEMENT_TIMEOUT_MS` 3000 e `REQUEST_TIMEOUT_MS` 5000, e liberar antes desses prazos. O cliente desconecta depois de a primeira inserção chegar à barreira; a tarefa do servidor continua.
+
+## Variantes obrigatórias
+
+| Cenário | Variante | Resultado | Prova no PR |
+| --- | --- | --- | --- |
+| S08 | Primeira transação confirma | Segundo PUT 200 com o primeiro registro; uma linha | `db` |
+| S08 | Primeira transação é cancelada pelo teste | Segundo PUT prossegue e responde 201; uma linha, a segunda | `db` |
+| S08 | Espera do segundo PUT vence `statement_timeout` | 503, sem criação informada; após liberar a primeira, GET 200 e uma linha | `db` |
+| S09 | Aquisição e instruções cabem nos próprios limites, mas somam mais que a requisição | 503 no prazo da requisição; a gravação termina depois e o GET a encontra | `rust`, com relógio controlado e adaptador de teste |
+| S09 | Extremos válidos da configuração, inclusive uma conexão | Nenhuma espera passa do prazo da requisição | `rust` prazos; `db` uma conexão ocupada |
+| S19 | `id` gerado colide com o de outra sessão, resumo distinto | “Não confirmada”, 503; a outra sessão fica intacta e não é devolvida; repetir com outro `id` cria | `rust` memória e HTTP; `db` mesma suíte |
 
 ## Conferência após o merge
 
