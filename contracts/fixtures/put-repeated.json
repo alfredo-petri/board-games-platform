@@ -1,0 +1,19 @@
+{
+  "name": "put-repeated",
+  "request": {
+    "method": "PUT",
+    "path": "/api/v1/example-session",
+    "headers": { "Example-Session-Reference": ["AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"] }
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Cache-Control": "no-store", "Content-Type": "application/json" },
+    "body": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Brisa 42",
+      "state": { "pawnColor": "blue", "square": 7 },
+      "formatVersion": 1,
+      "createdAt": "2027-01-01T12:00:00.123Z"
+    }
+  }
+}

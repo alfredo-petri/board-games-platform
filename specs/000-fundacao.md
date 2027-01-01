@@ -21,6 +21,8 @@ Todo código do produto nasce em um repositório público com CI, documentação
 
 F2 depende do aceite da especificação do piloto, a [ESP-001](001-piloto.md). F3 e F4 acompanham a primeira tela jogável.
 
+- [Exceção técnica à F2 para a BGP-7 (#7)](005-sessao-recuperavel.md#exceção-técnica-à-f2): **Proposta, sem efeito até o aceite**.
+
 ## Requisitos
 
 1. Histórico sem segredos antes da publicação, conferido por ferramenta.

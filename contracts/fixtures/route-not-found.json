@@ -1,0 +1,9 @@
+{
+  "name": "route-not-found",
+  "request": { "method": "GET", "path": "/api/v1/unknown", "headers": {} },
+  "response": {
+    "status": 404,
+    "headers": { "Cache-Control": "no-store", "Content-Type": "application/json" },
+    "body": { "code": "route_not_found" }
+  }
+}

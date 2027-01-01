@@ -1,0 +1,9 @@
+{
+  "name": "method-not-allowed",
+  "request": { "method": "POST", "path": "/api/v1/example-session", "headers": {} },
+  "response": {
+    "status": 405,
+    "headers": { "Cache-Control": "no-store", "Content-Type": "application/json", "Allow": "GET, PUT" },
+    "body": { "code": "method_not_allowed" }
+  }
+}

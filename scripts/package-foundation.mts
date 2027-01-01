@@ -23,6 +23,7 @@ export const PACKAGE_FILES: readonly string[] = [
   "aicontext/modulos/expedicao.md",
   "aicontext/modulos/mesa.md",
   "aicontext/modulos/permissoes.md",
+  "aicontext/modulos/sessao-exemplo.md",
   "aicontext/testes.md",
   "constitution.md",
   "package.json",
@@ -43,6 +44,8 @@ export const PACKAGE_FILES: readonly string[] = [
   "specs/004-cenarios-expedicao.md",
   "specs/004-expedicao.md",
   "specs/004-partida-narrada.md",
+  "specs/005-cenarios-sessao.md",
+  "specs/005-sessao-recuperavel.md",
 ]
 
 export interface Source {
