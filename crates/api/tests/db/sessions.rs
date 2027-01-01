@@ -1,5 +1,7 @@
 use session_core::testing::fixture_session;
-use session_postgres::testing::{Barrier, TestDatabase, eventually, insert_session, wait_for_locks};
+use session_postgres::testing::{
+    Barrier, TestDatabase, eventually, insert_session, wait_for_locks,
+};
 
 use crate::client::send;
 use crate::server::{Api, DEFAULTS, LIVE, Limits, PATIENT, SESSION, assert_code};

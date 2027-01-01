@@ -125,7 +125,9 @@ fn s15_invalid_values_are_refused_instead_of_replaced() {
     let too_long = "9".repeat(40);
 
     for (name, below, above) in integers {
-        let invalid = [below, above, too_long.as_str()].into_iter().chain(not_decimal);
+        let invalid = [below, above, too_long.as_str()]
+            .into_iter()
+            .chain(not_decimal);
         for value in invalid {
             let variables = variables(&[(name, value)]);
             refuse(Config::from_variables(&variables), name, value);
