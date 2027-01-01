@@ -60,6 +60,7 @@ Usar 4 conexões, `DB_STATEMENT_TIMEOUT_MS` 3000 e `REQUEST_TIMEOUT_MS` 5000; li
 | S16 | Abertura leva 2 s; transação nunca termina | Local aos 6 s totais, sem reinício; abortar transação ativa, fechar conexão, sem HTTP | `web` relógio controlado |
 | S16 | Abertura termina após vencimento | Fechar conexão sem uso nem HTTP; banco novo permanece utilizável com repositório da chave | `web` relógio controlado |
 | S16 | Transação termina após vencimento | Resultado ignorado, conclusão única, referência anterior preservada, sem PUT, mudança de tela ou foco | `web` relógio controlado |
+| S16 | Transação conclui aos 5.999 ms e, separadamente, aos 6.000 ms, com o evento entregue antes do temporizador | 5.999: resultado vale; 6.000: Local, sem HTTP | `web` relógio controlado |
 | S16 | Reabrir após vencimento durante confirmação | Reler: sem chave, Inicial; com chave válida, Buscar | `web` relógio controlado |
 | S17 | Prazo do IndexedDB vence ao abrir ou criar por teclado | Local: foco permanece no título ou botão, respectivamente. `Tab` se necessário, `Enter` em **Reabrir página** → título | `web` relógio controlado, foco |
 | S19 | `id` gerado colide com o de outra sessão, resumo distinto | “Não confirmada”, 503; a outra sessão fica intacta e não é devolvida; repetir com outro `id` cria | `rust` memória e HTTP; `db` mesma suíte |

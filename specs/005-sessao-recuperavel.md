@@ -4,7 +4,7 @@
 
 ## Exceção técnica à F2
 
-**Aceita em 2027-01-01** por delegação do proprietário, após duas revisões independentes. Só para a BGP-7, permitir os workspaces de [F2](000-fundacao.md#fatias) antes do aceite da [ESP-001](001-piloto.md) e antecipar a prova desta tela em navegador na `main`. Não aceita a ESP-001, não decide P10 nem altera P01–P15.
+**Aceita em 2027-01-01** por delegação do proprietário. Só para a BGP-7, permitir os workspaces de [F2](000-fundacao.md#fatias) antes do aceite da [ESP-001](001-piloto.md) e antecipar a prova desta tela em navegador na `main`. Mudança nesta spec exige duas revisões independentes, sem achado em aberto, antes do código. Não aceita a ESP-001, não decide P10 nem altera P01–P15.
 
 ## Objetivo e limites
 
@@ -64,7 +64,7 @@ Ao abrir, só ler o IndexedDB. Sem referência, nada gerar nem enviar até **Cri
 
 Antes de repetir, reler a chave e reutilizar a referência original. Divergência, desaparecimento na repetição, valor inválido ou armazenamento indisponível: Local, sem envio nem substituição.
 
-Cada operação IndexedDB tem **6 segundos absolutos**, independentes do HTTP, da chamada de abertura ao fim da transação, sem reinício entre abertura, bloqueio, leitura, escrita e confirmação. Ao vencer: Local, sem HTTP; nunca apagar nem substituir referência existente. Abortar transação ainda ativa e fechar a conexão. Se a abertura terminar depois, fechar a conexão recebida sem usá-la. Mesmo criado tardiamente, o banco deve ter o repositório da chave.
+Cada operação IndexedDB tem **6 segundos absolutos**, independentes do HTTP, da chamada de abertura ao fim da transação, sem reinício entre abertura, bloqueio, leitura, escrita e confirmação. Conclusão observada com 6 s ou mais, em relógio monotônico, é vencimento em qualquer ordem dos eventos. Ao vencer: Local, sem HTTP; nunca apagar nem substituir referência existente. Abortar transação ainda ativa e fechar a conexão. Se a abertura terminar depois, fechar a conexão recebida sem usá-la. Mesmo criado tardiamente, o banco deve ter o repositório da chave.
 
 Cada operação termina uma vez. Ignorar eventos tardios: nenhuma mudança de tela ou foco, nenhum pedido. Escrita em confirmação pode ter persistido; nada afirmar. Ao reabrir, reler a chave.
 
@@ -116,7 +116,7 @@ Aplicar [acessibilidade](../aicontext/modulos/acessibilidade.md). **Ativar**: `T
 
 ## Aceite e evidência
 
-Exigir [S01–S20](005-cenarios-sessao.md) e revisão independente. Por comportamento, registrar cenário, teste, SHA vermelho com motivo esperado, depois SHA verde com resultado do mesmo teste. Falha de montagem não prova a regra. Em cópia descartável, retirar só a mudança de comportamento, manter o teste, reproduzir a falha e restaurar o verde. Registrar mutação S20. Listar no PR provas pendentes da `main`; aceite técnico só após conferência.
+Exigir [S01–S20](005-cenarios-sessao.md) e duas revisões independentes do SHA final. Por comportamento, registrar cenário, teste, SHA vermelho com motivo esperado, depois SHA verde com resultado do mesmo teste. Falha de montagem não prova a regra. Em cópia descartável, retirar só a mudança de comportamento, manter o teste, reproduzir a falha e restaurar o verde. Registrar mutação S20. Listar no PR provas pendentes da `main`; aceite técnico só após conferência.
 
 Por SHA e camada, registrar apenas totais sintéticos:
 
