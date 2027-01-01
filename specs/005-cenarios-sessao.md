@@ -53,6 +53,7 @@ Usar 4 conexões, `DB_STATEMENT_TIMEOUT_MS` 3000 e `REQUEST_TIMEOUT_MS` 5000, e 
 | S08 | Sem o gatilho: o teste insere a primeira linha por conexão própria, sem `statement_timeout`, e mantém a transação aberta até o PUT da API vencer `DB_STATEMENT_TIMEOUT_MS` | PUT 503, sem criação informada; depois de o teste confirmar a primeira, GET 200 com ela e uma linha | `db` |
 | S09 | Aquisição e instruções cabem nos próprios limites, mas somam mais que a requisição | 503 no prazo da requisição; a gravação termina depois, dentro do teto da tarefa, e o GET a encontra | `rust`, com relógio controlado e adaptador de teste |
 | S09 | Banco deixa de responder com o PUT em curso | 503 no prazo da requisição; a tarefa termina no teto, com diagnóstico `unconfirmed`, e a conexão é descartada; com o banco de volta, novo pedido funciona | `rust`, com relógio controlado e adaptador que nunca responde; `db`, com intermediário TCP de teste que para de repassar dados |
+| S09 | O intermediário retém a resposta de uma inserção já executada | PUT 503; no PostgreSQL, nenhuma transação aberta ou trava dessa conexão; repetir por conexão nova responde 200 com a mesma sessão | `db` |
 | S09 | Extremos válidos da configuração, inclusive uma conexão | Nenhuma espera passa do prazo da requisição | `rust` prazos; `db` uma conexão ocupada |
 | S19 | `id` gerado colide com o de outra sessão, resumo distinto | “Não confirmada”, 503; a outra sessão fica intacta e não é devolvida; repetir com outro `id` cria | `rust` memória e HTTP; `db` mesma suíte |
 
