@@ -1,6 +1,6 @@
 # ESP-005 — Sessão de exemplo recuperável
 
-**Estado:** aceita para a BGP-7 (#7). Nada implementado.
+**Estado:** aceita para a BGP-7 (#7). Cliente web implementado, sem prova em navegador. API e persistência: só esqueleto e testes em falha.
 
 ## Exceção técnica à F2
 

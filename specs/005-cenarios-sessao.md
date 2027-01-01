@@ -1,6 +1,6 @@
 # ESP-005 — Cenários da sessão de exemplo
 
-**Estado:** aceitos, nada implementado. Fazem parte da [ESP-005](005-sessao-recuperavel.md). Os nomes de estados e mensagens remetem à [tabela da interface](005-sessao-recuperavel.md#estados-e-foco). Todos os dados são sintéticos.
+**Estado:** aceitos; a situação de cada camada está na spec. Fazem parte da [ESP-005](005-sessao-recuperavel.md). Os nomes de estados e mensagens remetem à [tabela da interface](005-sessao-recuperavel.md#estados-e-foco). Todos os dados são sintéticos.
 
 ## Onde provar
 
