@@ -1,6 +1,7 @@
 const DATABASE = "example-session"
 const STORE = "reference"
 const KEY = "current"
+const DEADLINE_MS = 6000
 
 export class StorageUnavailable extends Error {}
 
@@ -10,32 +11,50 @@ export const readReference = () => access("readonly")
 /** Returns the stored reference, creating it in the same transaction when there is none. */
 export const readOrCreateReference = () => access("readwrite") as Promise<string>
 
+/** Ends within one deadline, counted from the opening. The clock decides, even if the timer is late. */
 async function access(mode: IDBTransactionMode): Promise<string | undefined> {
+  const endsAt = performance.now() + DEADLINE_MS
+  const isLate = () => performance.now() >= endsAt
+  const expiry = new AbortController()
+  const timer = setTimeout(() => expiry.abort(), DEADLINE_MS)
   let database: IDBDatabase | undefined
   try {
-    database = await open()
-    return await runTransaction(database, mode)
+    database = await open(expiry.signal)
+    if (isLate()) throw new StorageUnavailable()
+    const reference = await runTransaction(database, mode, expiry.signal, isLate)
+    if (isLate()) throw new StorageUnavailable()
+    return reference
   } catch {
     throw new StorageUnavailable()
   } finally {
+    clearTimeout(timer)
     database?.close()
   }
 }
 
-function open(): Promise<IDBDatabase> {
+function open(signal: AbortSignal): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DATABASE, 1)
+    // Stays in place after giving up: a database created late still needs its store.
     request.onupgradeneeded = () => request.result.createObjectStore(STORE)
     request.onsuccess = () => resolve(request.result)
     request.onerror = reject
-    request.onblocked = () => {
+
+    const giveUp = () => {
       reject()
       request.onsuccess = () => request.result.close()
     }
+    request.onblocked = giveUp
+    signal.onabort = giveUp
   })
 }
 
-function runTransaction(database: IDBDatabase, mode: IDBTransactionMode): Promise<string | undefined> {
+function runTransaction(
+  database: IDBDatabase,
+  mode: IDBTransactionMode,
+  signal: AbortSignal,
+  isLate: () => boolean,
+): Promise<string | undefined> {
   return new Promise((resolve, reject) => {
     const transaction = database.transaction(STORE, mode, { durability: "strict" })
     const store = transaction.objectStore(STORE)
@@ -43,7 +62,9 @@ function runTransaction(database: IDBDatabase, mode: IDBTransactionMode): Promis
     let reference: string | undefined
 
     stored.onsuccess = () => {
-      if (isReference(stored.result)) {
+      if (isLate()) {
+        transaction.abort()
+      } else if (isReference(stored.result)) {
         reference = stored.result
       } else if (stored.result !== undefined) {
         transaction.abort()
@@ -54,6 +75,14 @@ function runTransaction(database: IDBDatabase, mode: IDBTransactionMode): Promis
     }
     transaction.oncomplete = () => resolve(reference)
     transaction.onabort = reject
+    signal.onabort = () => {
+      reject()
+      try {
+        transaction.abort()
+      } catch {
+        // Already committing: the reference may have been stored, and the next reading decides.
+      }
+    }
   })
 }
 
