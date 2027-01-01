@@ -1,7 +1,7 @@
 import { vi } from "vitest"
 import { fixture, type ResponseFixture, toResponse } from "./fixtures"
 
-export interface Exchange {
+interface Exchange {
   method: string
   reference: string
   /** Answers with a fixture, by name, or with a response built by the test. */

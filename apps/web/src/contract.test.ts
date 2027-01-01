@@ -24,7 +24,7 @@ const conforms = (schema: object, value: unknown) =>
 function resolve(node: Definition): Definition {
   if (!node.$ref) return node
   const path = node.$ref.replace("#/", "").split("/")
-  return path.reduce((parent, key) => parent[key], document)
+  return path.reduce<Definition>((parent, key) => parent[key] as Definition, document)
 }
 
 function declaredResponse(method: string, path: string, status: number): Definition | undefined {

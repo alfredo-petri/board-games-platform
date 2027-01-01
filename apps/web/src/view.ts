@@ -2,7 +2,7 @@ import type { State } from "./controller"
 import type { Session } from "./session"
 import type { TextId } from "./texts"
 
-export interface View {
+interface View {
   title: TextId
   notice?: TextId
   button?: TextId

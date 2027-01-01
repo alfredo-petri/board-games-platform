@@ -4,7 +4,7 @@ export interface ResponseFixture {
   body: unknown
 }
 
-export interface Fixture {
+interface Fixture {
   name: string
   request: { method: string; path: string; headers: Record<string, string[]>; body?: unknown }
   response: ResponseFixture

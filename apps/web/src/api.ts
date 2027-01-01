@@ -13,8 +13,8 @@ const STATUS_BY_CODE = {
 }
 
 export type Method = "GET" | "PUT"
-export type ErrorCode = keyof typeof STATUS_BY_CODE
-export type Reply = { session: Session; code?: undefined } | { code: ErrorCode; session?: undefined }
+type ErrorCode = keyof typeof STATUS_BY_CODE
+type Reply = { session: Session; code?: undefined } | { code: ErrorCode; session?: undefined }
 
 /** Sends one request. Without a valid response in time, the reply is undefined. */
 export function send(method: Method, reference: string): Promise<Reply | undefined> {

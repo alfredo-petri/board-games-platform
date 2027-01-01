@@ -1,11 +1,11 @@
-import { render, screen } from "@testing-library/react"
+import { type RenderResult, render, screen } from "@testing-library/react"
 import { expect } from "vitest"
 import { App } from "../app"
 import { createController } from "../controller"
 import type { stubTransport } from "./transport"
 
 /** Opens the page as `main.tsx` does. Reopening it mounts a new one over the same browser data. */
-export function openPage() {
+export function openPage(): RenderResult {
   const controller = createController(() => {
     page.unmount()
     openPage()
