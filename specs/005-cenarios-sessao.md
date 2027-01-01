@@ -42,16 +42,17 @@ Só no banco descartável de teste: gatilho `AFTER INSERT` por linha que pede um
 - com a restrição, uma inserção espera na trava consultiva e a outra, no conflito de unicidade;
 - sem ela (S20), as duas esperam na trava consultiva, com `id` distintos.
 
-Usar 4 conexões, `DB_STATEMENT_TIMEOUT_MS` 3000 e `REQUEST_TIMEOUT_MS` 5000, e liberar antes desses prazos. O cliente desconecta depois de a primeira inserção chegar à barreira; a tarefa do servidor continua.
+Usar 4 conexões, `DB_STATEMENT_TIMEOUT_MS` 3000 e `REQUEST_TIMEOUT_MS` 5000, e liberar antes desses prazos. Em S05 e S20, os dois clientes ficam conectados até receber a resposta. Só em S08 o primeiro desconecta, depois de sua inserção chegar à barreira; a tarefa do servidor continua.
 
 ## Variantes obrigatórias
 
 | Cenário | Variante | Resultado | Prova no PR |
 | --- | --- | --- | --- |
 | S08 | Primeira transação confirma | Segundo PUT 200 com o primeiro registro; uma linha | `db` |
-| S08 | Primeira transação é cancelada pelo teste | Segundo PUT prossegue e responde 201; uma linha, a segunda | `db` |
-| S08 | Espera do segundo PUT vence `statement_timeout` | 503, sem criação informada; após liberar a primeira, GET 200 e uma linha | `db` |
-| S09 | Aquisição e instruções cabem nos próprios limites, mas somam mais que a requisição | 503 no prazo da requisição; a gravação termina depois e o GET a encontra | `rust`, com relógio controlado e adaptador de teste |
+| S08 | Teste cancela a primeira transação, observa a segunda inserção chegar à trava consultiva e então libera a trava | Segundo PUT 201; uma linha, a segunda | `db` |
+| S08 | Sem o gatilho: o teste insere a primeira linha por conexão própria, sem `statement_timeout`, e mantém a transação aberta até o PUT da API vencer `DB_STATEMENT_TIMEOUT_MS` | PUT 503, sem criação informada; depois de o teste confirmar a primeira, GET 200 com ela e uma linha | `db` |
+| S09 | Aquisição e instruções cabem nos próprios limites, mas somam mais que a requisição | 503 no prazo da requisição; a gravação termina depois, dentro do teto da tarefa, e o GET a encontra | `rust`, com relógio controlado e adaptador de teste |
+| S09 | Banco deixa de responder com o PUT em curso | 503 no prazo da requisição; a tarefa termina no teto, com diagnóstico `unconfirmed`, e a conexão é descartada; com o banco de volta, novo pedido funciona | `rust`, com relógio controlado e adaptador que nunca responde; `db`, com intermediário TCP de teste que para de repassar dados |
 | S09 | Extremos válidos da configuração, inclusive uma conexão | Nenhuma espera passa do prazo da requisição | `rust` prazos; `db` uma conexão ocupada |
 | S19 | `id` gerado colide com o de outra sessão, resumo distinto | “Não confirmada”, 503; a outra sessão fica intacta e não é devolvida; repetir com outro `id` cria | `rust` memória e HTTP; `db` mesma suíte |
 

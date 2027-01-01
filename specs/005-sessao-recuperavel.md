@@ -44,7 +44,7 @@ Validar toda a configuração de ambiente antes de abrir porta. Padrões só par
 | `DB_STATEMENT_TIMEOUT_MS` | 100–3000 | 1000 |
 | `REQUEST_TIMEOUT_MS` | 500–5000 | 4000 |
 
-Cada prazo do banco deve ser menor que o da requisição. Este é absoluto: cobre aquisição, prontidão, instruções e confirmação somadas, e prevalece mesmo que reste prazo individual. O PUT roda em tarefa própria. Prazo vencido ou cliente desconectado encerra a espera, não a gravação, que termina sozinha: a aquisição tem limite e cada instrução, inclusive à espera de trava, tem `statement_timeout` por conexão no PostgreSQL. Prazo esgotado, banco indisponível ou gravação sem confirmação: 503. Erro interno inesperado: 500.
+Cada prazo do banco deve ser menor que o da requisição. Este é absoluto: cobre aquisição, prontidão, instruções e confirmação somadas, e prevalece mesmo que reste prazo individual. Cada instrução, inclusive à espera de trava, tem `statement_timeout` por conexão no PostgreSQL. O PUT roda em tarefa própria: prazo vencido ou cliente desconectado encerra a espera, não a gravação. A tarefa tem teto absoluto de `REQUEST_TIMEOUT_MS` + `DB_STATEMENT_TIMEOUT_MS` desde o início do pedido, inclusive se o banco deixar de responder; ao vencê-lo, termina como não confirmada. GET e prontidão terminam no prazo da requisição. Quem é interrompido com instrução em curso descarta a conexão, sem devolvê-la ao conjunto. Prazo esgotado, banco indisponível ou gravação sem confirmação: 503. Erro interno inesperado: 500.
 
 Somente o comando explícito `migrate` aplica migrações versionadas, cada uma em transação. Ele usa só `DATABASE_URL` e `LOG_LEVEL`, sem os prazos da API, e termina com código diferente de zero em falha. Repetir preserva dados. A API inicia sem conectar, nunca migra e volta a conectar sob demanda. `GET /health/live`: 200 sem consultar o banco. `GET /health/ready`: 200 só com conexão e correspondência exata entre versões e checksums aplicados com sucesso e os embutidos. Banco inacessível, histórico ausente, incompleto, alterado ou desconhecido: 503; bloquear operações de sessão válidas com 503 até normalizar.
 
@@ -70,7 +70,7 @@ Identificadores estáveis com prefixo `example.`. Título inicial `title`: “Se
 | `confirmed` | A sessão foi registrada. |
 | `interrupted` | Não foi possível confirmar a gravação. Vamos conferir. |
 | `checking` | Conferindo a sessão… |
-| `missing` | Nesta consulta, a sessão ainda não estava registrada. Se uma gravação anterior terminar, **Tentar novamente** mostrará a mesma sessão. |
+| `missing` | Nesta consulta, a sessão ainda não estava registrada. Você pode tentar novamente: o pedido será o mesmo e não criará uma segunda sessão. |
 | `unknown` | Ainda não foi possível conferir a sessão. |
 | `unavailable` | Não foi possível consultar a sessão. |
 | `storage` | Não foi possível usar os dados deste navegador. Verifique o armazenamento e reabra a página. |
