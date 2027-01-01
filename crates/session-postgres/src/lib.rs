@@ -1,5 +1,8 @@
 //! The PostgreSQL adapter of the session storage, with its migrations.
 
+#[cfg(feature = "testing")]
+pub mod testing;
+
 use std::time::Duration;
 
 use session_core::{Creation, ReferenceDigest, Session, SessionStore, StoreError};
