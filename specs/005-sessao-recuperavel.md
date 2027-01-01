@@ -1,10 +1,10 @@
 # ESP-005 — Sessão de exemplo recuperável
 
-**Estado:** proposta para BGP-7 (#7). Nada implementado.
+**Estado:** aceita para a BGP-7 (#7). Nada implementado.
 
 ## Exceção técnica à F2
 
-**Proposta, sem efeito até o aceite** do proprietário. Só para a BGP-7, permitir os workspaces de [F2](000-fundacao.md#fatias) antes do aceite da [ESP-001](001-piloto.md) e antecipar a prova desta tela em navegador na `main`. Exige revisão da spec antes do código. Não aceita a ESP-001, não decide P10 nem altera P01–P15.
+**Aceita em 2027-01-01** por delegação do proprietário, após duas revisões independentes. Só para a BGP-7, permitir os workspaces de [F2](000-fundacao.md#fatias) antes do aceite da [ESP-001](001-piloto.md) e antecipar a prova desta tela em navegador na `main`. Não aceita a ESP-001, não decide P10 nem altera P01–P15.
 
 ## Objetivo e limites
 

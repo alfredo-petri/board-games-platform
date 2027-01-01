@@ -1,6 +1,6 @@
 # Sessão de exemplo
 
-Consulte ao trabalhar na integração entre navegador, API e banco da BGP-7. **Situação: proposta, nada implementado ainda.**
+Consulte ao trabalhar na integração entre navegador, API e banco da BGP-7. **Situação: especificação aceita, nada implementado ainda.**
 
 ## Orientação
 

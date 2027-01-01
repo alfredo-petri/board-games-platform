@@ -29,7 +29,7 @@ Abra os guias **Geral** e apenas os do assunto. Precedência: constituição →
 | Refazer uma expedição ou comparar visões | [Partida narrada](../specs/004-partida-narrada.md) | Partidas de três e seis assentos e bifurcação de derrota |
 | Testar a expedição | [Cenários da expedição](../specs/004-cenarios-expedicao.md) | EX01 a EX24, contraprovas e conferência |
 | Integrar navegador, API e banco | [Sessão de exemplo](modulos/sessao-exemplo.md) | Situação e referências da BGP-7 |
-| Definir criação e recuperação da sessão sintética | [ESP-005](../specs/005-sessao-recuperavel.md) | Exceção proposta à F2, contrato, estados e aceite |
+| Definir criação e recuperação da sessão sintética | [ESP-005](../specs/005-sessao-recuperavel.md) | Exceção à F2, contrato, estados e aceite |
 | Testar a sessão de exemplo | [Cenários da sessão](../specs/005-cenarios-sessao.md) | S01 a S20 e provas por camada |
 | Decidir quem pode agir ou ver | [Permissões](modulos/permissoes.md) | Matriz por papel, versão e visibilidade; acúmulo de papéis |
 | Trabalhar em autoria, versões, direitos ou publicação | [Criação](modulos/criacao.md) | Modalidades, operações, revisão e assistência de IA |
