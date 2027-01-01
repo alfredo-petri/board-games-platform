@@ -3,6 +3,8 @@
 mod reference;
 mod session;
 mod store;
+#[cfg(feature = "testing")]
+pub mod testing;
 mod use_cases;
 
 pub use reference::{InvalidReference, Reference, ReferenceDigest};
