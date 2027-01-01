@@ -8,6 +8,7 @@ mod openapi;
 mod process;
 mod sessions;
 mod support;
+mod upload;
 
 #[path = "../support/client.rs"]
 mod client;

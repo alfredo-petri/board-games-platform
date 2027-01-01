@@ -1,4 +1,5 @@
 use api::config::LogLevel;
+use serde_json::json;
 use session_core::{Cause, StoreError};
 
 use crate::logs::Logs;
@@ -11,26 +12,23 @@ const DIGEST: &str = "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581b
 async fn s19_each_failure_has_a_public_code_and_only_a_category_in_the_diagnostics() {
     let unavailable = StoreError::Unavailable;
     let cases = [
-        (StoreError::Internal, 500, "internal"),
-        (StoreError::Unconfirmed, 503, "unconfirmed"),
-        (unavailable(Cause::Connection), 503, "connection"),
-        (unavailable(Cause::Statement), 503, "statement"),
-        (unavailable(Cause::Migration), 503, "migration"),
+        (StoreError::Internal, "internal"),
+        (StoreError::Unconfirmed, "unconfirmed"),
+        (unavailable(Cause::Connection), "connection"),
+        (unavailable(Cause::Statement), "statement"),
+        (unavailable(Cause::Migration), "migration"),
     ];
 
-    for (error, status, category) in cases {
+    for (error, category) in cases {
         for (method, path) in [("PUT", SESSION), ("GET", SESSION), ("GET", READY)] {
-            // The contract declares no internal error for the readiness.
-            if path == READY && error == StoreError::Internal {
-                continue;
-            }
             let (logs, _guard) = Logs::capture(LogLevel::Info);
             let store = TestStore::default();
             store.fail_with(Fault::Fails(error));
 
             let reply = send(&app(&store), request(method, path, &[REFERENCE])).await;
 
-            if status == 500 {
+            // Only the operations of the session reveal that the error was internal.
+            if error == StoreError::Internal && path == SESSION {
                 reply.assert_error(500, "internal_error");
             } else {
                 reply.assert_error(503, "service_unavailable");
@@ -51,6 +49,26 @@ async fn s19_a_panic_is_an_internal_error_without_its_message() {
 
         reply.assert_error(500, "internal_error");
         assert_eq!(logs.categories(), ["internal"], "{method}");
+    }
+}
+
+#[tokio::test]
+async fn s19_an_internal_error_of_the_readiness_only_makes_the_api_not_ready() {
+    for fault in [Fault::Fails(StoreError::Internal), Fault::Panics(MARKER)] {
+        let (logs, _guard) = Logs::capture(LogLevel::Info);
+        let store = TestStore::default();
+        let app = app(&store);
+        store.fail_with(fault);
+
+        let ready = send(&app, request("GET", READY, &[])).await;
+        let live = send(&app, request("GET", "/health/live", &[])).await;
+
+        ready.assert_error(503, "service_unavailable");
+        assert_eq!(live.status, 200, "{fault:?}");
+        assert_eq!(live.body, json!({ "status": "ok" }));
+        live.assert_headers();
+        assert_eq!(logs.categories(), ["internal"], "{fault:?}");
+        assert_eq!(store.calls(), ["ready"], "{fault:?}");
     }
 }
 
