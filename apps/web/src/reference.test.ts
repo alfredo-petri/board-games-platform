@@ -1,35 +1,16 @@
-import { IDBFactory, IDBObjectStore } from "fake-indexeddb"
+import { IDBObjectStore } from "fake-indexeddb"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { readOrCreateReference, readReference, StorageUnavailable } from "./reference"
+import { done, stubDatabase } from "./testing/database"
 
 const CANONICAL = /^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/
 const VALID = `${"A".repeat(42)}E`
 
-let factory: IDBFactory
+let database: ReturnType<typeof stubDatabase>
 
 beforeEach(() => {
-  factory = new IDBFactory()
-  vi.stubGlobal("indexedDB", factory)
+  database = stubDatabase()
 })
-
-const done = <T>(request: IDBRequest<T>) =>
-  new Promise<T>((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error)
-  })
-
-/** Uses the stored data from outside the module under test. */
-async function inspect<T>(use: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  const request = factory.open("example-session", 1)
-  request.onupgradeneeded = () => request.result.createObjectStore("reference")
-  const database = await done(request)
-  const result = await done(use(database.transaction("reference", "readwrite").objectStore("reference")))
-  database.close()
-  return result
-}
-
-const storedValues = () => inspect((store) => store.getAll())
-const store = (value: unknown) => inspect((store) => store.put(value, "current"))
 
 describe("reading the reference", () => {
   it("S01: finds nothing and creates nothing in an empty profile", async () => {
@@ -38,7 +19,7 @@ describe("reading the reference", () => {
     await expect(readReference()).resolves.toBeUndefined()
 
     expect(random).not.toHaveBeenCalled()
-    expect(await storedValues()).toEqual([])
+    expect(await database.storedValues()).toEqual([])
   })
 
   it("S03: returns what an earlier page stored", async () => {
@@ -67,7 +48,7 @@ describe("creating the reference", () => {
 
     expect(first).toMatch(CANONICAL)
     expect(second).toBe(first)
-    expect(await storedValues()).toEqual([first])
+    expect(await database.storedValues()).toEqual([first])
   })
 
   it("S05: reuses the stored reference without drawing another", async () => {
@@ -109,7 +90,7 @@ describe("unavailable storage", () => {
   })
 
   it.each(operations)("S16: %s rejects when the database cannot be opened", async (_, operation) => {
-    ;(await done(factory.open("example-session", 9))).close()
+    ;(await done(database.factory.open("example-session", 9))).close()
 
     await expect(operation()).rejects.toBeInstanceOf(StorageUnavailable)
   })
@@ -117,9 +98,9 @@ describe("unavailable storage", () => {
   it.each(operations)(
     "S16: %s rejects while another connection blocks the database",
     async (_, operation) => {
-      const other = await done(factory.open("example-session", 1))
-      const open = factory.open.bind(factory)
-      vi.spyOn(factory, "open").mockImplementation((name) => open(name, 2))
+      const other = await done(database.factory.open("example-session", 1))
+      const open = database.factory.open.bind(database.factory)
+      vi.spyOn(database.factory, "open").mockImplementation((name) => open(name, 2))
 
       await expect(operation()).rejects.toBeInstanceOf(StorageUnavailable)
 
@@ -137,12 +118,12 @@ describe("unavailable storage", () => {
     ["nonzero pad bits", `${"A".repeat(42)}B`],
     ["a trailing line break", `${VALID}\n`],
   ])("S16: keeps and refuses a stored value with %s", async (_, value) => {
-    await store(value)
+    await database.store(value)
 
     await expect(readReference()).rejects.toBeInstanceOf(StorageUnavailable)
     await expect(readOrCreateReference()).rejects.toBeInstanceOf(StorageUnavailable)
 
-    expect(await storedValues()).toEqual([value])
+    expect(await database.storedValues()).toEqual([value])
   })
 
   it("S16: rejects and keeps nothing when the transaction aborts after the write", async () => {
@@ -156,6 +137,6 @@ describe("unavailable storage", () => {
 
     await expect(readOrCreateReference()).rejects.toBeInstanceOf(StorageUnavailable)
 
-    expect(await storedValues()).toEqual([])
+    expect(await database.storedValues()).toEqual([])
   })
 })
