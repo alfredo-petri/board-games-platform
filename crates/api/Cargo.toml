@@ -11,6 +11,10 @@ workspace = true
 name = "board-games-api"
 path = "src/main.rs"
 
+[[test]]
+name = "db"
+required-features = ["database-tests"]
+
 [features]
 # The tests that need a PostgreSQL server in DATABASE_URL.
 database-tests = []
