@@ -1,0 +1,39 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.dependencies]
+session-core = { path = "crates/session-core" }
+session-postgres = { path = "crates/session-postgres" }
+
+axum = { version = "=0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
+rand = "=0.10.5"
+regex = "=1.13.2"
+saphyr = { version = "=0.5.0", default-features = false }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.158"
+sha2 = "=0.11.3"
+# Without TLS, `sslmode=require` is refused instead of downgraded.
+sqlx = { version = "=0.9.1", default-features = false, features = [
+    "json",
+    "migrate",
+    "postgres",
+    "runtime-tokio",
+    "time",
+    "tls-none",
+    "uuid",
+] }
+time = { version = "=0.3.55", features = ["formatting", "macros"] }
+tokio = "=1.55.1"
+tower = { version = "=0.5.3", default-features = false, features = ["util"] }
+tracing = { version = "=0.1.45", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "=0.3.24", default-features = false, features = ["fmt"] }
+uuid = "=1.30.1"
