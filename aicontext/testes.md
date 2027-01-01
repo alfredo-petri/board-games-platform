@@ -8,11 +8,14 @@ Consulte ao escrever testes ou alterar workflows. Contratos e cenários estão n
 | --- | --- | --- |
 | CI · `docs` | PR e `main` | Testes de todos os scripts e verificação dos documentos |
 | CI · `workflows` | PR e `main` | `actionlint` |
+| CI · `rust` | PR e `main` | Testes sem banco, clippy, formato e build; uma falha não esconde as outras |
+| CI · `web` | PR e `main` | Lint, tipos, testes e build do cliente |
+| CI · `db` | PR e `main` | Só os testes que exigem PostgreSQL real |
 | CI · `ci` | PR e `main` | Portão: aprova só se os jobs acima passarem |
 | CI · `package` | Push na `main`, depois do portão | Gera o pacote técnico, guardado por 7 dias |
 | Promotion rehearsal · `verify` e `promote` | Disparo manual na `main` | Confere o candidato, espera aprovação e registra o resultado |
 
-Nenhum job publica produto. Não crie job para componente que ainda não existe.
+O cache do Cargo é gravado só na `main`; o PR apenas o lê. Nenhum job publica produto. Não crie job para componente que ainda não existe.
 
 ## O que roda em cada momento
 
@@ -59,3 +62,4 @@ Proposta: crie o projeto junto com o primeiro teste dele.
 - Teste instável tem causa: sem nova tentativa automática nem prazo maior para esconder a falha.
 - Relógio, sorteio e portas são controlados pelo teste.
 - Todo adaptador passa pela suíte do contrato que implementa.
+- Teste de banco fica no alvo `db` do crate, atrás da feature `database-tests`. Sem `DATABASE_URL` ele falha, nunca é pulado. Cada teste cria e remove o próprio banco.
