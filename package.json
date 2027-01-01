@@ -5,6 +5,13 @@
   "packageManager": "pnpm@11.8.0",
   "scripts": {
     "docs:check": "node scripts/check-docs.mts",
-    "test:tooling": "node --test 'scripts/**/*.test.mts'"
+    "test:tooling": "node --test 'scripts/**/*.test.mts'",
+    "web:lint": "biome ci apps/web",
+    "web:types": "pnpm --filter web types",
+    "web:test": "pnpm --filter web test",
+    "web:build": "pnpm --filter web build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12"
   }
 }
