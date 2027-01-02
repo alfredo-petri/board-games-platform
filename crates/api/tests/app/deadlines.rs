@@ -206,6 +206,23 @@ async fn s09_a_body_without_a_byte_or_an_end_reaches_the_deadline_but_not_the_st
 }
 
 #[tokio::test(start_paused = true)]
+async fn s09_a_declared_body_is_refused_only_when_a_byte_arrives() {
+    let (logs, _guard) = Logs::capture(LogLevel::Info);
+    let store = TestStore::default();
+    let app = app(&store);
+    let started = Instant::now();
+
+    let mut upload = Upload::announce(&app, REFERENCE, 1).await;
+    let reply = upload.reply().await;
+
+    reply.assert_error(503, "service_unavailable");
+    assert_elapsed(started, Instant::now(), DEADLINES.request);
+    sleep_until(after_the_ceiling(started)).await;
+    assert_eq!(store.calls(), [""; 0]);
+    assert_eq!(logs.categories(), ["deadline"]);
+}
+
+#[tokio::test(start_paused = true)]
 async fn s09_a_client_that_leaves_before_the_end_of_the_body_writes_nothing() {
     let store = TestStore::default();
     let app = app(&store);

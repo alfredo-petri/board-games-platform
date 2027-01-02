@@ -37,6 +37,24 @@ impl Upload {
         }
     }
 
+    /// Sends headers that announce a body of this length and nothing of it.
+    pub async fn announce(app: &Router, reference: &str, length: usize) -> Self {
+        let (mut stream, server) = duplex(65_536);
+        let app = app.clone();
+        tokio::spawn(async move {
+            let _ = axum::serve(Single(Some(server)), app).await;
+        });
+        let mut head = format!("PUT {SESSION} HTTP/1.1\r\nHost: localhost\r\n");
+        head.push_str(&format!("Example-Session-Reference: {reference}\r\n"));
+        head.push_str(&format!("Content-Length: {length}\r\n\r\n"));
+        let sent = stream.write_all(head.as_bytes()).await;
+        sent.expect("send the headers");
+        Self {
+            stream,
+            received: Vec::new(),
+        }
+    }
+
     pub async fn send_byte(&mut self) {
         let sent = self.stream.write_all(b"1\r\na\r\n").await;
         sent.expect("send a byte of the body");
