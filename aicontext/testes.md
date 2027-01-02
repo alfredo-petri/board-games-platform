@@ -43,7 +43,7 @@ Proposta: crie o projeto junto com o primeiro teste dele. Já existem os testes 
 
 ## Testes de navegador
 
-Ficam em `apps/web/e2e`. Cada teste usa um perfil novo do navegador e inicia e encerra o próprio processo da API. A contagem de linhas vem do `psql` do executor e compara o antes e o depois do teste.
+Ficam em `apps/web/e2e`. Cada teste usa um perfil novo do navegador e inicia e encerra o próprio processo da API. Os de visita emitem e revogam convites pelo comando `access`. A contagem de linhas vem do `psql` do executor e compara o antes e o depois do teste.
 
 | Falha em | Comece por |
 | --- | --- |

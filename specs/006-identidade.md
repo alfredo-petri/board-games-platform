@@ -1,6 +1,6 @@
 # ESP-006 — Identidade, direitos e dados do piloto
 
-**Estado:** detalha a parte 8A (#8). Só vale para código depois de duas revisões independentes sem achado em aberto. As partes 8B e 8C estão só delimitadas: cada uma detalha a própria spec antes do código. Depende da [ESP-001](001-piloto.md).
+**Estado:** parte 8A (#8) aprovada em duas revisões independentes, sem achado em aberto, e implementada; prova em navegador só após o merge. As partes 8B e 8C estão só delimitadas: cada uma detalha a própria spec antes do código. Depende da [ESP-001](001-piloto.md).
 
 | Documento | O que define |
 | --- | --- |

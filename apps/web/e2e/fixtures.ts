@@ -15,8 +15,8 @@ function databaseUrl(): string {
   return url
 }
 
-function countSessions(): number {
-  const query = "SELECT count(*) FROM example_sessions"
+function countRows(table: "example_sessions" | "visits"): number {
+  const query = `SELECT count(*) FROM ${table}`
   const options = [`--dbname=${databaseUrl()}`, "--no-psqlrc", "--tuples-only", "--no-align"]
   return Number(execFileSync("psql", [...options, `--command=${query}`], { encoding: "utf8" }))
 }
@@ -32,13 +32,31 @@ async function readReadiness(): Promise<number | undefined> {
   }
 }
 
+/** Runs a command of whoever operates the pilot and returns what it wrote. */
+function operate(...action: string[]): string {
+  const env = { DATABASE_URL: databaseUrl(), IDENTITY_MODE: "synthetic", INVITE_TTL_MINUTES: "60" }
+  return execFileSync(API_BINARY, ["access", ...action], { encoding: "utf8", env })
+}
+
+function issueInvite() {
+  const [id, path] = operate("issue").split("\n")
+  if (!id?.startsWith("id=") || !path?.startsWith("path="))
+    throw new Error("the command did not issue an invite")
+  return { path: path.slice("path=".length), revoke: () => operate("revoke", id.slice("id=".length)) }
+}
+
 /** Controls one process of the API. Its diagnostics, which have only categories, go to the log. */
 function createApi() {
   let server: ChildProcess | undefined
 
   async function start() {
     const started = spawn(API_BINARY, ["serve"], {
-      env: { DATABASE_URL: databaseUrl(), PORT: "3000" },
+      env: {
+        DATABASE_URL: databaseUrl(),
+        PORT: "3000",
+        IDENTITY_MODE: "synthetic",
+        VISIT_TTL_MINUTES: "60",
+      },
       stdio: ["ignore", "ignore", "inherit"],
     })
     server = started
@@ -63,6 +81,10 @@ interface Fixtures {
   created: () => number
   /** The methods of the requests to the session, in order. */
   sent: string[]
+  /** A new invite: the path of its link and the command that revokes it. */
+  invite: ReturnType<typeof issueInvite>
+  /** Counts the visits stored since the start of the test. */
+  visits: () => number
 }
 
 export const test = base.extend<Fixtures>({
@@ -97,8 +119,19 @@ export const test = base.extend<Fixtures>({
 
   // biome-ignore lint/correctness/noEmptyPattern: Playwright reads the dependencies from this pattern.
   created: async ({}, provide) => {
-    const before = countSessions()
-    await provide(() => countSessions() - before)
+    const before = countRows("example_sessions")
+    await provide(() => countRows("example_sessions") - before)
+  },
+
+  // biome-ignore lint/correctness/noEmptyPattern: Playwright reads the dependencies from this pattern.
+  invite: async ({}, provide) => {
+    await provide(issueInvite())
+  },
+
+  // biome-ignore lint/correctness/noEmptyPattern: Playwright reads the dependencies from this pattern.
+  visits: async ({}, provide) => {
+    const before = countRows("visits")
+    await provide(() => countRows("visits") - before)
   },
 
   sent: async ({ context }, provide) => {

@@ -1,6 +1,6 @@
 # Permissões
 
-Consulte ao implementar qualquer ação que dependa de quem pede, da versão ou do que pode ser visto. **Situação: regras do piloto especificadas, nada implementado.** Vocabulário e pendências (P01 a P15) estão na [ESP-001](../../specs/001-piloto.md).
+Consulte ao implementar qualquer ação que dependa de quem pede, da versão ou do que pode ser visto. **Situação: especificadas; no código, só as negativas de M14, M15 e M19 para a [visita](identidade.md).** Vocabulário e pendências (P01 a P15) estão na [ESP-001](../../specs/001-piloto.md).
 
 ## Como decidir
 

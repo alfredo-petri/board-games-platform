@@ -31,6 +31,7 @@ Abra os guias **Geral** e apenas os do assunto. Precedência: constituição →
 | Integrar navegador, API e banco | [Sessão de exemplo](modulos/sessao-exemplo.md) | Situação e referências da BGP-7 |
 | Definir criação e recuperação da sessão sintética | [ESP-005](../specs/005-sessao-recuperavel.md) | Exceção à F2, contrato, estados e aceite |
 | Testar a sessão de exemplo | [Cenários da sessão](../specs/005-cenarios-sessao.md) | S01 a S20 e provas por camada |
+| Mexer no código de identidade ou operar convites de ensaio | [Identidade](modulos/identidade.md) | Onde está, cuidados ao alterar, comandos e limites |
 | Trabalhar em convite de acesso, visita, conta ou revogação | [ESP-006](../specs/006-identidade.md) | Partes 8A a 8C, regras, autorização, concorrência e operação |
 | Mudar a tela da visita | [Tela da visita](../specs/006-tela-visita.md) | Estados, textos e foco |
 | Testar identidade e autorização | [Cenários de identidade](../specs/006-cenarios-identidade.md) | I01 a I24, barreira e mutações |

@@ -1,6 +1,6 @@
 import { join } from "node:path"
 import AxeBuilder from "@axe-core/playwright"
-import { expect, type Page } from "@playwright/test"
+import { expect, type Locator, type Page } from "@playwright/test"
 import { type TextId, text } from "../src/texts"
 
 const SCREENSHOTS = join(import.meta.dirname, "../test-results/screenshots")
@@ -28,7 +28,11 @@ export async function checkScreen(page: Page, name: string, screen: Screen) {
   const control = page.getByRole("button")
   if (button) await expect(control).toBeEnabled({ enabled: !pending })
 
-  const focused = focus === "title" ? page.getByRole("heading", { level: 1 }) : control
+  await checkLayout(page, name, focus === "title" ? page.getByRole("heading", { level: 1 }) : control)
+}
+
+/** Checks the focus, the automatic rules and the width of a state, and photographs it. */
+export async function checkLayout(page: Page, name: string, focused: Locator) {
   await expect(focused).toBeFocused()
   await expect(focused).toBeInViewport({ ratio: 1 })
   const outline = await focused.evaluate(measureOutline)
