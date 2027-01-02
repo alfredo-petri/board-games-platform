@@ -33,7 +33,7 @@ F2 depende do aceite da especificação do piloto, a [ESP-001](001-piloto.md). F
 
 ## Contrato do pacote técnico
 
-O job `package` roda só no push da `main`, depois do portão `ci`. Gera o artefato temporário `foundation-<sha>`, com retenção de 7 dias:
+O job `package` roda só no push da `main`, depois do portão `ci` e do teste de navegador `e2e`. Gera o artefato temporário `foundation-<sha>`, com retenção de 7 dias:
 
 | Conteúdo | Regra |
 | --- | --- |
