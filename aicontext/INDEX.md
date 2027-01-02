@@ -32,6 +32,7 @@ Abra os guias **Geral** e apenas os do assunto. Precedência: constituição →
 | Definir criação e recuperação da sessão sintética | [ESP-005](../specs/005-sessao-recuperavel.md) | Exceção à F2, contrato, estados e aceite |
 | Testar a sessão de exemplo | [Cenários da sessão](../specs/005-cenarios-sessao.md) | S01 a S20 e provas por camada |
 | Mudar o formato ou a validação do `GameSpec` | [ESP-007](../specs/007-gamespec.md) | Formato 1, etapas, erros, limites, versões e partes |
+| Trabalhar no validador ou nas mensagens do `GameSpec` | [GameSpec](modulos/gamespec.md) | Módulos, ordem de mudança, cuidados e limites |
 | Testar o `GameSpec` | [Cenários do GameSpec](../specs/007-cenarios-gamespec.md) | GS01 a GS20 e leitura dos casos comuns |
 | Decidir quem pode agir ou ver | [Permissões](modulos/permissoes.md) | Matriz por papel, versão e visibilidade; acúmulo de papéis |
 | Trabalhar em autoria, versões, direitos ou publicação | [Criação](modulos/criacao.md) | Modalidades, operações, revisão e assistência de IA |

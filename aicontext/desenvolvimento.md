@@ -38,7 +38,7 @@ A máquina é compartilhada com outras pessoas e outros projetos.
 
 | Pasta | Ferramenta | Regra |
 | --- | --- | --- |
-| `crates/` | Cargo, com a versão de `rust-toolchain.toml` | Dependências apontam para `session-core`, que não conhece HTTP nem SQL |
+| `crates/` | Cargo, com a versão de `rust-toolchain.toml` | Dependências apontam para `session-core`, que não conhece HTTP nem SQL. `game-spec` não depende de outro crate |
 | `apps/web` | pnpm | Só `react` e `react-dom` chegam ao navegador |
 | `contracts/` | Nenhuma | Rust e TypeScript testam contra os mesmos arquivos; mudar o contrato exige mudar a spec |
 

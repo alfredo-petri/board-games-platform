@@ -21,6 +21,7 @@ export const PACKAGE_FILES: readonly string[] = [
   "aicontext/modulos/avaliacao.md",
   "aicontext/modulos/criacao.md",
   "aicontext/modulos/expedicao.md",
+  "aicontext/modulos/gamespec.md",
   "aicontext/modulos/mesa.md",
   "aicontext/modulos/permissoes.md",
   "aicontext/modulos/sessao-exemplo.md",
