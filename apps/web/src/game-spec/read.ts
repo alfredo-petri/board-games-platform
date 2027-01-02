@@ -5,6 +5,7 @@ import { inOrder, type Problem } from "./problems"
 import { checkReferences } from "./references"
 import { checkShape } from "./shape"
 import type { GameSpec } from "./spec"
+import { checkOperations, checkTotals } from "./totals"
 
 export type Reading =
   | { readonly ok: true; readonly spec: GameSpec; readonly canonical: string }
@@ -17,14 +18,19 @@ export function readGameSpec(text: string): Reading {
   const shaped = checkShape(parsed.document)
   if (!shaped.ok) return refuse(shaped.problems)
   const { spec } = shaped
-  for (const check of [checkReferences, checkCycles]) {
+  for (const check of [checkReferences, checkCyclesAndLimits]) {
     const problems = check(spec)
     if (problems.length > 0) return refuse(problems)
   }
   return { ok: true, spec, canonical: "" }
 }
 
-const checkCycles = (spec: GameSpec) => [...checkPhaseCycles(spec), ...checkComputedCycles(usesOf(spec))]
+function checkCyclesAndLimits(spec: GameSpec): Problem[] {
+  const cycles = checkComputedCycles(usesOf(spec))
+  // Computed values in a cycle have no cost to add.
+  const operations = cycles.length === 0 ? checkOperations(spec) : []
+  return [...checkPhaseCycles(spec), ...cycles, ...checkTotals(spec), ...operations]
+}
 
 const refuse = (problems: readonly Problem[]): Reading => ({
   ok: false,
