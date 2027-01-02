@@ -131,17 +131,18 @@ Podem mudar até a #40.
 | Metade de par Unicode (`\ud83c`) | JSON inválido, mesmo em nome de campo ou campo repetido. Como no caso anterior, o `JSON.parse` aceita: o texto é conferido à parte |
 | Inteiro acima de 2^53 | Fora da faixa |
 | Campo repetido | Vale o último. O navegador não informa a repetição |
+| Campo `$serde_json::private::RawValue` | Campo comum. Em Rust exige leitor próprio: com `raw_value`, ligado pelo SQLx, o `serde_json` leria o conteúdo como outro documento |
 
 ## Versões
 
 - **Formato não é revisão.** `formatVersion` diz como ler. A revisão numera as versões validadas de um jogo, a partir de 1, e fica fora do documento.
 - **Histórico:** sequência imutável de revisões, em memória. Cada uma guarda o texto recebido, sem alteração, e a leitura canônica. Candidata válida gera **outro** histórico, com a revisão seguinte; inválida só devolve os erros.
-- **Partida** fixa o número da revisão. Revisão posterior não muda texto nem leitura das anteriores.
+- **Partida** fixa o número da revisão. As posteriores não mudam as anteriores.
 - **Depois do congelamento:** documento aceito continua aceito, com a mesma leitura. O formato 1 pode aceitar mais; mudar o sentido ou recusar o que era aceito exige outro número, e o leitor do 1 permanece.
 
 ## Dois validadores
 
-Um em `crates/game-spec`, só com `serde_json`; outro em `apps/web/src/game-spec`, sem dependência. Toda divergência encontrada vira caso comum. Alternativas em [decisões](../aicontext/decisoes.md).
+Um em `crates/game-spec`, com `serde` e `serde_json`; outro em `apps/web/src/game-spec`, sem dependência. O `ajv`, só em testes, confere o schema. Divergência encontrada vira caso comum. Alternativas em [decisões](../aicontext/decisoes.md).
 
 ## Capacidades da expedição
 
@@ -159,8 +160,6 @@ Mapa da [passagem](../aicontext/modulos/expedicao.md#passagem-para-o-gamespec). 
 | Visibilidade | `visibility` explícita e restrita a `public` | 2: segredo não alcança saída pública, nem por condição. 3: `verdict` |
 | Término | Fim por `null`, classificação e empate compartilhado | 2: precedência, derrota coletiva, alcance, maré e desempate |
 | Limites | `max` das repetições; uma ação por assento na fase | 3: uma resposta e uma contestação válida |
-
-O que falta cabe em listas e campos novos, sem mudar o sentido do que existe.
 
 ## Critérios de aceite
 

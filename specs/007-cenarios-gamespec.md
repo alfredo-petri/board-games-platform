@@ -21,7 +21,7 @@ Os documentos e erros exatos estão em [`cases.json`](../contracts/game-spec/cas
 | GS12 | 2.000 e 2.001 operações; calculados que se multiplicam além de qualquer inteiro; os mesmos sem uso; 900 calculados encadeados | O custo é somado a cada uso e para ao passar do limite | Rust, TS |
 | GS13 | 51 erros; posições 2 e 10 de uma lista | Saem os 50 primeiros, na ordem de texto | Rust, TS |
 | GS14 | `6.0`, `600E-2`, `-0`, `6.000000000000001`, `1e400`, inteiros acima de 2^53 e de 64 bits | A mesma leitura ou o mesmo erro | Rust, TS |
-| GS15 | Par Unicode pela metade, campo repetido, marca de ordem de bytes, vírgula a mais, comentário, texto vazio | A mesma leitura ou o mesmo erro | Rust, TS |
+| GS15 | Par Unicode pela metade, campo repetido, marca de ordem de bytes, vírgula a mais, comentário, texto vazio, campo reservado pela biblioteca de Rust | A mesma leitura ou o mesmo erro | Rust, TS |
 | GS16 | Problemas de etapas diferentes no mesmo documento | Só os da primeira etapa com erro | Rust, TS |
 
 ## Versões e mensagens
@@ -77,7 +77,7 @@ Fixe o SHA e use a CI dele. Registre no PR:
 | --- | --- | --- |
 | Validados após correção | validados / corrigidos | 1 / 1 em cada linguagem |
 | Incompatíveis aceitos | quantidade | 0 |
-| Casos iguais nas duas linguagens | iguais / 121 | 121 / 121 |
+| Casos iguais nas duas linguagens | iguais / 123 | 123 / 123 |
 | Observações com pessoas | contadas à parte | 0 nesta entrega |
 
 É ensaio sintético: mostra que a regra é a mesma nos casos listados, não que uma pessoa entende a mensagem nem que não exista divergência fora deles.

@@ -478,6 +478,29 @@
     },
     {
       "scenario": "GS08",
+      "name": "items and effects that are not objects",
+      "changes": [
+        {"set":"/parameters/bonusFace","value":6},
+        {"set":"/components/d6","value":null},
+        {"set":"/counters/face","value":0},
+        {"set":"/actions/rollBonus","value":[]},
+        {"set":"/actions/rollDie/effects/0","value":"roll"},
+        {"set":"/phases/roll","value":"turns"},
+        {"set":"/end/highlights/comeback","value":true}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/actions/rollBonus","code":"expected_object"},
+        {"path":"/actions/rollDie/effects/0","code":"expected_object"},
+        {"path":"/components/d6","code":"expected_object"},
+        {"path":"/counters/face","code":"expected_object"},
+        {"path":"/end/highlights/comeback","code":"expected_object"},
+        {"path":"/parameters/bonusFace","code":"expected_object"},
+        {"path":"/phases/roll","code":"expected_object"}
+      ]
+    },
+    {
+      "scenario": "GS08",
       "name": "only the version",
       "text": "{\"formatVersion\":1}",
       "schema": false,
@@ -1500,6 +1523,15 @@
       "schema": null,
       "errors": [
         {"path":"","code":"invalid_json"}
+      ]
+    },
+    {
+      "scenario": "GS15",
+      "name": "a field that the Rust library reserves",
+      "text": "{\"$serde_json::private::RawValue\":\"{\\\"formatVersion\\\":1,\\\"name\\\":\\\"Dado\\\",\\\"seats\\\":{\\\"min\\\":2,\\\"max\\\":6},\\\"parameters\\\":{},\\\"components\\\":{},\\\"counters\\\":{\\\"points\\\":{\\\"owner\\\":\\\"seat\\\",\\\"visibility\\\":\\\"public\\\",\\\"initial\\\":-5}},\\\"computed\\\":{},\\\"actions\\\":{},\\\"phases\\\":{\\\"only\\\":{\\\"mode\\\":\\\"automatic\\\",\\\"effects\\\":[{\\\"op\\\":\\\"set\\\",\\\"counter\\\":\\\"points\\\",\\\"to\\\":7}],\\\"next\\\":null}},\\\"firstPhase\\\":\\\"only\\\",\\\"end\\\":{\\\"ranking\\\":{\\\"counter\\\":\\\"points\\\",\\\"order\\\":\\\"lowest\\\",\\\"tie\\\":\\\"shared\\\"},\\\"highlights\\\":{}}}\"}",
+      "schema": false,
+      "errors": [
+        {"path":"/formatVersion","code":"missing_field"}
       ]
     },
     {
