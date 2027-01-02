@@ -13,6 +13,7 @@ use axum::routing::{MethodRouter, get};
 use session_core::{
     Creation, Reference, Session, SessionStore, Source, StoreError, create_session, find_session,
 };
+use tokio::sync::oneshot;
 use tokio::time::{Instant, timeout_at};
 
 use crate::diagnostics::{Category, catch_panic, report};
@@ -30,6 +31,8 @@ struct Api<S, G> {
     store: S,
     source: G,
     deadlines: Deadlines,
+    /// Dropped with the last connection and the last write.
+    _in_use: oneshot::Sender<()>,
 }
 
 pub fn router<S, G>(store: S, source: G, deadlines: Deadlines) -> Router
@@ -37,18 +40,34 @@ where
     S: SessionStore,
     G: Source,
 {
+    router_in_use(store, source, deadlines).0
+}
+
+/// Also returns what ends when no connection or write uses the routes any more.
+pub fn router_in_use<S, G>(
+    store: S,
+    source: G,
+    deadlines: Deadlines,
+) -> (Router, oneshot::Receiver<()>)
+where
+    S: SessionStore,
+    G: Source,
+{
+    let (in_use, finished) = oneshot::channel();
     let api = Arc::new(Api {
         store,
         source,
         deadlines,
+        _in_use: in_use,
     });
     let session = get(find::<S, G>).put(create::<S, G>);
-    Router::new()
+    let router = Router::new()
         .route("/api/v1/example-session", only(session, "GET, PUT"))
         .route("/health/live", only(get(live), "GET"))
         .route("/health/ready", only(get(ready::<S, G>), "GET"))
         .fallback(|| async { replies::route_not_found() })
-        .with_state(api)
+        .with_state(api);
+    (router, finished)
 }
 
 /// Refuses the other methods, including the HEAD that axum would answer as a GET.

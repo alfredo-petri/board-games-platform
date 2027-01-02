@@ -1,5 +1,6 @@
+use std::cell::Cell;
 use std::io;
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::panic::{AssertUnwindSafe, catch_unwind, set_hook};
 
 use session_core::{Cause, StoreError};
 use tracing::Subscriber;
@@ -70,9 +71,16 @@ pub fn report_configuration(error: ConfigError) {
 }
 
 /// Sends the diagnostics of the whole process to its standard error.
+///
+/// By default, Rust also writes there the message of every panic, which may have forbidden data.
 pub fn start(level: LogLevel) {
     // It fails only if the process has already started them.
     let _ = tracing::subscriber::set_global_default(subscriber(level, io::stderr));
+    set_hook(Box::new(|_| {
+        if !CAUGHT.get() {
+            report(Category::Internal);
+        }
+    }));
 }
 
 /// Writes one line per failure, ending in its category. Nothing else may be written.
@@ -91,7 +99,15 @@ where
     tracing_subscriber::registry().with(lines.with_filter(own_events))
 }
 
-/// Nothing if the step panics, without the message, which may have forbidden data.
+thread_local! {
+    /// Whether a panic of this thread returns to a caller that reports it.
+    static CAUGHT: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Nothing if the step panics. The caller has to report it.
 pub fn catch_panic<T>(step: impl FnOnce() -> T) -> Option<T> {
-    catch_unwind(AssertUnwindSafe(step)).ok()
+    CAUGHT.set(true);
+    let result = catch_unwind(AssertUnwindSafe(step));
+    CAUGHT.set(false);
+    result.ok()
 }

@@ -1,61 +1,31 @@
 //! The HTTP API of the example session: configuration, routes and composition.
 
+mod commands;
 pub mod config;
 pub mod diagnostics;
 mod replies;
 mod routes;
 mod source;
 
-use std::ffi::{OsStr, OsString};
 use std::io;
-use std::process::ExitCode;
 
 use axum::Router;
 use session_postgres::{Limits, PostgresStore};
 use tokio::net::TcpListener;
+use tokio::sync::oneshot;
 
-use crate::config::{Config, LogLevel, MigrationConfig, Variables};
-use crate::diagnostics::Category;
+pub use crate::commands::run;
+use crate::config::Config;
 pub use crate::routes::{Deadlines, router};
 pub use crate::source::SystemSource;
 
-/// Runs `serve` or `migrate`.
-pub fn run(mut arguments: impl Iterator<Item = OsString>, variables: Variables) -> ExitCode {
-    let command = arguments.next();
-    match command.as_deref().and_then(OsStr::to_str) {
-        Some("migrate") => migrate(&variables),
-        _ => ExitCode::SUCCESS,
-    }
-}
-
-fn migrate(variables: &Variables) -> ExitCode {
-    let config = match MigrationConfig::from_variables(variables) {
-        Ok(config) => config,
-        Err(error) => {
-            diagnostics::start(LogLevel::Error);
-            diagnostics::report_configuration(error);
-            return ExitCode::FAILURE;
-        }
-    };
-    diagnostics::start(config.log_level);
-    let runtime = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build();
-    let Ok(runtime) = runtime else {
-        diagnostics::report(Category::Internal);
-        return ExitCode::FAILURE;
-    };
-    match runtime.block_on(session_postgres::migrate(&config.database)) {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(cause) => {
-            diagnostics::report(cause.into());
-            ExitCode::FAILURE
-        }
-    }
-}
-
 /// Must be called within a Tokio runtime. Does not connect to the database.
 pub fn app(config: &Config) -> Router {
+    compose(config).0
+}
+
+/// Also returns what ends with the last connection and the last write of the routes.
+fn compose(config: &Config) -> (Router, oneshot::Receiver<()>) {
     let limits = Limits {
         max_connections: config.max_connections,
         acquire_timeout: config.acquire_timeout,
@@ -70,7 +40,7 @@ pub fn app(config: &Config) -> Router {
         limits,
         session_postgres::migrator(),
     );
-    router(store, SystemSource, deadlines)
+    routes::router_in_use(store, SystemSource, deadlines)
 }
 
 pub async fn serve(listener: TcpListener, app: Router) -> io::Result<()> {

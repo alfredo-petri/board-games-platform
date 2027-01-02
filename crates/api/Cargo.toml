@@ -27,7 +27,14 @@ serde_json = { workspace = true }
 session-core = { workspace = true }
 session-postgres = { workspace = true }
 time = { workspace = true }
-tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread", "signal", "time"] }
+tokio = { workspace = true, features = [
+    "macros",
+    "net",
+    "rt-multi-thread",
+    "signal",
+    "sync",
+    "time",
+] }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 
