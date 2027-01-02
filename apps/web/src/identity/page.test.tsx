@@ -142,6 +142,20 @@ describe("opening", () => {
     expect(button("visit.check").getAttribute("aria-disabled")).toBe("true")
     await reply("GET", "read-session-required")
     expect(buttons()).toEqual(named("visit.enter"))
+    // The focused button was removed with the unavailable state: the title keeps the focus.
+    expectFocus(title())
+  })
+
+  it("I24: leaves the unavailable state for the no-invite screen without losing the focus", async () => {
+    openPage("")
+    await reply("GET", "enter-unconfirmed")
+    expect(notice()).toBe(text("visit.unavailable"))
+
+    await activate("visit.check")
+    await reply("GET", "read-session-required")
+
+    expect(notice()).toBe(text("visit.no_invite"))
+    expectFocus(title())
   })
 })
 

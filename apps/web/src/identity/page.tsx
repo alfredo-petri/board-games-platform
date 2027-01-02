@@ -1,9 +1,15 @@
-import { type FormEvent, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react"
+import {
+  type FormEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 import { text } from "../texts"
 import type { VisitController } from "./controller"
 import { present } from "./view"
-
-const focus = (element: HTMLElement | null) => element?.focus()
 
 /** Keeps the direction of a nickname from changing the text around it. */
 const isolate = (nickname: string) => `\u2068${nickname}\u2069`
@@ -16,6 +22,23 @@ export function VisitPage({ controller }: { controller: VisitController }) {
   const { title, notice, content, field, button, isPending, canGoBack } = present(state)
   const visit = "visit" in state ? state.visit : undefined
   const nickname = visit && isolate(visit.nickname)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const previousScreen = useRef(state.screen)
+
+  // A mount or a remount (the `key` below) focuses the new heading and keeps the reference. The
+  // callback keeps its identity, so it runs only when the element appears or disappears.
+  const keepHeading = useCallback((element: HTMLHeadingElement | null) => {
+    heading.current = element
+    element?.focus()
+  }, [])
+
+  // Leaving the reopening removes the button that had the focus, without changing the title, so
+  // the heading does not remount: move the focus back to it by hand.
+  useEffect(() => {
+    const left = previousScreen.current
+    previousScreen.current = state.screen
+    if (left === "reopening" && state.screen !== "reopening") heading.current?.focus()
+  }, [state.screen])
 
   function submit(name?: string) {
     if (isPending) setRepetitions(repetitions + 1)
@@ -45,7 +68,7 @@ export function VisitPage({ controller }: { controller: VisitController }) {
   return (
     <main>
       {/* A new screen brings a new title, which takes the focus when it appears. */}
-      <h1 key={title} ref={focus} tabIndex={-1}>
+      <h1 key={title} ref={keepHeading} tabIndex={-1}>
         {text(title)}
       </h1>
       {/* The region stays; replacing its content announces even a repeated notice. */}
