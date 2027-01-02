@@ -1,0 +1,87 @@
+{
+  "formatVersion": 1,
+  "name": "Três rodadas de dados",
+  "seats": { "min": 2, "max": 2 },
+  "parameters": {
+    "bonusFace": { "value": 6, "min": 1, "max": 6, "variable": false }
+  },
+  "components": {
+    "d6": { "kind": "die", "sides": 6, "count": 1, "resource": "die-plain" }
+  },
+  "counters": {
+    "total": { "owner": "seat", "visibility": "public", "initial": 0 },
+    "start": { "owner": "seat", "visibility": "public", "initial": 0 },
+    "face": { "owner": "seat", "visibility": "public", "initial": 0 }
+  },
+  "computed": {
+    "deficit": {
+      "op": "subtract",
+      "args": [
+        { "op": "highest", "id": "start", "among": "others" },
+        { "op": "counter", "id": "start" }
+      ]
+    }
+  },
+  "actions": {
+    "rollDie": {
+      "effects": [
+        { "op": "roll", "component": "d6", "into": "face" },
+        { "op": "increase", "counter": "total", "by": { "op": "counter", "id": "face" } }
+      ]
+    },
+    "rollBonus": {
+      "when": {
+        "op": "all",
+        "args": [
+          { "op": "equal", "args": [{ "op": "played", "id": "roll" }, 3] },
+          { "op": "less", "args": [0, { "op": "computed", "id": "deficit" }] },
+          {
+            "op": "equal",
+            "args": [
+              { "op": "counter", "id": "face" },
+              { "op": "parameter", "id": "bonusFace" }
+            ]
+          }
+        ]
+      },
+      "effects": [
+        { "op": "roll", "component": "d6", "into": "face" },
+        { "op": "increase", "counter": "total", "by": { "op": "counter", "id": "face" } }
+      ]
+    }
+  },
+  "phases": {
+    "open": {
+      "mode": "automatic",
+      "effects": [{ "op": "set", "counter": "start", "to": { "op": "counter", "id": "total" } }],
+      "next": "roll"
+    },
+    "roll": { "mode": "turns", "actions": ["rollDie"], "next": "bonus" },
+    "bonus": {
+      "mode": "turns",
+      "actions": ["rollBonus"],
+      "next": { "repeat": "open", "max": 3, "then": null }
+    }
+  },
+  "firstPhase": "open",
+  "end": {
+    "ranking": { "counter": "total", "order": "highest", "tie": "shared" },
+    "highlights": {
+      "comeback": {
+        "when": {
+          "op": "all",
+          "args": [
+            { "op": "less", "args": [0, { "op": "computed", "id": "deficit" }] },
+            {
+              "op": "less",
+              "args": [
+                { "op": "highest", "id": "total", "among": "others" },
+                { "op": "counter", "id": "total" }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

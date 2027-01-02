@@ -81,7 +81,7 @@ Não têm regra aprovada e **não concedem permissão**.
 
 ## Passagem para o GameSpec
 
-O que a #9 precisa conseguir descrever, sem antecipar formato:
+O que o `GameSpec` precisa conseguir descrever. O que já cabe e o que falta está no [mapa da ESP-007](../../specs/007-gamespec.md#capacidades-da-expedição):
 
 | Capacidade | Necessidade | Exemplo |
 | --- | --- | --- |

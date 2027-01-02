@@ -11,6 +11,7 @@ A platform to create, play and share board games. Describe an idea, try it again
 | Principles, guides and specs | Written, evolving with the project |
 | Continuous integration | Documentation, scripts, workflows, Rust crates, web client and PostgreSQL; the browser only on `main` |
 | Packaging and promotion | Technical rehearsal only: nothing is published or deployed |
+| `GameSpec`, a declarative description of a game with the same validation in Rust and TypeScript | First part implemented; the format is not frozen and nothing uses it yet |
 | Example session, a technical slice from browser to database | Implemented; its browser tests first run after the merge. Not a game, and not fit for a public environment |
 | Platform, SDK and games | Not started |
 

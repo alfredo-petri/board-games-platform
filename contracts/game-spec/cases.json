@@ -1,0 +1,1666 @@
+{
+  "codes": [
+    "document_too_large",
+    "document_too_deep",
+    "invalid_json",
+    "unsupported_version",
+    "missing_field",
+    "unknown_field",
+    "expected_object",
+    "expected_list",
+    "expected_text",
+    "expected_integer",
+    "expected_boolean",
+    "expected_value",
+    "expected_condition",
+    "expected_next",
+    "invalid_id",
+    "invalid_text",
+    "unknown_option",
+    "unauthorized_resource",
+    "unknown_operation",
+    "misplaced_operation",
+    "unavailable_operation",
+    "below_minimum",
+    "above_maximum",
+    "too_few_items",
+    "too_many_items",
+    "duplicate_item",
+    "unknown_reference",
+    "unbounded_cycle",
+    "computed_cycle",
+    "too_many_pieces",
+    "too_many_repeats",
+    "too_many_operations"
+  ],
+  "cases": [
+    {
+      "scenario": "GS01",
+      "name": "the dice example",
+      "changes": [],
+      "schema": true,
+      "reading": "dice",
+      "errors": []
+    },
+    {
+      "scenario": "GS01",
+      "name": "the smallest game",
+      "text": "{\"formatVersion\":1,\"name\":\"Dado\",\"seats\":{\"min\":2,\"max\":6},\"parameters\":{},\"components\":{},\"counters\":{\"points\":{\"owner\":\"seat\",\"visibility\":\"public\",\"initial\":-5}},\"computed\":{},\"actions\":{},\"phases\":{\"only\":{\"mode\":\"automatic\",\"effects\":[{\"op\":\"set\",\"counter\":\"points\",\"to\":7}],\"next\":null}},\"firstPhase\":\"only\",\"end\":{\"ranking\":{\"counter\":\"points\",\"order\":\"lowest\",\"tie\":\"shared\"},\"highlights\":{}}}",
+      "schema": true,
+      "reading": "{\"actions\":{},\"components\":{},\"computed\":{},\"counters\":{\"points\":{\"initial\":-5,\"owner\":\"seat\",\"visibility\":\"public\"}},\"end\":{\"highlights\":{},\"ranking\":{\"counter\":\"points\",\"order\":\"lowest\",\"tie\":\"shared\"}},\"firstPhase\":\"only\",\"formatVersion\":1,\"name\":\"Dado\",\"parameters\":{},\"phases\":{\"only\":{\"effects\":[{\"counter\":\"points\",\"op\":\"set\",\"to\":7}],\"mode\":\"automatic\",\"next\":null}},\"seats\":{\"max\":6,\"min\":2}}",
+      "errors": []
+    },
+    {
+      "scenario": "GS01",
+      "name": "every operation",
+      "changes": [
+        {"set":"/parameters/factor","value":{"value":-2,"min":-2,"max":2,"variable":true}},
+        {"set":"/computed/mixed","value":{"op":"add","args":[{"op":"multiply","args":[{"op":"parameter","id":"factor"},3]},{"op":"highest","id":"total","among":"all"},1]}},
+        {"set":"/actions/rollDie/when","value":{"op":"any","args":[{"op":"not","args":[{"op":"equal","args":[1,2]}]},{"op":"less","args":[{"op":"computed","id":"mixed"},0]}]}},
+        {"set":"/actions/rollDie/effects/1/when","value":{"op":"less","args":[0,{"op":"counter","id":"face"}]}}
+      ],
+      "schema": true,
+      "errors": []
+    },
+    {
+      "scenario": "GS03",
+      "name": "a counter that does not exist",
+      "changes": [
+        {"set":"/actions/rollDie/effects/1/counter","value":"totl"}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"/actions/rollDie/effects/1/counter","code":"unknown_reference"}
+      ]
+    },
+    {
+      "scenario": "GS03",
+      "name": "one missing target in each kind of field",
+      "changes": [
+        {"set":"/actions/rollDie/effects/0/component","value":"d8"},
+        {"set":"/actions/rollDie/effects/0/into","value":"missing"},
+        {"set":"/actions/rollDie/effects/1/by/id","value":"missing"},
+        {"set":"/actions/rollBonus/when/args/0/args/0/id","value":"missing"},
+        {"set":"/actions/rollBonus/when/args/1/args/1/id","value":"missing"},
+        {"set":"/actions/rollBonus/when/args/2/args/1/id","value":"missing"},
+        {"set":"/actions/rollBonus/effects/1/when","value":{"op":"less","args":[{"op":"counter","id":"missing"},1]}},
+        {"set":"/computed/deficit/args/0/id","value":"missing"},
+        {"set":"/phases/open/effects/0/counter","value":"missing"},
+        {"set":"/phases/roll/actions/0","value":"missing"},
+        {"set":"/phases/roll/next","value":"missing"},
+        {"set":"/phases/bonus/next/repeat","value":"missing"},
+        {"set":"/phases/bonus/next/then","value":"missing"},
+        {"set":"/firstPhase","value":"missing"},
+        {"set":"/end/ranking/counter","value":"missing"},
+        {"set":"/end/highlights/comeback/when/args/1/args/0/id","value":"missing"}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"/actions/rollBonus/effects/1/when/args/0/id","code":"unknown_reference"},
+        {"path":"/actions/rollBonus/when/args/0/args/0/id","code":"unknown_reference"},
+        {"path":"/actions/rollBonus/when/args/1/args/1/id","code":"unknown_reference"},
+        {"path":"/actions/rollBonus/when/args/2/args/1/id","code":"unknown_reference"},
+        {"path":"/actions/rollDie/effects/0/component","code":"unknown_reference"},
+        {"path":"/actions/rollDie/effects/0/into","code":"unknown_reference"},
+        {"path":"/actions/rollDie/effects/1/by/id","code":"unknown_reference"},
+        {"path":"/computed/deficit/args/0/id","code":"unknown_reference"},
+        {"path":"/end/highlights/comeback/when/args/1/args/0/id","code":"unknown_reference"},
+        {"path":"/end/ranking/counter","code":"unknown_reference"},
+        {"path":"/firstPhase","code":"unknown_reference"},
+        {"path":"/phases/bonus/next/repeat","code":"unknown_reference"},
+        {"path":"/phases/bonus/next/then","code":"unknown_reference"},
+        {"path":"/phases/open/effects/0/counter","code":"unknown_reference"},
+        {"path":"/phases/roll/actions/0","code":"unknown_reference"},
+        {"path":"/phases/roll/next","code":"unknown_reference"}
+      ]
+    },
+    {
+      "scenario": "GS03",
+      "name": "names that every JavaScript object has",
+      "changes": [
+        {"set":"/firstPhase","value":"constructor"},
+        {"set":"/end/ranking/counter","value":"toString"},
+        {"set":"/actions/rollDie/effects/1/by/id","value":"valueOf"}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"/actions/rollDie/effects/1/by/id","code":"unknown_reference"},
+        {"path":"/end/ranking/counter","code":"unknown_reference"},
+        {"path":"/firstPhase","code":"unknown_reference"}
+      ]
+    },
+    {
+      "scenario": "GS03",
+      "name": "a name that exists only in another section",
+      "changes": [
+        {"set":"/end/ranking/counter","value":"deficit"}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"/end/ranking/counter","code":"unknown_reference"}
+      ]
+    },
+    {
+      "scenario": "GS04",
+      "name": "phases that go back without a limit",
+      "changes": [
+        {"set":"/phases/bonus/next","value":"open"}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"/phases/bonus/next","code":"unbounded_cycle"},
+        {"path":"/phases/open/next","code":"unbounded_cycle"},
+        {"path":"/phases/roll/next","code":"unbounded_cycle"}
+      ]
+    },
+    {
+      "scenario": "GS04",
+      "name": "a phase followed by itself",
+      "changes": [
+        {"set":"/phases/roll/next","value":"roll"}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"/phases/roll/next","code":"unbounded_cycle"}
+      ]
+    },
+    {
+      "scenario": "GS04",
+      "name": "a cycle after the repetition ends",
+      "changes": [
+        {"set":"/phases/bonus/next/then","value":"bonus"}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"/phases/bonus/next/then","code":"unbounded_cycle"}
+      ]
+    },
+    {
+      "scenario": "GS04",
+      "name": "a cycle that the game never reaches",
+      "changes": [
+        {"set":"/phases/lost","value":{"mode":"turns","actions":["rollDie"],"next":"lost"}}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"/phases/lost/next","code":"unbounded_cycle"}
+      ]
+    },
+    {
+      "scenario": "GS04",
+      "name": "a repetition without a maximum",
+      "changes": [
+        {"remove":"/phases/bonus/next/max"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/phases/bonus/next/max","code":"missing_field"}
+      ]
+    },
+    {
+      "scenario": "GS04",
+      "name": "a maximum taken from a parameter",
+      "changes": [
+        {"set":"/phases/bonus/next/max","value":{"op":"parameter","id":"bonusFace"}}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/phases/bonus/next/max","code":"expected_integer"}
+      ]
+    },
+    {
+      "scenario": "GS04",
+      "name": "a repetition inside another",
+      "changes": [
+        {"set":"/phases/roll/next","value":{"repeat":"roll","max":2,"then":"bonus"}}
+      ],
+      "schema": true,
+      "errors": []
+    },
+    {
+      "scenario": "GS04",
+      "name": "a computed value that uses itself",
+      "changes": [
+        {"set":"/computed/deficit/args/1","value":{"op":"computed","id":"deficit"}}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"/computed/deficit","code":"computed_cycle"}
+      ]
+    },
+    {
+      "scenario": "GS04",
+      "name": "only the computed values inside the cycle",
+      "changes": [
+        {"set":"/computed/first","value":{"op":"computed","id":"second"}},
+        {"set":"/computed/second","value":{"op":"add","args":[1,{"op":"computed","id":"first"}]}},
+        {"set":"/computed/outside","value":{"op":"computed","id":"first"}}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"/computed/first","code":"computed_cycle"},
+        {"path":"/computed/second","code":"computed_cycle"}
+      ]
+    },
+    {
+      "scenario": "GS05",
+      "name": "a newer format",
+      "changes": [
+        {"set":"/formatVersion","value":2}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/formatVersion","code":"unsupported_version","limit":1}
+      ]
+    },
+    {
+      "scenario": "GS05",
+      "name": "format zero",
+      "changes": [
+        {"set":"/formatVersion","value":0}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/formatVersion","code":"unsupported_version","limit":1}
+      ]
+    },
+    {
+      "scenario": "GS05",
+      "name": "a version written as text",
+      "changes": [
+        {"set":"/formatVersion","value":"1"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/formatVersion","code":"expected_integer"}
+      ]
+    },
+    {
+      "scenario": "GS05",
+      "name": "no version",
+      "changes": [
+        {"remove":"/formatVersion"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/formatVersion","code":"missing_field"}
+      ]
+    },
+    {
+      "scenario": "GS05",
+      "name": "nothing else is judged in another format",
+      "changes": [
+        {"set":"/formatVersion","value":2},
+        {"set":"/zones","value":{}},
+        {"remove":"/name"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/formatVersion","code":"unsupported_version","limit":1}
+      ]
+    },
+    {
+      "scenario": "GS06",
+      "name": "code in place of a condition",
+      "changes": [
+        {"set":"/actions/rollBonus/when","value":"total > 3"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/actions/rollBonus/when","code":"expected_condition"}
+      ]
+    },
+    {
+      "scenario": "GS06",
+      "name": "code in place of a value",
+      "changes": [
+        {"set":"/actions/rollDie/effects/1/by","value":"fetch('/x')"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/actions/rollDie/effects/1/by","code":"expected_value"}
+      ]
+    },
+    {
+      "scenario": "GS06",
+      "name": "an operation outside the list",
+      "changes": [
+        {"set":"/actions/rollDie/effects/0","value":{"op":"eval","source":"1"}}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/actions/rollDie/effects/0/op","code":"unknown_operation"}
+      ]
+    },
+    {
+      "scenario": "GS06",
+      "name": "an operation named after a JavaScript method",
+      "changes": [
+        {"set":"/computed/deficit/op","value":"constructor"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/computed/deficit/op","code":"unknown_operation"}
+      ]
+    },
+    {
+      "scenario": "GS06",
+      "name": "a script field",
+      "changes": [
+        {"set":"/actions/rollDie/script","value":"return 1"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/actions/rollDie/script","code":"unknown_field"}
+      ]
+    },
+    {
+      "scenario": "GS06",
+      "name": "operations in the wrong place",
+      "changes": [
+        {"set":"/actions/rollBonus/when/args/0","value":{"op":"counter","id":"face"}},
+        {"set":"/actions/rollDie/effects/1/by","value":{"op":"less","args":[1,2]}},
+        {"set":"/phases/open/effects/0","value":{"op":"add","args":[1,2]}}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/actions/rollBonus/when/args/0/op","code":"misplaced_operation"},
+        {"path":"/actions/rollDie/effects/1/by/op","code":"misplaced_operation"},
+        {"path":"/phases/open/effects/0/op","code":"misplaced_operation"}
+      ]
+    },
+    {
+      "scenario": "GS06",
+      "name": "the verdict, which waits for a decision",
+      "changes": [
+        {"set":"/actions/rollDie/effects/0","value":{"op":"verdict"}}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/actions/rollDie/effects/0/op","code":"unavailable_operation"}
+      ]
+    },
+    {
+      "scenario": "GS06",
+      "name": "text that looks like code is only text",
+      "text": "{\"formatVersion\":1,\"name\":\"<script>alert(1)</script> ${x} https://a.b/c\",\"seats\":{\"min\":2,\"max\":6},\"parameters\":{},\"components\":{},\"counters\":{\"points\":{\"owner\":\"seat\",\"visibility\":\"public\",\"initial\":-5}},\"computed\":{},\"actions\":{},\"phases\":{\"only\":{\"mode\":\"automatic\",\"effects\":[{\"op\":\"set\",\"counter\":\"points\",\"to\":7}],\"next\":null}},\"firstPhase\":\"only\",\"end\":{\"ranking\":{\"counter\":\"points\",\"order\":\"lowest\",\"tie\":\"shared\"},\"highlights\":{}}}",
+      "schema": true,
+      "reading": "{\"actions\":{},\"components\":{},\"computed\":{},\"counters\":{\"points\":{\"initial\":-5,\"owner\":\"seat\",\"visibility\":\"public\"}},\"end\":{\"highlights\":{},\"ranking\":{\"counter\":\"points\",\"order\":\"lowest\",\"tie\":\"shared\"}},\"firstPhase\":\"only\",\"formatVersion\":1,\"name\":\"<script>alert(1)</script> ${x} https://a.b/c\",\"parameters\":{},\"phases\":{\"only\":{\"effects\":[{\"counter\":\"points\",\"op\":\"set\",\"to\":7}],\"mode\":\"automatic\",\"next\":null}},\"seats\":{\"max\":6,\"min\":2}}",
+      "errors": []
+    },
+    {
+      "scenario": "GS07",
+      "name": "an address",
+      "changes": [
+        {"set":"/components/d6/resource","value":"https://example.com/die.png"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/resource","code":"unauthorized_resource"}
+      ]
+    },
+    {
+      "scenario": "GS07",
+      "name": "a local file",
+      "changes": [
+        {"set":"/components/d6/resource","value":"../../etc/passwd"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/resource","code":"unauthorized_resource"}
+      ]
+    },
+    {
+      "scenario": "GS07",
+      "name": "an unknown resource",
+      "changes": [
+        {"set":"/components/d6/resource","value":"die-gold"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/resource","code":"unauthorized_resource"}
+      ]
+    },
+    {
+      "scenario": "GS07",
+      "name": "embedded content",
+      "changes": [
+        {"set":"/components/d6/resource","value":"data:image/svg+xml,<svg/>"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/resource","code":"unauthorized_resource"}
+      ]
+    },
+    {
+      "scenario": "GS07",
+      "name": "an image field",
+      "changes": [
+        {"set":"/components/d6/image","value":"https://example.com/die.png"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/image","code":"unknown_field"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "a wrong type in each kind of field",
+      "changes": [
+        {"set":"/name","value":7},
+        {"set":"/seats","value":[]},
+        {"set":"/parameters/bonusFace/variable","value":"no"},
+        {"set":"/parameters/bonusFace/min","value":"1"},
+        {"set":"/actions/rollDie/effects","value":{}},
+        {"set":"/phases/roll/next","value":4},
+        {"set":"/phases/bonus/next/then","value":{}},
+        {"set":"/firstPhase","value":null},
+        {"set":"/computed/deficit","value":null},
+        {"set":"/end/highlights/comeback/when","value":[]},
+        {"set":"/components","value":"d6"},
+        {"set":"/phases/roll/actions/0","value":1}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/actions/rollDie/effects","code":"expected_list"},
+        {"path":"/components","code":"expected_object"},
+        {"path":"/computed/deficit","code":"expected_value"},
+        {"path":"/end/highlights/comeback/when","code":"expected_condition"},
+        {"path":"/firstPhase","code":"expected_text"},
+        {"path":"/name","code":"expected_text"},
+        {"path":"/parameters/bonusFace/min","code":"expected_integer"},
+        {"path":"/parameters/bonusFace/variable","code":"expected_boolean"},
+        {"path":"/phases/bonus/next/then","code":"expected_next"},
+        {"path":"/phases/roll/actions/0","code":"expected_text"},
+        {"path":"/phases/roll/next","code":"expected_next"},
+        {"path":"/seats","code":"expected_object"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "items and effects that are not objects",
+      "changes": [
+        {"set":"/parameters/bonusFace","value":6},
+        {"set":"/components/d6","value":null},
+        {"set":"/counters/face","value":0},
+        {"set":"/actions/rollBonus","value":[]},
+        {"set":"/actions/rollDie/effects/0","value":"roll"},
+        {"set":"/phases/roll","value":"turns"},
+        {"set":"/end/highlights/comeback","value":true}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/actions/rollBonus","code":"expected_object"},
+        {"path":"/actions/rollDie/effects/0","code":"expected_object"},
+        {"path":"/components/d6","code":"expected_object"},
+        {"path":"/counters/face","code":"expected_object"},
+        {"path":"/end/highlights/comeback","code":"expected_object"},
+        {"path":"/parameters/bonusFace","code":"expected_object"},
+        {"path":"/phases/roll","code":"expected_object"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "only the version",
+      "text": "{\"formatVersion\":1}",
+      "schema": false,
+      "errors": [
+        {"path":"/actions","code":"missing_field"},
+        {"path":"/components","code":"missing_field"},
+        {"path":"/computed","code":"missing_field"},
+        {"path":"/counters","code":"missing_field"},
+        {"path":"/end","code":"missing_field"},
+        {"path":"/firstPhase","code":"missing_field"},
+        {"path":"/name","code":"missing_field"},
+        {"path":"/parameters","code":"missing_field"},
+        {"path":"/phases","code":"missing_field"},
+        {"path":"/seats","code":"missing_field"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "an empty object in each section",
+      "changes": [
+        {"set":"/seats","value":{}},
+        {"set":"/parameters/bonusFace","value":{}},
+        {"set":"/components/d6","value":{"kind":"die"}},
+        {"set":"/counters/face","value":{}},
+        {"set":"/actions/rollDie","value":{}},
+        {"set":"/phases/open","value":{"mode":"automatic"}},
+        {"set":"/phases/roll","value":{"mode":"turns"}},
+        {"set":"/phases/bonus/next","value":{}},
+        {"set":"/end","value":{"ranking":{},"highlights":{"comeback":{}}}}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/actions/rollDie/effects","code":"missing_field"},
+        {"path":"/components/d6/count","code":"missing_field"},
+        {"path":"/components/d6/resource","code":"missing_field"},
+        {"path":"/components/d6/sides","code":"missing_field"},
+        {"path":"/counters/face/initial","code":"missing_field"},
+        {"path":"/counters/face/owner","code":"missing_field"},
+        {"path":"/counters/face/visibility","code":"missing_field"},
+        {"path":"/end/highlights/comeback/when","code":"missing_field"},
+        {"path":"/end/ranking/counter","code":"missing_field"},
+        {"path":"/end/ranking/order","code":"missing_field"},
+        {"path":"/end/ranking/tie","code":"missing_field"},
+        {"path":"/parameters/bonusFace/max","code":"missing_field"},
+        {"path":"/parameters/bonusFace/min","code":"missing_field"},
+        {"path":"/parameters/bonusFace/value","code":"missing_field"},
+        {"path":"/parameters/bonusFace/variable","code":"missing_field"},
+        {"path":"/phases/bonus/next/max","code":"missing_field"},
+        {"path":"/phases/bonus/next/repeat","code":"missing_field"},
+        {"path":"/phases/bonus/next/then","code":"missing_field"},
+        {"path":"/phases/open/effects","code":"missing_field"},
+        {"path":"/phases/open/next","code":"missing_field"},
+        {"path":"/phases/roll/actions","code":"missing_field"},
+        {"path":"/phases/roll/next","code":"missing_field"},
+        {"path":"/seats/max","code":"missing_field"},
+        {"path":"/seats/min","code":"missing_field"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "fields missing from each operation",
+      "changes": [
+        {"set":"/computed","value":{"a":{"op":"add"},"b":{"op":"counter"},"c":{"op":"highest"},"d":{}}},
+        {"set":"/actions/rollDie/effects","value":[{"op":"roll"},{"op":"increase"},{"op":"set"},{}]},
+        {"set":"/actions/rollBonus/when","value":{"op":"not"}}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/actions/rollBonus/when/args","code":"missing_field"},
+        {"path":"/actions/rollDie/effects/0/component","code":"missing_field"},
+        {"path":"/actions/rollDie/effects/0/into","code":"missing_field"},
+        {"path":"/actions/rollDie/effects/1/by","code":"missing_field"},
+        {"path":"/actions/rollDie/effects/1/counter","code":"missing_field"},
+        {"path":"/actions/rollDie/effects/2/counter","code":"missing_field"},
+        {"path":"/actions/rollDie/effects/2/to","code":"missing_field"},
+        {"path":"/actions/rollDie/effects/3/op","code":"missing_field"},
+        {"path":"/computed/a/args","code":"missing_field"},
+        {"path":"/computed/b/id","code":"missing_field"},
+        {"path":"/computed/c/among","code":"missing_field"},
+        {"path":"/computed/c/id","code":"missing_field"},
+        {"path":"/computed/d/op","code":"missing_field"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "options outside the list",
+      "changes": [
+        {"set":"/components/d6/kind","value":"card"},
+        {"set":"/counters/face/owner","value":"bank"},
+        {"set":"/counters/face/visibility","value":"secret"},
+        {"set":"/phases/roll/mode","value":"together"},
+        {"set":"/computed/deficit/args/0/among","value":"some"},
+        {"set":"/end/ranking/order","value":"random"},
+        {"set":"/end/ranking/tie","value":"first"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/kind","code":"unknown_option"},
+        {"path":"/computed/deficit/args/0/among","code":"unknown_option"},
+        {"path":"/counters/face/owner","code":"unknown_option"},
+        {"path":"/counters/face/visibility","code":"unknown_option"},
+        {"path":"/end/ranking/order","code":"unknown_option"},
+        {"path":"/end/ranking/tie","code":"unknown_option"},
+        {"path":"/phases/roll/mode","code":"unknown_option"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "a phase with the fields of the other mode",
+      "changes": [
+        {"set":"/phases/roll/mode","value":"automatic"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/phases/roll/actions","code":"unknown_field"},
+        {"path":"/phases/roll/effects","code":"missing_field"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "names outside the pattern",
+      "changes": [
+        {"set":"/firstPhase","value":"Open"},
+        {"set":"/counters/two words","value":{"owner":"seat","visibility":"public","initial":0}},
+        {"set":"/computed/__proto__","value":1},
+        {"set":"/phases/roll/next","value":""},
+        {"set":"/end/ranking/counter","value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+        {"set":"/actions/rollDie/effects/0/into","value":"ação"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/actions/rollDie/effects/0/into","code":"invalid_id"},
+        {"path":"/computed/__proto__","code":"invalid_id"},
+        {"path":"/counters/two words","code":"invalid_id"},
+        {"path":"/end/ranking/counter","code":"invalid_id"},
+        {"path":"/firstPhase","code":"invalid_id"},
+        {"path":"/phases/roll/next","code":"invalid_id"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "a name and its content, both wrong",
+      "changes": [
+        {"set":"/counters/Bad","value":{"owner":"seat","visibility":"public","initial":"0"}},
+        {"set":"/phases/roll/actions","value":["Bad","Bad"]}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/counters/Bad","code":"invalid_id"},
+        {"path":"/counters/Bad/initial","code":"expected_integer"},
+        {"path":"/phases/roll/actions/0","code":"invalid_id"},
+        {"path":"/phases/roll/actions/1","code":"invalid_id"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "a name with 40 letters",
+      "changes": [
+        {"set":"/counters/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","value":{"owner":"seat","visibility":"public","initial":0}},
+        {"set":"/end/ranking/counter","value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+      ],
+      "schema": true,
+      "errors": []
+    },
+    {
+      "scenario": "GS08",
+      "name": "options that are not text",
+      "changes": [
+        {"set":"/components/d6/resource","value":1},
+        {"set":"/counters/face/owner","value":null},
+        {"set":"/phases/roll/mode","value":true},
+        {"set":"/computed/deficit/op","value":["add"]},
+        {"set":"/end/ranking/tie","value":{}}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/resource","code":"expected_text"},
+        {"path":"/computed/deficit/op","code":"expected_text"},
+        {"path":"/counters/face/owner","code":"expected_text"},
+        {"path":"/end/ranking/tie","code":"expected_text"},
+        {"path":"/phases/roll/mode","code":"expected_text"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "a list of the wrong size and its items",
+      "changes": [
+        {"set":"/computed/deficit/args","value":[1,2,"3"]}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/computed/deficit/args","code":"too_many_items","limit":2},
+        {"path":"/computed/deficit/args/2","code":"expected_value"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "a field name that needs escaping",
+      "changes": [
+        {"set":"/seats/a~1b~0c","value":1},
+        {"set":"/😀","value":1},
+        {"set":"/\uffee","value":1}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/seats/a~1b~0c","code":"unknown_field"},
+        {"path":"/\uffee","code":"unknown_field"},
+        {"path":"/😀","code":"unknown_field"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "lists of the wrong size",
+      "changes": [
+        {"set":"/computed/deficit/args","value":[1]},
+        {"set":"/computed/long","value":{"op":"add","args":[1,1,1,1,1,1,1,1,1]}},
+        {"set":"/actions/rollBonus/when","value":{"op":"not","args":[{"op":"less","args":[1,2,3]},{"op":"any","args":[]}]}},
+        {"set":"/actions/rollDie/effects","value":[]},
+        {"set":"/phases/roll/actions","value":[]}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/actions/rollBonus/when/args","code":"too_many_items","limit":1},
+        {"path":"/actions/rollBonus/when/args/0/args","code":"too_many_items","limit":2},
+        {"path":"/actions/rollBonus/when/args/1/args","code":"too_few_items","limit":2},
+        {"path":"/actions/rollDie/effects","code":"too_few_items","limit":1},
+        {"path":"/computed/deficit/args","code":"too_few_items","limit":2},
+        {"path":"/computed/long/args","code":"too_many_items","limit":8},
+        {"path":"/phases/roll/actions","code":"too_few_items","limit":1}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "the same action twice in a phase",
+      "changes": [
+        {"set":"/phases/roll/actions","value":["rollDie","rollBonus","rollDie"]}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/phases/roll/actions/2","code":"duplicate_item"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "a title empty",
+      "changes": [
+        {"set":"/name","value":""}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/name","code":"invalid_text"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "a title only a space",
+      "changes": [
+        {"set":"/name","value":" "}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/name","code":"invalid_text"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "a title ending in a space",
+      "changes": [
+        {"set":"/name","value":"Dado "}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/name","code":"invalid_text"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "a title with a line break",
+      "changes": [
+        {"set":"/name","value":"Da\ndo"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/name","code":"invalid_text"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "a title with 81 characters",
+      "changes": [
+        {"set":"/name","value":"ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/name","code":"invalid_text"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "a title with 80 characters outside the basic plane",
+      "changes": [
+        {"set":"/name","value":"🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲🎲"}
+      ],
+      "schema": true,
+      "errors": []
+    },
+    {
+      "scenario": "GS09",
+      "name": "numbers at their limits",
+      "changes": [
+        {"set":"/seats","value":{"min":2,"max":6}},
+        {"set":"/components/d6","value":{"kind":"die","sides":100,"count":300,"resource":"die-plain"}},
+        {"set":"/counters/face/initial","value":-1000000},
+        {"set":"/counters/total/initial","value":1000000},
+        {"set":"/phases/bonus/next/max","value":100},
+        {"set":"/parameters/bonusFace","value":{"value":4,"min":4,"max":4,"variable":false}}
+      ],
+      "schema": true,
+      "errors": []
+    },
+    {
+      "scenario": "GS09",
+      "name": "numbers below their limits",
+      "changes": [
+        {"set":"/seats/min","value":1},
+        {"set":"/components/d6/sides","value":1},
+        {"set":"/components/d6/count","value":0},
+        {"set":"/counters/face/initial","value":-1000001},
+        {"set":"/phases/bonus/next/max","value":0}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/count","code":"below_minimum","limit":1},
+        {"path":"/components/d6/sides","code":"below_minimum","limit":2},
+        {"path":"/counters/face/initial","code":"below_minimum","limit":-1000000},
+        {"path":"/phases/bonus/next/max","code":"below_minimum","limit":1},
+        {"path":"/seats/min","code":"below_minimum","limit":2}
+      ]
+    },
+    {
+      "scenario": "GS09",
+      "name": "numbers above their limits",
+      "changes": [
+        {"set":"/seats/max","value":7},
+        {"set":"/components/d6/sides","value":101},
+        {"set":"/components/d6/count","value":301},
+        {"set":"/computed/deficit/args/1","value":1000001},
+        {"set":"/phases/bonus/next/max","value":101}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/count","code":"above_maximum","limit":300},
+        {"path":"/components/d6/sides","code":"above_maximum","limit":100},
+        {"path":"/computed/deficit/args/1","code":"above_maximum","limit":1000000},
+        {"path":"/phases/bonus/next/max","code":"above_maximum","limit":100},
+        {"path":"/seats/max","code":"above_maximum","limit":6}
+      ]
+    },
+    {
+      "scenario": "GS09",
+      "name": "fewer seats at most than at least",
+      "changes": [
+        {"set":"/seats","value":{"min":4,"max":3}}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"/seats/max","code":"below_minimum","limit":4}
+      ]
+    },
+    {
+      "scenario": "GS09",
+      "name": "a parameter outside its own range",
+      "changes": [
+        {"set":"/parameters/bonusFace/value","value":7},
+        {"set":"/parameters/low","value":{"value":-3,"min":-2,"max":2,"variable":true}},
+        {"set":"/parameters/inverted","value":{"value":9,"min":5,"max":4,"variable":true}}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"/parameters/bonusFace/value","code":"above_maximum","limit":6},
+        {"path":"/parameters/inverted/max","code":"below_minimum","limit":5},
+        {"path":"/parameters/low/value","code":"below_minimum","limit":-2}
+      ]
+    },
+    {
+      "scenario": "GS10",
+      "name": "65,536 bytes",
+      "padTo": 65536,
+      "schema": true,
+      "reading": "dice",
+      "errors": []
+    },
+    {
+      "scenario": "GS10",
+      "name": "65,537 bytes",
+      "padTo": 65537,
+      "schema": null,
+      "errors": [
+        {"path":"","code":"document_too_large","limit":65536}
+      ]
+    },
+    {
+      "scenario": "GS10",
+      "name": "16 levels",
+      "changes": [
+        {"set":"/actions/rollDie/when","value":{"op":"not","args":[{"op":"not","args":[{"op":"not","args":[{"op":"not","args":[{"op":"not","args":[{"op":"less","args":[{"op":"counter","id":"face"},1]}]}]}]}]}]}}
+      ],
+      "schema": true,
+      "errors": []
+    },
+    {
+      "scenario": "GS10",
+      "name": "17 levels",
+      "changes": [
+        {"set":"/actions/rollDie/when","value":{"op":"not","args":[{"op":"not","args":[{"op":"not","args":[{"op":"not","args":[{"op":"not","args":[{"op":"less","args":[{"op":"add","args":[1,1]},1]}]}]}]}]}]}}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"","code":"document_too_deep","limit":16}
+      ]
+    },
+    {
+      "scenario": "GS10",
+      "name": "16 open lists",
+      "nest": 16,
+      "schema": false,
+      "errors": [
+        {"path":"","code":"expected_object"}
+      ]
+    },
+    {
+      "scenario": "GS10",
+      "name": "20,000 open lists",
+      "nest": 20000,
+      "schema": null,
+      "errors": [
+        {"path":"","code":"document_too_deep","limit":16}
+      ]
+    },
+    {
+      "scenario": "GS10",
+      "name": "depth is judged before the syntax",
+      "text": "[[[[[[[[[[[[[[[[[",
+      "schema": null,
+      "errors": [
+        {"path":"","code":"document_too_deep","limit":16}
+      ]
+    },
+    {
+      "scenario": "GS10",
+      "name": "closing what was not opened does not make room",
+      "text": "][[[[[[[[[[[[[[[[[",
+      "schema": null,
+      "errors": [
+        {"path":"","code":"document_too_deep","limit":16}
+      ]
+    },
+    {
+      "scenario": "GS10",
+      "name": "brackets and quotes inside text are not levels",
+      "text": "{\"formatVersion\":1,\"name\":\"\\\"[[[[[[[[[[[[[[[[[[{{{{\\\\\",\"seats\":{\"min\":2,\"max\":6},\"parameters\":{},\"components\":{},\"counters\":{\"points\":{\"owner\":\"seat\",\"visibility\":\"public\",\"initial\":-5}},\"computed\":{},\"actions\":{},\"phases\":{\"only\":{\"mode\":\"automatic\",\"effects\":[{\"op\":\"set\",\"counter\":\"points\",\"to\":7}],\"next\":null}},\"firstPhase\":\"only\",\"end\":{\"ranking\":{\"counter\":\"points\",\"order\":\"lowest\",\"tie\":\"shared\"},\"highlights\":{}}}",
+      "schema": true,
+      "reading": "{\"actions\":{},\"components\":{},\"computed\":{},\"counters\":{\"points\":{\"initial\":-5,\"owner\":\"seat\",\"visibility\":\"public\"}},\"end\":{\"highlights\":{},\"ranking\":{\"counter\":\"points\",\"order\":\"lowest\",\"tie\":\"shared\"}},\"firstPhase\":\"only\",\"formatVersion\":1,\"name\":\"\\\"[[[[[[[[[[[[[[[[[[{{{{\\\\\",\"parameters\":{},\"phases\":{\"only\":{\"effects\":[{\"counter\":\"points\",\"op\":\"set\",\"to\":7}],\"mode\":\"automatic\",\"next\":null}},\"seats\":{\"max\":6,\"min\":2}}",
+      "errors": []
+    },
+    {
+      "scenario": "GS11",
+      "name": "32 phases",
+      "changes": [
+        {"fill":"/phases","upTo":32,"value":{"mode":"automatic","effects":[{"op":"set","counter":"face","to":0}],"next":null}}
+      ],
+      "schema": true,
+      "errors": []
+    },
+    {
+      "scenario": "GS11",
+      "name": "33 phases",
+      "changes": [
+        {"fill":"/phases","upTo":33,"value":{"mode":"automatic","effects":[{"op":"set","counter":"face","to":0}],"next":null}}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/phases","code":"too_many_items","limit":32}
+      ]
+    },
+    {
+      "scenario": "GS11",
+      "name": "64 actions",
+      "changes": [
+        {"fill":"/actions","upTo":64,"value":{"effects":[{"op":"set","counter":"face","to":0}]}}
+      ],
+      "schema": true,
+      "errors": []
+    },
+    {
+      "scenario": "GS11",
+      "name": "65 actions",
+      "changes": [
+        {"fill":"/actions","upTo":65,"value":{"effects":[{"op":"set","counter":"face","to":0}]}}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/actions","code":"too_many_items","limit":64}
+      ]
+    },
+    {
+      "scenario": "GS11",
+      "name": "32 effects in an action and in a phase",
+      "changes": [
+        {"fill":"/actions/rollDie/effects","upTo":32,"value":{"op":"set","counter":"face","to":0}},
+        {"fill":"/phases/open/effects","upTo":32,"value":{"op":"set","counter":"face","to":0}}
+      ],
+      "schema": true,
+      "errors": []
+    },
+    {
+      "scenario": "GS11",
+      "name": "33 effects in an action and in a phase",
+      "changes": [
+        {"fill":"/actions/rollDie/effects","upTo":33,"value":{"op":"set","counter":"face","to":0}},
+        {"fill":"/phases/open/effects","upTo":33,"value":{"op":"set","counter":"face","to":0}}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/actions/rollDie/effects","code":"too_many_items","limit":32},
+        {"path":"/phases/open/effects","code":"too_many_items","limit":32}
+      ]
+    },
+    {
+      "scenario": "GS11",
+      "name": "300 pieces in two components",
+      "changes": [
+        {"set":"/components/others","value":{"kind":"die","sides":6,"count":299,"resource":"die-plain"}}
+      ],
+      "schema": true,
+      "errors": []
+    },
+    {
+      "scenario": "GS11",
+      "name": "301 pieces in two components",
+      "changes": [
+        {"set":"/components/others","value":{"kind":"die","sides":6,"count":300,"resource":"die-plain"}}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"/components","code":"too_many_pieces","limit":300}
+      ]
+    },
+    {
+      "scenario": "GS11",
+      "name": "100 repetitions in two phases",
+      "changes": [
+        {"set":"/phases/again","value":{"mode":"automatic","effects":[{"op":"set","counter":"face","to":0}],"next":{"repeat":"again","max":97,"then":null}}}
+      ],
+      "schema": true,
+      "errors": []
+    },
+    {
+      "scenario": "GS11",
+      "name": "101 repetitions in two phases",
+      "changes": [
+        {"set":"/phases/again","value":{"mode":"automatic","effects":[{"op":"set","counter":"face","to":0}],"next":{"repeat":"again","max":98,"then":null}}}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"/phases","code":"too_many_repeats","limit":100}
+      ]
+    },
+    {
+      "scenario": "GS12",
+      "name": "2,000 operations",
+      "changes": [
+        {"set":"/computed/c1","value":{"op":"add","args":[{"op":"counter","id":"face"},{"op":"counter","id":"face"}]}},
+        {"set":"/computed/c2","value":{"op":"add","args":[{"op":"computed","id":"c1"},{"op":"computed","id":"c1"}]}},
+        {"set":"/computed/c3","value":{"op":"add","args":[{"op":"computed","id":"c2"},{"op":"computed","id":"c2"}]}},
+        {"set":"/computed/c4","value":{"op":"add","args":[{"op":"computed","id":"c3"},{"op":"computed","id":"c3"}]}},
+        {"set":"/computed/c5","value":{"op":"add","args":[{"op":"computed","id":"c4"},{"op":"computed","id":"c4"}]}},
+        {"set":"/computed/c6","value":{"op":"add","args":[{"op":"computed","id":"c5"},{"op":"computed","id":"c5"}]}},
+        {"set":"/computed/c7","value":{"op":"add","args":[{"op":"computed","id":"c6"},{"op":"computed","id":"c6"}]}},
+        {"set":"/computed/c8","value":{"op":"add","args":[{"op":"computed","id":"c7"},{"op":"computed","id":"c7"}]}},
+        {"set":"/computed/c9","value":{"op":"add","args":[{"op":"computed","id":"c8"},{"op":"computed","id":"c8"}]}},
+        {"set":"/phases/open/effects/1","value":{"op":"set","counter":"face","to":{"op":"computed","id":"c9"}}},
+        {"set":"/phases/open/effects/2","value":{"op":"set","counter":"face","to":{"op":"computed","id":"c7"}}},
+        {"set":"/phases/open/effects/3","value":{"op":"set","counter":"face","to":{"op":"computed","id":"c4"}}},
+        {"set":"/phases/open/effects/4","value":{"op":"set","counter":"face","to":{"op":"computed","id":"c1"}}},
+        {"set":"/phases/open/effects/5","value":{"op":"set","counter":"face","to":{"op":"counter","id":"face"}}}
+      ],
+      "schema": true,
+      "errors": []
+    },
+    {
+      "scenario": "GS12",
+      "name": "2,001 operations",
+      "changes": [
+        {"set":"/computed/c1","value":{"op":"add","args":[{"op":"counter","id":"face"},{"op":"counter","id":"face"}]}},
+        {"set":"/computed/c2","value":{"op":"add","args":[{"op":"computed","id":"c1"},{"op":"computed","id":"c1"}]}},
+        {"set":"/computed/c3","value":{"op":"add","args":[{"op":"computed","id":"c2"},{"op":"computed","id":"c2"}]}},
+        {"set":"/computed/c4","value":{"op":"add","args":[{"op":"computed","id":"c3"},{"op":"computed","id":"c3"}]}},
+        {"set":"/computed/c5","value":{"op":"add","args":[{"op":"computed","id":"c4"},{"op":"computed","id":"c4"}]}},
+        {"set":"/computed/c6","value":{"op":"add","args":[{"op":"computed","id":"c5"},{"op":"computed","id":"c5"}]}},
+        {"set":"/computed/c7","value":{"op":"add","args":[{"op":"computed","id":"c6"},{"op":"computed","id":"c6"}]}},
+        {"set":"/computed/c8","value":{"op":"add","args":[{"op":"computed","id":"c7"},{"op":"computed","id":"c7"}]}},
+        {"set":"/computed/c9","value":{"op":"add","args":[{"op":"computed","id":"c8"},{"op":"computed","id":"c8"}]}},
+        {"set":"/phases/open/effects/1","value":{"op":"set","counter":"face","to":{"op":"computed","id":"c9"}}},
+        {"set":"/phases/open/effects/2","value":{"op":"set","counter":"face","to":{"op":"computed","id":"c7"}}},
+        {"set":"/phases/open/effects/3","value":{"op":"set","counter":"face","to":{"op":"computed","id":"c4"}}},
+        {"set":"/phases/open/effects/4","value":{"op":"set","counter":"face","to":{"op":"computed","id":"c1"}}},
+        {"set":"/phases/open/effects/5","value":{"op":"set","counter":"face","to":{"op":"add","args":[{"op":"counter","id":"face"},1]}}}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"","code":"too_many_operations","limit":2000}
+      ]
+    },
+    {
+      "scenario": "GS12",
+      "name": "operations that multiply beyond any integer",
+      "changes": [
+        {"set":"/computed/g1","value":{"op":"add","args":[1,1,1,1,1,1,1,1]}},
+        {"set":"/computed/g2","value":{"op":"add","args":[{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"}]}},
+        {"set":"/computed/g3","value":{"op":"add","args":[{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"}]}},
+        {"set":"/computed/g4","value":{"op":"add","args":[{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"}]}},
+        {"set":"/computed/g5","value":{"op":"add","args":[{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"}]}},
+        {"set":"/computed/g6","value":{"op":"add","args":[{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"}]}},
+        {"set":"/computed/g7","value":{"op":"add","args":[{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"}]}},
+        {"set":"/computed/g8","value":{"op":"add","args":[{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"}]}},
+        {"set":"/computed/g9","value":{"op":"add","args":[{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"}]}},
+        {"set":"/computed/g10","value":{"op":"add","args":[{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"}]}},
+        {"set":"/computed/g11","value":{"op":"add","args":[{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"}]}},
+        {"set":"/computed/g12","value":{"op":"add","args":[{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"}]}},
+        {"set":"/computed/g13","value":{"op":"add","args":[{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"}]}},
+        {"set":"/computed/g14","value":{"op":"add","args":[{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"}]}},
+        {"set":"/computed/g15","value":{"op":"add","args":[{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"}]}},
+        {"set":"/computed/g16","value":{"op":"add","args":[{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"}]}},
+        {"set":"/computed/g17","value":{"op":"add","args":[{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"}]}},
+        {"set":"/computed/g18","value":{"op":"add","args":[{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"}]}},
+        {"set":"/computed/g19","value":{"op":"add","args":[{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"}]}},
+        {"set":"/computed/g20","value":{"op":"add","args":[{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"}]}},
+        {"set":"/computed/g21","value":{"op":"add","args":[{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"}]}},
+        {"set":"/computed/g22","value":{"op":"add","args":[{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"}]}},
+        {"set":"/computed/g23","value":{"op":"add","args":[{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"}]}},
+        {"set":"/computed/g24","value":{"op":"add","args":[{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"}]}},
+        {"set":"/phases/open/effects/1","value":{"op":"set","counter":"face","to":{"op":"computed","id":"g24"}}}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"","code":"too_many_operations","limit":2000}
+      ]
+    },
+    {
+      "scenario": "GS12",
+      "name": "computed values that nothing uses cost nothing",
+      "changes": [
+        {"set":"/computed/g1","value":{"op":"add","args":[1,1,1,1,1,1,1,1]}},
+        {"set":"/computed/g2","value":{"op":"add","args":[{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"}]}},
+        {"set":"/computed/g3","value":{"op":"add","args":[{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"}]}},
+        {"set":"/computed/g4","value":{"op":"add","args":[{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"}]}},
+        {"set":"/computed/g5","value":{"op":"add","args":[{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"}]}},
+        {"set":"/computed/g6","value":{"op":"add","args":[{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"}]}},
+        {"set":"/computed/g7","value":{"op":"add","args":[{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"}]}},
+        {"set":"/computed/g8","value":{"op":"add","args":[{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"}]}},
+        {"set":"/computed/g9","value":{"op":"add","args":[{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"}]}},
+        {"set":"/computed/g10","value":{"op":"add","args":[{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"}]}},
+        {"set":"/computed/g11","value":{"op":"add","args":[{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"}]}},
+        {"set":"/computed/g12","value":{"op":"add","args":[{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"}]}},
+        {"set":"/computed/g13","value":{"op":"add","args":[{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"}]}},
+        {"set":"/computed/g14","value":{"op":"add","args":[{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"}]}},
+        {"set":"/computed/g15","value":{"op":"add","args":[{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"}]}},
+        {"set":"/computed/g16","value":{"op":"add","args":[{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"}]}},
+        {"set":"/computed/g17","value":{"op":"add","args":[{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"}]}},
+        {"set":"/computed/g18","value":{"op":"add","args":[{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"}]}},
+        {"set":"/computed/g19","value":{"op":"add","args":[{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"}]}},
+        {"set":"/computed/g20","value":{"op":"add","args":[{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"}]}},
+        {"set":"/computed/g21","value":{"op":"add","args":[{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"}]}},
+        {"set":"/computed/g22","value":{"op":"add","args":[{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"}]}},
+        {"set":"/computed/g23","value":{"op":"add","args":[{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"}]}},
+        {"set":"/computed/g24","value":{"op":"add","args":[{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"}]}}
+      ],
+      "schema": true,
+      "errors": []
+    },
+    {
+      "scenario": "GS12",
+      "name": "900 computed values in a row",
+      "changes": [
+        {"chain":"/computed","upTo":900},
+        {"set":"/phases/open/effects/1","value":{"op":"set","counter":"face","to":{"op":"computed","id":"link1"}}}
+      ],
+      "schema": true,
+      "errors": []
+    },
+    {
+      "scenario": "GS13",
+      "name": "51 errors",
+      "changes": [
+        {"fill":"/seats","upTo":53,"value":0}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/seats/extra1","code":"unknown_field"},
+        {"path":"/seats/extra10","code":"unknown_field"},
+        {"path":"/seats/extra11","code":"unknown_field"},
+        {"path":"/seats/extra12","code":"unknown_field"},
+        {"path":"/seats/extra13","code":"unknown_field"},
+        {"path":"/seats/extra14","code":"unknown_field"},
+        {"path":"/seats/extra15","code":"unknown_field"},
+        {"path":"/seats/extra16","code":"unknown_field"},
+        {"path":"/seats/extra17","code":"unknown_field"},
+        {"path":"/seats/extra18","code":"unknown_field"},
+        {"path":"/seats/extra19","code":"unknown_field"},
+        {"path":"/seats/extra2","code":"unknown_field"},
+        {"path":"/seats/extra20","code":"unknown_field"},
+        {"path":"/seats/extra21","code":"unknown_field"},
+        {"path":"/seats/extra22","code":"unknown_field"},
+        {"path":"/seats/extra23","code":"unknown_field"},
+        {"path":"/seats/extra24","code":"unknown_field"},
+        {"path":"/seats/extra25","code":"unknown_field"},
+        {"path":"/seats/extra26","code":"unknown_field"},
+        {"path":"/seats/extra27","code":"unknown_field"},
+        {"path":"/seats/extra28","code":"unknown_field"},
+        {"path":"/seats/extra29","code":"unknown_field"},
+        {"path":"/seats/extra3","code":"unknown_field"},
+        {"path":"/seats/extra30","code":"unknown_field"},
+        {"path":"/seats/extra31","code":"unknown_field"},
+        {"path":"/seats/extra32","code":"unknown_field"},
+        {"path":"/seats/extra33","code":"unknown_field"},
+        {"path":"/seats/extra34","code":"unknown_field"},
+        {"path":"/seats/extra35","code":"unknown_field"},
+        {"path":"/seats/extra36","code":"unknown_field"},
+        {"path":"/seats/extra37","code":"unknown_field"},
+        {"path":"/seats/extra38","code":"unknown_field"},
+        {"path":"/seats/extra39","code":"unknown_field"},
+        {"path":"/seats/extra4","code":"unknown_field"},
+        {"path":"/seats/extra40","code":"unknown_field"},
+        {"path":"/seats/extra41","code":"unknown_field"},
+        {"path":"/seats/extra42","code":"unknown_field"},
+        {"path":"/seats/extra43","code":"unknown_field"},
+        {"path":"/seats/extra44","code":"unknown_field"},
+        {"path":"/seats/extra45","code":"unknown_field"},
+        {"path":"/seats/extra46","code":"unknown_field"},
+        {"path":"/seats/extra47","code":"unknown_field"},
+        {"path":"/seats/extra48","code":"unknown_field"},
+        {"path":"/seats/extra49","code":"unknown_field"},
+        {"path":"/seats/extra5","code":"unknown_field"},
+        {"path":"/seats/extra50","code":"unknown_field"},
+        {"path":"/seats/extra51","code":"unknown_field"},
+        {"path":"/seats/extra6","code":"unknown_field"},
+        {"path":"/seats/extra7","code":"unknown_field"},
+        {"path":"/seats/extra8","code":"unknown_field"}
+      ]
+    },
+    {
+      "scenario": "GS13",
+      "name": "positions are ordered as text",
+      "changes": [
+        {"fill":"/actions/rollDie/effects","upTo":11,"value":{"op":"set","counter":"face","to":0}},
+        {"set":"/actions/rollDie/effects/2/op","value":"x"},
+        {"set":"/actions/rollDie/effects/10/op","value":"x"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/actions/rollDie/effects/10/op","code":"unknown_operation"},
+        {"path":"/actions/rollDie/effects/2/op","code":"unknown_operation"}
+      ]
+    },
+    {
+      "scenario": "GS14",
+      "name": "six written as 6.0",
+      "replace": ["\"sides\": 6","\"sides\": 6.0"],
+      "schema": true,
+      "reading": "dice",
+      "errors": []
+    },
+    {
+      "scenario": "GS14",
+      "name": "six written as 0.6e1",
+      "replace": ["\"sides\": 6","\"sides\": 0.6e1"],
+      "schema": true,
+      "reading": "dice",
+      "errors": []
+    },
+    {
+      "scenario": "GS14",
+      "name": "six written as 600E-2",
+      "replace": ["\"sides\": 6","\"sides\": 600E-2"],
+      "schema": true,
+      "reading": "dice",
+      "errors": []
+    },
+    {
+      "scenario": "GS14",
+      "name": "six written as 6.0000000000000001",
+      "replace": ["\"sides\": 6","\"sides\": 6.0000000000000001"],
+      "schema": true,
+      "reading": "dice",
+      "errors": []
+    },
+    {
+      "scenario": "GS14",
+      "name": "zero written as -0",
+      "replace": ["\"face\": { \"owner\": \"seat\", \"visibility\": \"public\", \"initial\": 0 }","\"face\": { \"owner\": \"seat\", \"visibility\": \"public\", \"initial\": -0 }"],
+      "schema": true,
+      "reading": "dice",
+      "errors": []
+    },
+    {
+      "scenario": "GS14",
+      "name": "zero written as -0.0",
+      "replace": ["\"face\": { \"owner\": \"seat\", \"visibility\": \"public\", \"initial\": 0 }","\"face\": { \"owner\": \"seat\", \"visibility\": \"public\", \"initial\": -0.0 }"],
+      "schema": true,
+      "reading": "dice",
+      "errors": []
+    },
+    {
+      "scenario": "GS14",
+      "name": "zero written as 0e999999999999",
+      "replace": ["\"face\": { \"owner\": \"seat\", \"visibility\": \"public\", \"initial\": 0 }","\"face\": { \"owner\": \"seat\", \"visibility\": \"public\", \"initial\": 0e999999999999 }"],
+      "schema": true,
+      "reading": "dice",
+      "errors": []
+    },
+    {
+      "scenario": "GS14",
+      "name": "zero written as 1e-400",
+      "replace": ["\"face\": { \"owner\": \"seat\", \"visibility\": \"public\", \"initial\": 0 }","\"face\": { \"owner\": \"seat\", \"visibility\": \"public\", \"initial\": 1e-400 }"],
+      "schema": true,
+      "reading": "dice",
+      "errors": []
+    },
+    {
+      "scenario": "GS14",
+      "name": "a fraction",
+      "replace": ["\"sides\": 6","\"sides\": 6.5"],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/sides","code":"expected_integer"}
+      ]
+    },
+    {
+      "scenario": "GS14",
+      "name": "the smallest fraction above six",
+      "replace": ["\"sides\": 6","\"sides\": 6.000000000000001"],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/sides","code":"expected_integer"}
+      ]
+    },
+    {
+      "scenario": "GS14",
+      "name": "a fraction that a shorter calculation would lose",
+      "replace": ["\"sides\": 6","\"sides\": 6.00000000000000045"],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/sides","code":"expected_integer"}
+      ]
+    },
+    {
+      "scenario": "GS14",
+      "name": "an integer that the browser rounds",
+      "replace": ["\"sides\": 6","\"sides\": 9007199254740993"],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/sides","code":"above_maximum","limit":100}
+      ]
+    },
+    {
+      "scenario": "GS14",
+      "name": "an integer beyond 64 bits",
+      "replace": ["\"sides\": 6","\"sides\": -18446744073709551617"],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/sides","code":"below_minimum","limit":2}
+      ]
+    },
+    {
+      "scenario": "GS14",
+      "name": "the largest number",
+      "replace": ["\"sides\": 6","\"sides\": 1.7976931348623157e308"],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/sides","code":"above_maximum","limit":100}
+      ]
+    },
+    {
+      "scenario": "GS14",
+      "name": "a number beyond the largest",
+      "replace": ["\"sides\": 6","\"sides\": 1e400"],
+      "schema": null,
+      "errors": [
+        {"path":"","code":"invalid_json"}
+      ]
+    },
+    {
+      "scenario": "GS14",
+      "name": "a number beyond the largest in a repeated field",
+      "replace": ["\"sides\": 6","\"sides\": -1e400, \"sides\": 6"],
+      "schema": null,
+      "errors": [
+        {"path":"","code":"invalid_json"}
+      ]
+    },
+    {
+      "scenario": "GS14",
+      "name": "a limit written as -0",
+      "replace": ["{ \"value\": 6, \"min\": 1, \"max\": 6, \"variable\": false }","{ \"value\": -1, \"min\": -0, \"max\": 6, \"variable\": false }"],
+      "schema": true,
+      "errors": [
+        {"path":"/parameters/bonusFace/value","code":"below_minimum","limit":0}
+      ]
+    },
+    {
+      "scenario": "GS14",
+      "name": "a number inside text is text",
+      "text": "{\"formatVersion\":1,\"name\":\"1e400\",\"seats\":{\"min\":2,\"max\":6},\"parameters\":{},\"components\":{},\"counters\":{\"points\":{\"owner\":\"seat\",\"visibility\":\"public\",\"initial\":-5}},\"computed\":{},\"actions\":{},\"phases\":{\"only\":{\"mode\":\"automatic\",\"effects\":[{\"op\":\"set\",\"counter\":\"points\",\"to\":7}],\"next\":null}},\"firstPhase\":\"only\",\"end\":{\"ranking\":{\"counter\":\"points\",\"order\":\"lowest\",\"tie\":\"shared\"},\"highlights\":{}}}",
+      "schema": true,
+      "reading": "{\"actions\":{},\"components\":{},\"computed\":{},\"counters\":{\"points\":{\"initial\":-5,\"owner\":\"seat\",\"visibility\":\"public\"}},\"end\":{\"highlights\":{},\"ranking\":{\"counter\":\"points\",\"order\":\"lowest\",\"tie\":\"shared\"}},\"firstPhase\":\"only\",\"formatVersion\":1,\"name\":\"1e400\",\"parameters\":{},\"phases\":{\"only\":{\"effects\":[{\"counter\":\"points\",\"op\":\"set\",\"to\":7}],\"mode\":\"automatic\",\"next\":null}},\"seats\":{\"max\":6,\"min\":2}}",
+      "errors": []
+    },
+    {
+      "scenario": "GS15",
+      "name": "the last of the repeated fields counts",
+      "replace": ["\"sides\": 6","\"sides\": 4, \"sides\": 6"],
+      "schema": true,
+      "reading": "dice",
+      "errors": []
+    },
+    {
+      "scenario": "GS15",
+      "name": "accents, a pair and a separator are kept",
+      "text": "{\"formatVersion\":1,\"name\":\"\\u00e9 \\ud83c\\udfb2 \u2028 \\/\",\"seats\":{\"min\":2,\"max\":6},\"parameters\":{},\"components\":{},\"counters\":{\"points\":{\"owner\":\"seat\",\"visibility\":\"public\",\"initial\":-5}},\"computed\":{},\"actions\":{},\"phases\":{\"only\":{\"mode\":\"automatic\",\"effects\":[{\"op\":\"set\",\"counter\":\"points\",\"to\":7}],\"next\":null}},\"firstPhase\":\"only\",\"end\":{\"ranking\":{\"counter\":\"points\",\"order\":\"lowest\",\"tie\":\"shared\"},\"highlights\":{}}}",
+      "schema": true,
+      "reading": "{\"actions\":{},\"components\":{},\"computed\":{},\"counters\":{\"points\":{\"initial\":-5,\"owner\":\"seat\",\"visibility\":\"public\"}},\"end\":{\"highlights\":{},\"ranking\":{\"counter\":\"points\",\"order\":\"lowest\",\"tie\":\"shared\"}},\"firstPhase\":\"only\",\"formatVersion\":1,\"name\":\"é 🎲 \u2028 /\",\"parameters\":{},\"phases\":{\"only\":{\"effects\":[{\"counter\":\"points\",\"op\":\"set\",\"to\":7}],\"mode\":\"automatic\",\"next\":null}},\"seats\":{\"max\":6,\"min\":2}}",
+      "errors": []
+    },
+    {
+      "scenario": "GS15",
+      "name": "half of a pair",
+      "replace": ["\"Três rodadas de dados\"","\"\\ud83c\""],
+      "schema": null,
+      "errors": [
+        {"path":"","code":"invalid_json"}
+      ]
+    },
+    {
+      "scenario": "GS15",
+      "name": "the other half of a pair",
+      "replace": ["\"Três rodadas de dados\"","\"\\udfb2 x\""],
+      "schema": null,
+      "errors": [
+        {"path":"","code":"invalid_json"}
+      ]
+    },
+    {
+      "scenario": "GS15",
+      "name": "half of a pair in the name of a field",
+      "replace": ["\"count\": 1","\"count\": 1, \"\\ud83c\": 1"],
+      "schema": null,
+      "errors": [
+        {"path":"","code":"invalid_json"}
+      ]
+    },
+    {
+      "scenario": "GS15",
+      "name": "half of a pair in a repeated field",
+      "replace": ["\"Três rodadas de dados\"","\"\\ud83c\", \"name\": \"Dado\""],
+      "schema": null,
+      "errors": [
+        {"path":"","code":"invalid_json"}
+      ]
+    },
+    {
+      "scenario": "GS15",
+      "name": "a null character",
+      "replace": ["\"Três rodadas de dados\"","\"a\\u0000b\""],
+      "schema": false,
+      "errors": [
+        {"path":"/name","code":"invalid_text"}
+      ]
+    },
+    {
+      "scenario": "GS15",
+      "name": "a raw control character",
+      "replace": ["\"Três rodadas de dados\"","\"a\tb\""],
+      "schema": null,
+      "errors": [
+        {"path":"","code":"invalid_json"}
+      ]
+    },
+    {
+      "scenario": "GS15",
+      "name": "a byte order mark",
+      "text": "\ufeff{}",
+      "schema": null,
+      "errors": [
+        {"path":"","code":"invalid_json"}
+      ]
+    },
+    {
+      "scenario": "GS15",
+      "name": "nothing",
+      "text": "",
+      "schema": null,
+      "errors": [
+        {"path":"","code":"invalid_json"}
+      ]
+    },
+    {
+      "scenario": "GS15",
+      "name": "a comma too many",
+      "text": "{\"formatVersion\":1,}",
+      "schema": null,
+      "errors": [
+        {"path":"","code":"invalid_json"}
+      ]
+    },
+    {
+      "scenario": "GS15",
+      "name": "two documents",
+      "text": "{} {}",
+      "schema": null,
+      "errors": [
+        {"path":"","code":"invalid_json"}
+      ]
+    },
+    {
+      "scenario": "GS15",
+      "name": "a comment",
+      "text": "{} // x",
+      "schema": null,
+      "errors": [
+        {"path":"","code":"invalid_json"}
+      ]
+    },
+    {
+      "scenario": "GS15",
+      "name": "a number written with a zero in front",
+      "replace": ["\"sides\": 6","\"sides\": 06"],
+      "schema": null,
+      "errors": [
+        {"path":"","code":"invalid_json"}
+      ]
+    },
+    {
+      "scenario": "GS15",
+      "name": "a field that the Rust library reserves",
+      "text": "{\"$serde_json::private::RawValue\":\"{\\\"formatVersion\\\":1,\\\"name\\\":\\\"Dado\\\",\\\"seats\\\":{\\\"min\\\":2,\\\"max\\\":6},\\\"parameters\\\":{},\\\"components\\\":{},\\\"counters\\\":{\\\"points\\\":{\\\"owner\\\":\\\"seat\\\",\\\"visibility\\\":\\\"public\\\",\\\"initial\\\":-5}},\\\"computed\\\":{},\\\"actions\\\":{},\\\"phases\\\":{\\\"only\\\":{\\\"mode\\\":\\\"automatic\\\",\\\"effects\\\":[{\\\"op\\\":\\\"set\\\",\\\"counter\\\":\\\"points\\\",\\\"to\\\":7}],\\\"next\\\":null}},\\\"firstPhase\\\":\\\"only\\\",\\\"end\\\":{\\\"ranking\\\":{\\\"counter\\\":\\\"points\\\",\\\"order\\\":\\\"lowest\\\",\\\"tie\\\":\\\"shared\\\"},\\\"highlights\\\":{}}}\"}",
+      "schema": false,
+      "errors": [
+        {"path":"/formatVersion","code":"missing_field"}
+      ]
+    },
+    {
+      "scenario": "GS15",
+      "name": "the same field inside another",
+      "changes": [
+        {"set":"/computed/$serde_json::private::RawValue","value":"1"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/computed/$serde_json::private::RawValue","code":"expected_value"},
+        {"path":"/computed/$serde_json::private::RawValue","code":"invalid_id"}
+      ]
+    },
+    {
+      "scenario": "GS15",
+      "name": "null in place of the document",
+      "text": "null",
+      "schema": false,
+      "errors": [
+        {"path":"","code":"expected_object"}
+      ]
+    },
+    {
+      "scenario": "GS16",
+      "name": "the shape hides references",
+      "changes": [
+        {"remove":"/name"},
+        {"set":"/firstPhase","value":"missing"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/name","code":"missing_field"}
+      ]
+    },
+    {
+      "scenario": "GS16",
+      "name": "references hide cycles and limits",
+      "changes": [
+        {"set":"/firstPhase","value":"missing"},
+        {"set":"/phases/roll/next","value":"roll"},
+        {"set":"/components/others","value":{"kind":"die","sides":6,"count":300,"resource":"die-plain"}}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"/firstPhase","code":"unknown_reference"}
+      ]
+    },
+    {
+      "scenario": "GS16",
+      "name": "cycles and limits come together",
+      "changes": [
+        {"set":"/phases/roll/next","value":"roll"},
+        {"set":"/components/others","value":{"kind":"die","sides":6,"count":300,"resource":"die-plain"}}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"/components","code":"too_many_pieces","limit":300},
+        {"path":"/phases/roll/next","code":"unbounded_cycle"}
+      ]
+    },
+    {
+      "scenario": "GS16",
+      "name": "an unknown mode or operation is the only error of its object",
+      "changes": [
+        {"set":"/phases/roll","value":{"mode":"x","next":1,"y":2}},
+        {"set":"/computed/deficit","value":{"op":"x","args":1}},
+        {"set":"/components/d6","value":{"kind":"x"}}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/kind","code":"unknown_option"},
+        {"path":"/computed/deficit/op","code":"unknown_operation"},
+        {"path":"/phases/roll/mode","code":"unknown_option"}
+      ]
+    },
+    {
+      "scenario": "GS16",
+      "name": "cycles of computed values stop the count of operations",
+      "changes": [
+        {"set":"/computed/g1","value":{"op":"add","args":[1,1,1,1,1,1,1,1]}},
+        {"set":"/computed/g2","value":{"op":"add","args":[{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"},{"op":"computed","id":"g1"}]}},
+        {"set":"/computed/g3","value":{"op":"add","args":[{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"},{"op":"computed","id":"g2"}]}},
+        {"set":"/computed/g4","value":{"op":"add","args":[{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"},{"op":"computed","id":"g3"}]}},
+        {"set":"/computed/g5","value":{"op":"add","args":[{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"},{"op":"computed","id":"g4"}]}},
+        {"set":"/computed/g6","value":{"op":"add","args":[{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"},{"op":"computed","id":"g5"}]}},
+        {"set":"/computed/g7","value":{"op":"add","args":[{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"},{"op":"computed","id":"g6"}]}},
+        {"set":"/computed/g8","value":{"op":"add","args":[{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"},{"op":"computed","id":"g7"}]}},
+        {"set":"/computed/g9","value":{"op":"add","args":[{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"},{"op":"computed","id":"g8"}]}},
+        {"set":"/computed/g10","value":{"op":"add","args":[{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"},{"op":"computed","id":"g9"}]}},
+        {"set":"/computed/g11","value":{"op":"add","args":[{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"},{"op":"computed","id":"g10"}]}},
+        {"set":"/computed/g12","value":{"op":"add","args":[{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"},{"op":"computed","id":"g11"}]}},
+        {"set":"/computed/g13","value":{"op":"add","args":[{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"},{"op":"computed","id":"g12"}]}},
+        {"set":"/computed/g14","value":{"op":"add","args":[{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"},{"op":"computed","id":"g13"}]}},
+        {"set":"/computed/g15","value":{"op":"add","args":[{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"},{"op":"computed","id":"g14"}]}},
+        {"set":"/computed/g16","value":{"op":"add","args":[{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"},{"op":"computed","id":"g15"}]}},
+        {"set":"/computed/g17","value":{"op":"add","args":[{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"},{"op":"computed","id":"g16"}]}},
+        {"set":"/computed/g18","value":{"op":"add","args":[{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"},{"op":"computed","id":"g17"}]}},
+        {"set":"/computed/g19","value":{"op":"add","args":[{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"},{"op":"computed","id":"g18"}]}},
+        {"set":"/computed/g20","value":{"op":"add","args":[{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"},{"op":"computed","id":"g19"}]}},
+        {"set":"/computed/g21","value":{"op":"add","args":[{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"},{"op":"computed","id":"g20"}]}},
+        {"set":"/computed/g22","value":{"op":"add","args":[{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"}]}},
+        {"set":"/computed/g23","value":{"op":"add","args":[{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"}]}},
+        {"set":"/computed/g24","value":{"op":"add","args":[{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"}]}},
+        {"set":"/phases/open/effects/1","value":{"op":"set","counter":"face","to":{"op":"computed","id":"g24"}}},
+        {"set":"/computed/loop","value":{"op":"computed","id":"loop"}}
+      ],
+      "schema": true,
+      "errors": [
+        {"path":"/computed/loop","code":"computed_cycle"}
+      ]
+    }
+  ]
+}
