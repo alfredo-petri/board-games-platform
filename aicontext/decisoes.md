@@ -56,5 +56,6 @@ Consulte antes de rever uma escolha. Uma decisão substituída aponta para a suc
 | 2027-01-01 | Migrar por comando separado e verificar o histórico na prontidão | Migrar ao iniciar acoplaria a abertura da API à disponibilidade do banco e à mudança do esquema | Aprovada; [operação](../specs/005-sessao-recuperavel.md#operação) |
 | 2027-01-01 | Prazo absoluto de 6 segundos por operação do IndexedDB, independente do HTTP | Reiniciar a contagem por etapa prolongaria a espera; limitar só o HTTP deixaria a tela presa antes do envio | Aprovada; [cliente](../specs/005-sessao-recuperavel.md#cliente) |
 | 2027-01-01 | Responder 503 em erro interno de prontidão, inclusive pânico | Responder 500 quebraria o contrato da verificação: sem comprovar prontidão, o serviço deve se declarar indisponível | Aprovada; [operação](../specs/005-sessao-recuperavel.md#operação) |
+| 2027-01-02 | API e banco sem TLS na sessão de exemplo | TLS traria dependências com outras licenças para um ensaio local; um banco remoto exigirá rever | Proposta; [limites](modulos/sessao-exemplo.md#limites) |
 
 As decisões de produto ainda sem resposta (P01 a P15) estão na [ESP-001](../specs/001-piloto.md#decisões-pendentes); as lacunas de percurso (L01 a L08), na [ESP-003](../specs/003-jornadas-acessiveis.md#lacunas-encontradas); as da expedição (X01 a X04), no [guia](modulos/expedicao.md#lacunas).

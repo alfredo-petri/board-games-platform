@@ -12,7 +12,23 @@ A spec delimita o ensaio sintético, indica o contrato e define a recuperação.
 | `apps/web/src` | `reference.ts` (IndexedDB), `api.ts` (HTTP), `controller.ts` (estados), `view.ts` e `texts.ts` (tela e textos) |
 | `crates/session-core` | Domínio, casos de uso, contrato de armazenamento e suíte comum |
 | `crates/session-postgres` | Adaptador PostgreSQL, barreira e bancos descartáveis de teste |
-| `crates/api` | Configuração, rotas, diagnóstico e composição |
+| `crates/api` | Comandos `serve` e `migrate`, configuração, rotas, respostas e diagnóstico |
+| `apps/web/e2e` | Testes no navegador com API e banco reais |
+
+### Ao alterar
+
+- **Conexão interrompida** é fechada, nunca devolvida ao conjunto: o SQLx esperaria sem limite por um servidor calado.
+- **Diagnóstico** recebe só a categoria. `Session` e `Creation` têm `Debug` com `id` e nome para os testes: não os registre.
+- **Pânico** não mostra a mensagem: o processo a troca por `internal`.
+- **Uma linha por falha:** se o prazo do PUT vence, quem registra o fim é a tarefa de gravação.
+- **Comando inválido ou porta indisponível** saem como `configuration`, sem o valor.
+
+## Limites
+
+- Sem TLS entre API e banco: `sslmode=require` é recusado, e o padrão segue sem criptografia. Serve só para banco na mesma máquina ou rede isolada.
+- Pedido HTTP malformado ou com cabeçalhos grandes demais é respondido pelo servidor HTTP, sem `no-store` nem o formato do contrato.
+- Sem limite de criação nem expiração, conforme a spec.
+- O armazenamento simulado dos testes não reproduz gravação em disco, aba suspensa nem transação já em confirmação.
 
 ## Como verificar
 
