@@ -23,12 +23,27 @@ pub struct Config {
     pub acquire_timeout: Duration,
     pub statement_timeout: Duration,
     pub request_timeout: Duration,
+    /// Absent unless the identity mode is on.
+    pub identity: Option<IdentityConfig>,
+}
+
+/// Has no default: how long a visit lasts is a decision, not a technical limit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct IdentityConfig {
+    pub visit_lifetime: Duration,
 }
 
 /// What `migrate` needs.
 pub struct MigrationConfig {
     pub database: PgConnectOptions,
     pub log_level: LogLevel,
+}
+
+/// What `access issue` needs.
+pub struct IssueConfig {
+    pub database: PgConnectOptions,
+    pub log_level: LogLevel,
+    pub invite_lifetime: Duration,
 }
 
 /// Names the variable and the rule it breaks, never the value.
@@ -48,6 +63,7 @@ impl Config {
             acquire_timeout: ACQUIRE_TIMEOUT.read_ms(variables)?,
             statement_timeout: STATEMENT_TIMEOUT.read_ms(variables)?,
             request_timeout: REQUEST_TIMEOUT.read_ms(variables)?,
+            identity: IDENTITY,
         };
         for (integer, timeout) in [
             (ACQUIRE_TIMEOUT, config.acquire_timeout),
@@ -72,6 +88,22 @@ impl MigrationConfig {
         })
     }
 }
+
+impl IssueConfig {
+    /// Not implemented yet: ignores the variables of identity.
+    pub fn from_variables(variables: &Variables) -> Result<Self, ConfigError> {
+        Ok(Self {
+            database: database(variables)?,
+            log_level: log_level(variables)?,
+            invite_lifetime: Duration::ZERO,
+        })
+    }
+}
+
+/// Not implemented yet: the mode is always on.
+const IDENTITY: Option<IdentityConfig> = Some(IdentityConfig {
+    visit_lifetime: Duration::ZERO,
+});
 
 fn database(variables: &Variables) -> Result<PgConnectOptions, ConfigError> {
     let url = variables.get(OsStr::new("DATABASE_URL"));
@@ -126,38 +158,39 @@ fn log_level(variables: &Variables) -> Result<LogLevel, ConfigError> {
 struct Integer {
     variable: &'static str,
     limits: (u32, u32),
-    default: u32,
+    /// Without one, the variable is required.
+    default: Option<u32>,
     rule: &'static str,
 }
 
 const PORT: Integer = Integer {
     variable: "PORT",
     limits: (1, 65_535),
-    default: 3000,
+    default: Some(3000),
     rule: "must be a decimal integer within [1,65535]",
 };
 const MAX_CONNECTIONS: Integer = Integer {
     variable: "DB_MAX_CONNECTIONS",
     limits: (1, 16),
-    default: 4,
+    default: Some(4),
     rule: "must be a decimal integer within [1,16]",
 };
 const ACQUIRE_TIMEOUT: Integer = Integer {
     variable: "DB_ACQUIRE_TIMEOUT_MS",
     limits: (100, 2000),
-    default: 500,
+    default: Some(500),
     rule: "must be a decimal integer within [100,2000]",
 };
 const STATEMENT_TIMEOUT: Integer = Integer {
     variable: "DB_STATEMENT_TIMEOUT_MS",
     limits: (100, 3000),
-    default: 1000,
+    default: Some(1000),
     rule: "must be a decimal integer within [100,3000]",
 };
 const REQUEST_TIMEOUT: Integer = Integer {
     variable: "REQUEST_TIMEOUT_MS",
     limits: (500, 5000),
-    default: 4000,
+    default: Some(4000),
     rule: "must be a decimal integer within [500,5000]",
 };
 
@@ -165,7 +198,7 @@ impl Integer {
     fn read<T: TryFrom<u32>>(&self, variables: &Variables) -> Result<T, ConfigError> {
         let (lowest, highest) = self.limits;
         let number = match variables.get(OsStr::new(self.variable)) {
-            None => Some(self.default),
+            None => self.default,
             // The digits are checked because Rust would also accept a plus sign.
             Some(value) => value
                 .to_str()

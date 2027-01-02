@@ -22,6 +22,7 @@ name = "api"
 version = "0.0.0"
 dependencies = [
  "axum",
+ "identity-core",
  "rand",
  "regex",
  "saphyr",
@@ -35,6 +36,7 @@ dependencies = [
  "tower",
  "tracing",
  "tracing-subscriber",
+ "uuid",
 ]
 
 [[package]]
@@ -679,6 +681,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "identity-core"
+version = "0.0.0"
+dependencies = [
+ "base64",
+ "session-core",
+ "sha2",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
 name = "idna"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1102,6 +1115,7 @@ dependencies = [
 name = "session-postgres"
 version = "0.0.0"
 dependencies = [
+ "identity-core",
  "serde",
  "session-core",
  "sqlx",

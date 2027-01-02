@@ -4,9 +4,10 @@ use std::sync::{Arc, Mutex};
 use api::config::LogLevel;
 use tracing::subscriber::DefaultGuard;
 
-const CATEGORIES: [&str; 8] = [
+const CATEGORIES: [&str; 9] = [
     "configuration",
     "request",
+    "access",
     "connection",
     "statement",
     "deadline",

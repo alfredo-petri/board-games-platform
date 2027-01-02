@@ -13,9 +13,12 @@ use crate::support::{self, Fault, Reply, TestStore};
 /// The reference of the fixtures that find a session.
 const ZEROS: &str = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 
-/// The fixtures that the client also uses, by name.
-fn fixtures() -> Vec<(String, Value)> {
-    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts/fixtures");
+const DOCUMENT: &str = "example-session.openapi.yaml";
+
+/// The fixtures in a folder of contracts, which the client also uses, by name.
+pub fn fixtures(folder: &str) -> Vec<(String, Value)> {
+    let contracts = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../contracts");
+    let directory = contracts.join(folder);
     let mut fixtures: Vec<(String, Value)> = fs::read_dir(directory)
         .expect("list the fixtures")
         .map(|entry| {
@@ -31,7 +34,7 @@ fn fixtures() -> Vec<(String, Value)> {
     fixtures
 }
 
-fn text(value: &Value) -> &str {
+pub fn text(value: &Value) -> &str {
     value.as_str().expect("the fixture has a text here")
 }
 
@@ -73,7 +76,7 @@ async fn exchange(app: &Router, request: &Value) -> Reply {
 }
 
 /// The response of a fixture in the form of a received one.
-fn expected(fixture: &Value) -> Reply {
+pub fn expected(fixture: &Value) -> Reply {
     let response = &fixture["response"];
     let headers = response["headers"].as_object().expect("the headers");
     let status = response["status"].as_u64().expect("the status");
@@ -89,10 +92,10 @@ fn expected(fixture: &Value) -> Reply {
 
 #[tokio::test]
 async fn s18_the_api_answers_every_fixture_as_the_contract_declares() {
-    let contract = OpenApi::load();
+    let contract = OpenApi::load(DOCUMENT);
     let mut problems = Vec::new();
 
-    for (name, fixture) in fixtures() {
+    for (name, fixture) in fixtures("fixtures") {
         let request = &fixture["request"];
         let expected = expected(&fixture);
         let app = prepare(&name).await;
@@ -118,7 +121,7 @@ async fn s18_the_api_answers_every_fixture_as_the_contract_declares() {
 
 #[tokio::test]
 async fn s18_the_api_serves_exactly_the_declared_operations() {
-    let contract = OpenApi::load();
+    let contract = OpenApi::load(DOCUMENT);
     let store = TestStore::default();
     let app = support::app(&store);
 
@@ -236,8 +239,8 @@ const DIVERGENCES: [Divergence; 18] = [
 /// Proves the check above: it accepts every fixture and refuses each isolated divergence.
 #[test]
 fn s18_the_check_of_the_contract_refuses_each_divergence() {
-    let contract = OpenApi::load();
-    let fixtures = fixtures();
+    let contract = OpenApi::load(DOCUMENT);
+    let fixtures = fixtures("fixtures");
     let check = |fixture: &Value, reply: &Reply| {
         let request = &fixture["request"];
         contract.check(text(&request["method"]), text(&request["path"]), reply)

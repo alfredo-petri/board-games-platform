@@ -6,14 +6,20 @@ use tokio::runtime::Builder;
 use tokio::signal::unix::{SignalKind, signal};
 use tokio::time::timeout;
 
+use crate::access::access;
 use crate::config::{Config, ConfigError, LogLevel, MigrationConfig, Variables};
 use crate::diagnostics::{self, Category};
 
 /// What ends a command, already without any detail that could not be shown.
-enum Failure {
+pub enum Failure {
     Configuration(ConfigError),
     Other(Category),
 }
+
+pub const UNKNOWN_COMMAND: ConfigError = ConfigError {
+    variable: "command",
+    rule: "must be serve, migrate, access issue, access revoke with an id, or access purge",
+};
 
 impl From<ConfigError> for Failure {
     fn from(error: ConfigError) -> Self {
@@ -27,16 +33,14 @@ impl From<Category> for Failure {
     }
 }
 
-/// Runs `serve` or `migrate`.
+/// Runs `serve`, `migrate` or `access`.
 pub fn run(arguments: impl Iterator<Item = OsString>, variables: Variables) -> ExitCode {
     let arguments: Vec<OsString> = arguments.collect();
     let result = match arguments.as_slice() {
         [command] if command == "serve" => serve(&variables),
         [command] if command == "migrate" => migrate(&variables),
-        _ => Err(Failure::Configuration(ConfigError {
-            variable: "command",
-            rule: "must be only serve or migrate",
-        })),
+        [command, action @ ..] if command == "access" => access(action, &variables),
+        _ => Err(UNKNOWN_COMMAND.into()),
     };
     let Err(failure) = result else {
         return ExitCode::SUCCESS;

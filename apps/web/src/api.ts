@@ -1,7 +1,7 @@
 import { hasExactly, isSession, type Session } from "./session"
+import { within } from "./within"
 
 const PATH = "/api/v1/example-session"
-const DEADLINE_MS = 6000
 
 const STATUS_BY_CODE = {
   invalid_request: 400,
@@ -17,22 +17,8 @@ type ErrorCode = keyof typeof STATUS_BY_CODE
 type Reply = { session: Session; code?: undefined } | { code: ErrorCode; session?: undefined }
 
 /** Sends one request. Without a valid response in time, the reply is undefined. */
-export function send(method: Method, reference: string): Promise<Reply | undefined> {
-  return new Promise((resolve) => {
-    const aborter = new AbortController()
-    const deadline = setTimeout(() => {
-      aborter.abort()
-      resolve(undefined)
-    }, DEADLINE_MS)
-
-    exchange(method, reference, aborter.signal)
-      .catch(() => undefined)
-      .then((reply) => {
-        clearTimeout(deadline)
-        resolve(reply)
-      })
-  })
-}
+export const send = (method: Method, reference: string): Promise<Reply | undefined> =>
+  within((signal) => exchange(method, reference, signal))
 
 async function exchange(method: Method, reference: string, signal: AbortSignal): Promise<Reply | undefined> {
   const response = await fetch(PATH, {

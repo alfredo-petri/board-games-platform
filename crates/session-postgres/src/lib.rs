@@ -1,5 +1,6 @@
-//! The PostgreSQL adapter of the session storage, with its migrations.
+//! The PostgreSQL adapter of the storages, with the migrations that they share.
 
+mod identity;
 mod lease;
 mod migrations;
 mod store;

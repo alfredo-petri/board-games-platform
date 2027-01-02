@@ -89,3 +89,66 @@ async fn s09_the_process_serves_even_if_the_database_is_unreachable() {
     assert_eq!(ready.status, 503);
     assert_eq!(ready.body, json!({ "code": "service_unavailable" }));
 }
+
+#[tokio::test]
+async fn i19_a_command_that_cannot_run_names_the_variable_and_never_the_value() {
+    let url = "postgres://user:synthetic-secret@127.0.0.1:1/visits";
+    let database = ("DATABASE_URL", url);
+    let mode = ("IDENTITY_MODE", "synthetic");
+    let cases: [(&str, &[(&str, &str)], &str); 8] = [
+        (
+            "access issue",
+            &[("INVITE_TTL_MINUTES", "60")],
+            "IDENTITY_MODE",
+        ),
+        ("access issue", &[mode], "INVITE_TTL_MINUTES"),
+        ("access revoke synthetic-id", &[], "variable=id"),
+        ("access revoke", &[], "variable=command"),
+        ("access", &[], "variable=command"),
+        ("access purge synthetic-id", &[], "variable=command"),
+        ("serve", &[mode], "VISIT_TTL_MINUTES"),
+        (
+            "serve",
+            &[("IDENTITY_MODE", "synthetic-x")],
+            "IDENTITY_MODE",
+        ),
+    ];
+
+    for (arguments, changes, named) in cases {
+        let mut variables = vec![database];
+        variables.extend(changes);
+        let (succeeded, written) = finish(arguments, &variables).await;
+
+        assert!(!succeeded, "{arguments} was accepted");
+        assert!(written.contains("category=configuration"), "{written}");
+        assert!(written.contains(named), "{named} is not in: {written}");
+        for value in ["synthetic-id", "synthetic-x", "synthetic-secret"] {
+            assert!(!written.contains(value), "{arguments} shows: {written}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn i22_a_command_without_a_database_fails_with_only_a_category() {
+    let database = free_address().await;
+    let url = format!("postgres://user:synthetic-secret@{database}/visits");
+    let variables = [
+        ("DATABASE_URL", url.as_str()),
+        ("IDENTITY_MODE", "synthetic"),
+        ("INVITE_TTL_MINUTES", "60"),
+    ];
+
+    for arguments in [
+        "access issue",
+        "access revoke 00000000-0000-4000-8000-000000000001",
+        "access purge",
+    ] {
+        let (succeeded, written) = finish(arguments, &variables).await;
+
+        assert!(!succeeded, "{arguments} succeeded");
+        assert!(written.contains("category=connection"), "{written}");
+        assert_eq!(written.lines().count(), 1, "{written}");
+        assert!(!written.contains(&database.to_string()), "{written}");
+        assert!(!written.contains("entrar"), "an invite was shown");
+    }
+}

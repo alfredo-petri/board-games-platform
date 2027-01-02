@@ -9,11 +9,12 @@ workspace = true
 
 [features]
 # Disposable databases and the gates that control concurrency in them.
-testing = []
+testing = ["identity-core/testing"]
 # The tests that need a PostgreSQL server in DATABASE_URL.
 database-tests = ["testing", "session-core/testing"]
 
 [dependencies]
+identity-core = { workspace = true }
 serde = { workspace = true }
 session-core = { workspace = true }
 sqlx = { workspace = true }

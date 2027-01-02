@@ -1,6 +1,7 @@
 use std::time::Duration;
 
 use sqlx::postgres::PgConnection;
+use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep};
 
 const INTERVAL: Duration = Duration::from_millis(10);
@@ -40,4 +41,35 @@ pub async fn wait_for_locks(observer: &mut PgConnection, expected: &[&str]) -> V
         );
         sleep(INTERVAL).await;
     }
+}
+
+/// Whether the operation waits for a row that the test changed in a transaction still open.
+///
+/// Returns false as soon as the operation ends without waiting.
+pub async fn waits_for_the_holder<T>(
+    observer: &mut PgConnection,
+    operation: &JoinHandle<T>,
+) -> bool {
+    let limit = Instant::now() + Duration::from_secs(5);
+    while !operation.is_finished() {
+        let waiting: bool = sqlx::query_scalar(
+            "SELECT EXISTS (
+                SELECT FROM pg_stat_activity
+                WHERE datname = current_database() AND wait_event_type = 'Lock'
+                    AND wait_event = 'transactionid'
+             )",
+        )
+        .fetch_one(&mut *observer)
+        .await
+        .expect("observe the waits for locks");
+        if waiting {
+            return true;
+        }
+        assert!(
+            Instant::now() < limit,
+            "the operation neither waits nor ends"
+        );
+        sleep(INTERVAL).await;
+    }
+    false
 }

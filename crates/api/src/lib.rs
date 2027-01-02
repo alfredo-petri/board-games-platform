@@ -1,8 +1,10 @@
-//! The HTTP API of the example session: configuration, routes and composition.
+//! The HTTP API and the commands: configuration, routes and composition.
 
+mod access;
 mod commands;
 pub mod config;
 pub mod diagnostics;
+mod identity;
 mod replies;
 mod routes;
 mod source;
@@ -16,6 +18,7 @@ use tokio::sync::oneshot;
 
 pub use crate::commands::run;
 use crate::config::Config;
+pub use crate::identity::identity_router;
 pub use crate::routes::{Deadlines, router};
 pub use crate::source::SystemSource;
 
@@ -40,7 +43,17 @@ fn compose(config: &Config) -> (Router, oneshot::Receiver<()>) {
         limits,
         session_postgres::migrator(),
     );
-    routes::router_in_use(store, SystemSource, deadlines)
+    let identity = config.identity.map(|identity| {
+        let lifetime = identity.visit_lifetime;
+        identity_router(store.clone(), SystemSource, deadlines.request, lifetime)
+    });
+    let (router, finished) = routes::router_in_use(store, SystemSource, deadlines);
+    // A connection holds all the routes, so `finished` also waits for the requests of visits.
+    let router = match identity {
+        Some(identity) => router.merge(identity),
+        None => router,
+    };
+    (router, finished)
 }
 
 pub async fn serve(listener: TcpListener, app: Router) -> io::Result<()> {
