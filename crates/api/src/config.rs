@@ -63,7 +63,7 @@ impl Config {
             acquire_timeout: ACQUIRE_TIMEOUT.read_ms(variables)?,
             statement_timeout: STATEMENT_TIMEOUT.read_ms(variables)?,
             request_timeout: REQUEST_TIMEOUT.read_ms(variables)?,
-            identity: IDENTITY,
+            identity: identity(variables)?,
         };
         for (integer, timeout) in [
             (ACQUIRE_TIMEOUT, config.acquire_timeout),
@@ -90,20 +90,38 @@ impl MigrationConfig {
 }
 
 impl IssueConfig {
-    /// Not implemented yet: ignores the variables of identity.
     pub fn from_variables(variables: &Variables) -> Result<Self, ConfigError> {
+        if !is_synthetic(variables)? {
+            return Err(NOT_SYNTHETIC);
+        }
         Ok(Self {
             database: database(variables)?,
             log_level: log_level(variables)?,
-            invite_lifetime: Duration::ZERO,
+            invite_lifetime: INVITE_TTL.read_minutes(variables)?,
         })
     }
 }
 
-/// Not implemented yet: the mode is always on.
-const IDENTITY: Option<IdentityConfig> = Some(IdentityConfig {
-    visit_lifetime: Duration::ZERO,
-});
+const NOT_SYNTHETIC: ConfigError = ConfigError {
+    variable: "IDENTITY_MODE",
+    rule: "must be synthetic, or absent to keep identity off",
+};
+
+fn identity(variables: &Variables) -> Result<Option<IdentityConfig>, ConfigError> {
+    if !is_synthetic(variables)? {
+        return Ok(None);
+    }
+    let visit_lifetime = VISIT_TTL.read_minutes(variables)?;
+    Ok(Some(IdentityConfig { visit_lifetime }))
+}
+
+fn is_synthetic(variables: &Variables) -> Result<bool, ConfigError> {
+    match variables.get(OsStr::new(NOT_SYNTHETIC.variable)) {
+        None => Ok(false),
+        Some(mode) if mode == "synthetic" => Ok(true),
+        Some(_) => Err(NOT_SYNTHETIC),
+    }
+}
 
 fn database(variables: &Variables) -> Result<PgConnectOptions, ConfigError> {
     let url = variables.get(OsStr::new("DATABASE_URL"));
@@ -194,6 +212,19 @@ const REQUEST_TIMEOUT: Integer = Integer {
     rule: "must be a decimal integer within [500,5000]",
 };
 
+const VISIT_TTL: Integer = Integer {
+    variable: "VISIT_TTL_MINUTES",
+    limits: (1, 1440),
+    default: None,
+    rule: "must be set to a decimal integer within [1,1440]",
+};
+const INVITE_TTL: Integer = Integer {
+    variable: "INVITE_TTL_MINUTES",
+    limits: (1, 10_080),
+    default: None,
+    rule: "must be set to a decimal integer within [1,10080]",
+};
+
 impl Integer {
     fn read<T: TryFrom<u32>>(&self, variables: &Variables) -> Result<T, ConfigError> {
         let (lowest, highest) = self.limits;
@@ -215,5 +246,10 @@ impl Integer {
 
     fn read_ms(&self, variables: &Variables) -> Result<Duration, ConfigError> {
         self.read(variables).map(Duration::from_millis)
+    }
+
+    fn read_minutes(&self, variables: &Variables) -> Result<Duration, ConfigError> {
+        let minutes: u64 = self.read(variables)?;
+        Ok(Duration::from_secs(minutes * 60))
     }
 }
