@@ -8,6 +8,8 @@ export default defineConfig({
   // The preview server uses the same proxy.
   server: { proxy: { "/api": api, "/health": api } },
   test: {
+    // The browser tests in e2e belong to Playwright.
+    include: ["src/**/*.test.{ts,tsx}"],
     environment: "jsdom",
     // Testing Library registers its cleanup and act environment through the global hooks.
     globals: true,

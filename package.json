@@ -9,7 +9,8 @@
     "web:lint": "biome ci apps/web",
     "web:types": "pnpm --filter web types",
     "web:test": "pnpm --filter web test",
-    "web:build": "pnpm --filter web build"
+    "web:build": "pnpm --filter web build",
+    "web:e2e": "pnpm --filter web e2e"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12"
