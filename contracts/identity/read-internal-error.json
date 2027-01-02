@@ -1,0 +1,13 @@
+{
+  "name": "read-internal-error",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/visit",
+    "headers": { "Cookie": ["__Host-visit=h_oB7T5ef8mgRt94kcUTZrekPCobp3oM9SL7Ss8Q_cs"] }
+  },
+  "response": {
+    "status": 500,
+    "headers": { "Cache-Control": "no-store", "Content-Type": "application/json" },
+    "body": { "code": "internal_error" }
+  }
+}

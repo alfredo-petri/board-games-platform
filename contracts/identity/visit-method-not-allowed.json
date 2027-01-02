@@ -1,0 +1,13 @@
+{
+  "name": "visit-method-not-allowed",
+  "request": { "method": "PUT", "path": "/api/v1/visit", "headers": {} },
+  "response": {
+    "status": 405,
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json",
+      "Allow": "DELETE, GET, PATCH, POST"
+    },
+    "body": { "code": "method_not_allowed" }
+  }
+}

@@ -1,0 +1,414 @@
+openapi: 3.1.0
+info:
+  title: Pilot visits
+  version: 1.0.0
+  description: |
+    Same origin only, without CORS. Synthetic data only. These paths exist only
+    when the server runs with IDENTITY_MODE=synthetic; otherwise they answer as
+    any unknown path. All responses require Cache-Control: no-store. Never echo
+    an invite, an attempt, a token, a digest or an identifier, except the token
+    in Set-Cookie.
+    Resolve the path and method first, then the origin of the request, the
+    session cookie, the body and the storage, in this order.
+    As required by HTTP, HEAD responses omit the body.
+x-fallback-responses:
+  '404':
+    $ref: '#/components/responses/RouteNotFound'
+  '405':
+    $ref: '#/components/responses/MethodNotAllowed'
+paths:
+  /api/v1/visit:
+    post:
+      operationId: enterPilot
+      description: |
+        Use an invite once and start a visit, as a single operation. Repeating
+        the request with the same invite and attempt returns the same visit and
+        the same cookie while the visit is active, and ignores the nickname.
+        A 5xx response does not establish whether the visit was stored: check
+        with GET before repeating. A browser with an active visit has to leave
+        it first; its new invite stays unused.
+      parameters:
+        - $ref: '#/components/parameters/SameOrigin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Entry'
+      responses:
+        '201':
+          $ref: '#/components/responses/Entered'
+        '200':
+          $ref: '#/components/responses/Entered'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '403':
+          $ref: '#/components/responses/CrossOrigin'
+        '404':
+          description: Unknown, used or revoked invite. The response does not tell them apart.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InviteInvalid'
+        '409':
+          description: The browser already has an active visit. The invite was not used.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitActive'
+        '410':
+          description: The invite expired before it was used.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InviteExpired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    get:
+      operationId: readVisit
+      description: Read the visit of the cookie, without extending it.
+      security:
+        - visit: []
+      responses:
+        '200':
+          $ref: '#/components/responses/Visit'
+        '401':
+          $ref: '#/components/responses/SessionRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    patch:
+      operationId: renameVisitor
+      description: Replace the nickname. The end of the visit does not change.
+      security:
+        - visit: []
+      parameters:
+        - $ref: '#/components/parameters/SameOrigin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Correction'
+      responses:
+        '200':
+          $ref: '#/components/responses/Visit'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/SessionRequired'
+        '403':
+          $ref: '#/components/responses/CrossOrigin'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    delete:
+      operationId: leaveAndErase
+      description: End the visit and erase everything stored about it. A body is ignored.
+      security:
+        - visit: []
+      parameters:
+        - $ref: '#/components/parameters/SameOrigin'
+      responses:
+        '200':
+          description: Nothing of the visit is left. The cookie is removed.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+            Set-Cookie:
+              required: true
+              schema:
+                type: string
+                const: __Host-visit=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erased'
+        '401':
+          $ref: '#/components/responses/SessionRequired'
+        '403':
+          $ref: '#/components/responses/CrossOrigin'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/trial-projects:
+    post:
+      operationId: createTrialProject
+      description: |
+        Only an account may create, and accounts do not exist yet: every active
+        visit is refused. A body is ignored and never read.
+      security:
+        - visit: []
+      parameters:
+        - $ref: '#/components/parameters/SameOrigin'
+      responses:
+        '401':
+          $ref: '#/components/responses/SessionRequired'
+        '403':
+          description: A visit may not create (account_required), or the request came from another origin (cross_origin).
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreationRefused'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+components:
+  securitySchemes:
+    visit:
+      type: apiKey
+      in: cookie
+      name: __Host-visit
+      description: |
+        Exactly one cookie with this name and a valid secret. Missing, repeated,
+        malformed, unknown, expired, revoked and erased sessions get the same 401.
+  parameters:
+    SameOrigin:
+      name: Sec-Fetch-Site
+      in: header
+      required: true
+      description: |
+        Set by the browser. Exactly one field with this value; anything else,
+        including its absence, returns 403 before the cookie and the body are read.
+      schema:
+        type: string
+        const: same-origin
+  headers:
+    NoStore:
+      required: true
+      schema:
+        type: string
+        const: no-store
+  schemas:
+    Secret:
+      type: string
+      description: 32 random bytes as canonical unpadded base64url; the last two pad bits are zero.
+      minLength: 43
+      maxLength: 43
+      pattern: '^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$'
+    Nickname:
+      type: string
+      description: |
+        Counted in Unicode code points. Refused, never adjusted, with white space
+        at either end or with a control, invisible or text direction character.
+      minLength: 1
+      maxLength: 30
+    Entry:
+      type: object
+      description: At most 1024 bytes.
+      additionalProperties: false
+      required: [invite, attempt, nickname]
+      properties:
+        invite:
+          $ref: '#/components/schemas/Secret'
+        attempt:
+          $ref: '#/components/schemas/Secret'
+        nickname:
+          $ref: '#/components/schemas/Nickname'
+    Correction:
+      type: object
+      description: At most 1024 bytes.
+      additionalProperties: false
+      required: [nickname]
+      properties:
+        nickname:
+          $ref: '#/components/schemas/Nickname'
+    Visit:
+      type: object
+      additionalProperties: false
+      required: [nickname, expiresAt]
+      properties:
+        nickname:
+          $ref: '#/components/schemas/Nickname'
+        expiresAt:
+          type: string
+          format: date-time
+          description: Valid UTC calendar timestamp with exactly three fractional digits. The visit has ended at this instant.
+          minLength: 24
+          maxLength: 24
+          pattern: '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{3}Z$'
+    Erased:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: { type: string, const: erased }
+    InvalidRequest:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, const: invalid_request }
+    SessionRequired:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, const: session_required }
+    CrossOrigin:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, const: cross_origin }
+    CreationRefused:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, enum: [account_required, cross_origin] }
+    InviteInvalid:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, const: invite_invalid }
+    InviteExpired:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, const: invite_expired }
+    VisitActive:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, const: visit_active }
+    RouteNotFound:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, const: route_not_found }
+    MethodNotAllowed:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, const: method_not_allowed }
+    Unavailable:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, const: service_unavailable }
+    InternalError:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, const: internal_error }
+  responses:
+    Entered:
+      description: The visit of this invite and attempt, new (201) or already stored (200).
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        Set-Cookie:
+          required: true
+          schema:
+            type: string
+            pattern: '^__Host-visit=[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]; Path=/; Max-Age=[1-9][0-9]*; HttpOnly; Secure; SameSite=Strict$'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Visit'
+    Visit:
+      description: The active visit of the cookie.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Visit'
+    InvalidRequest:
+      description: |
+        Another Content-Type, a body above the limit or cut, an unknown, missing or
+        repeated field, or an invalid value. Nothing was stored.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/InvalidRequest'
+    SessionRequired:
+      description: No active visit, whatever the reason. Never changes the cookie.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SessionRequired'
+    CrossOrigin:
+      description: The browser did not declare a request from the same origin.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CrossOrigin'
+    RouteNotFound:
+      description: Unknown path, or the identity mode is off.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RouteNotFound'
+    MethodNotAllowed:
+      description: Unsupported method on a known path. Allow lists the operations for that path.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        Allow:
+          required: true
+          schema:
+            type: string
+            enum: ['DELETE, GET, PATCH, POST', POST]
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/MethodNotAllowed'
+    Unavailable:
+      description: |
+        Database unavailable, schema not ready, deadline reached or write outcome unknown.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Unavailable'
+    InternalError:
+      description: Unexpected internal error.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/InternalError'

@@ -59,5 +59,8 @@ Consulte antes de rever uma escolha. Uma decisão substituída aponta para a suc
 | 2027-01-02 | API e banco sem TLS na sessão de exemplo | TLS traria dependências com outras licenças para um ensaio local; um banco remoto exigirá rever | Proposta; [limites](modulos/sessao-exemplo.md#limites) |
 | 2027-01-02 | Aceitar a ESP-001 como base técnica, com duas revisões para autorização e privacidade (P10) | Uma exceção à F2 por entrega repetiria a mesma discussão; aceitar tudo daria como decidido o que segue proposto ou pendente | Aprovada por delegação; [spec](../specs/001-piloto.md) |
 | 2027-01-02 | Ninguém examina nem testa, como revisor, o próprio projeto | Vetar só a decisão deixaria o autor jogar o Projeto privado antes da publicação | Aprovada por delegação; [M19](modulos/permissoes.md) |
+| 2027-01-02 | Token da visita derivado de sorteio do servidor e da tentativa do navegador | Trocar o token a cada repetição derrubaria a visita se o pedido atrasado terminasse depois | Proposta; [ESP-006](../specs/006-identidade.md#visita) |
+| 2027-01-02 | Conferir a mesma origem por `Sec-Fetch-Site` | Comparar `Origin` e `Host` falha atrás de intermediário que troca `Host` | Proposta; [ESP-006](../specs/006-identidade.md#mesma-origem) |
+| 2027-01-02 | Passkey na conta, com contrato que permita trocar | Link por e-mail e senha exigem e-mail; conta externa envolve terceiro | Aprovada; entrega na BGP-38 |
 
 As decisões de produto ainda sem resposta (P01 a P15, exceto P10) estão na [ESP-001](../specs/001-piloto.md#decisões-pendentes); as lacunas de percurso (L01 a L08), na [ESP-003](../specs/003-jornadas-acessiveis.md#lacunas-encontradas); as da expedição (X01 a X04), no [guia](modulos/expedicao.md#lacunas).
