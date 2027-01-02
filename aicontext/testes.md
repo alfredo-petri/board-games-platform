@@ -78,5 +78,6 @@ Ficam em `apps/web/e2e`. Cada teste usa um perfil novo do navegador e inicia e e
 - Teste vale se falhar quando a regra é quebrada. Confirme com uma mutação nas regras críticas.
 - Teste instável tem causa: sem nova tentativa automática nem prazo maior para esconder a falha.
 - Relógio, sorteio e portas são controlados pelo teste.
+- Log se confere com `Logs::capture`. Ele mantém vivos dois capturadores silenciosos: com menos de dois, o `tracing` deixa um teste sem captura calar o evento dos que rodam em paralelo.
 - Todo adaptador passa pela suíte do contrato que implementa.
 - Teste de banco fica no alvo `db` do crate, atrás da feature `database-tests`. Sem `DATABASE_URL` ele falha, nunca é pulado. Cada teste cria e remove o próprio banco.

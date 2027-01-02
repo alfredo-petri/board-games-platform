@@ -1,7 +1,8 @@
 use std::io;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, LazyLock, Mutex};
 
 use api::config::LogLevel;
+use tracing::dispatcher::Dispatch;
 use tracing::subscriber::DefaultGuard;
 
 const CATEGORIES: [&str; 9] = [
@@ -16,6 +17,15 @@ const CATEGORIES: [&str; 9] = [
     "internal",
 ];
 
+/// Two subscribers that live as long as the process and write nowhere.
+///
+/// With fewer than two alive, tracing asks only the thread that first reaches an event whether
+/// anyone wants it. A test without a capture would then silence the event for all the others.
+static ALWAYS_ALIVE: LazyLock<[Dispatch; 2]> = LazyLock::new(|| {
+    let silent = || Dispatch::new(api::diagnostics::subscriber(LogLevel::Info, io::sink));
+    [silent(), silent()]
+});
+
 /// What the diagnostics of the API write while the guard of `capture` lives.
 ///
 /// The capture belongs to the thread, so it needs a runtime with a single one.
@@ -24,6 +34,7 @@ pub struct Logs(Arc<Mutex<Vec<u8>>>);
 
 impl Logs {
     pub fn capture(level: LogLevel) -> (Self, DefaultGuard) {
+        LazyLock::force(&ALWAYS_ALIVE);
         let logs = Self::default();
         let writer = logs.clone();
         let subscriber = api::diagnostics::subscriber(level, move || writer.clone());

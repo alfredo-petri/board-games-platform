@@ -1,3 +1,5 @@
+use std::thread;
+
 use api::config::LogLevel;
 use serde_json::json;
 use session_core::{Cause, StoreError};
@@ -103,4 +105,16 @@ async fn s19_no_level_shows_forbidden_data_or_the_events_of_the_libraries() {
         let categories = logs.categories();
         assert_eq!(categories.last().map(String::as_str), Some("internal"));
     }
+}
+
+#[test]
+fn s19_a_thread_without_a_capture_does_not_silence_the_others() {
+    let (logs, _guard) = Logs::capture(LogLevel::Info);
+    let event = || tracing::error!(target: "api::diagnostics", category = %"internal");
+
+    // The first to reach the event, as a test that captures nothing and runs at the same time.
+    thread::spawn(event).join().expect("the thread ends");
+    event();
+
+    assert_eq!(logs.categories(), ["internal"]);
 }
