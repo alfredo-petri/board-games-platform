@@ -1,6 +1,7 @@
 use std::io;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use session_core::Cause;
+use session_core::{Cause, StoreError};
 use tracing::Subscriber;
 use tracing_subscriber::Layer;
 use tracing_subscriber::filter::{LevelFilter, Targets};
@@ -12,18 +13,24 @@ use crate::config::{ConfigError, LogLevel};
 /// All that the diagnostics may say about a failure outside the configuration.
 #[derive(Clone, Copy, Debug)]
 pub enum Category {
+    Request,
     Connection,
     Statement,
+    Deadline,
     Migration,
+    Unconfirmed,
     Internal,
 }
 
 impl Category {
     fn name(self) -> &'static str {
         match self {
+            Self::Request => "request",
             Self::Connection => "connection",
             Self::Statement => "statement",
+            Self::Deadline => "deadline",
             Self::Migration => "migration",
+            Self::Unconfirmed => "unconfirmed",
             Self::Internal => "internal",
         }
     }
@@ -39,8 +46,22 @@ impl From<Cause> for Category {
     }
 }
 
+impl From<StoreError> for Category {
+    fn from(error: StoreError) -> Self {
+        match error {
+            StoreError::Unconfirmed => Self::Unconfirmed,
+            StoreError::Unavailable(cause) => cause.into(),
+            StoreError::Internal => Self::Internal,
+        }
+    }
+}
+
 pub fn report(category: Category) {
-    tracing::error!(category = %category.name());
+    match category {
+        // The client caused it, and can repeat it at will.
+        Category::Request => tracing::info!(category = %category.name()),
+        _ => tracing::error!(category = %category.name()),
+    }
 }
 
 /// Only the configuration adds the variable and its rule.
@@ -68,4 +89,9 @@ where
     let own_events = Targets::new().with_target(module_path!(), level);
     let lines = tracing_subscriber::fmt::layer().with_writer(writer);
     tracing_subscriber::registry().with(lines.with_filter(own_events))
+}
+
+/// Nothing if the step panics, without the message, which may have forbidden data.
+pub fn catch_panic<T>(step: impl FnOnce() -> T) -> Option<T> {
+    catch_unwind(AssertUnwindSafe(step)).ok()
 }
