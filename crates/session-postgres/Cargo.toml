@@ -9,7 +9,7 @@ workspace = true
 
 [features]
 # Disposable databases and the gates that control concurrency in them.
-testing = ["dep:tokio"]
+testing = []
 # The tests that need a PostgreSQL server in DATABASE_URL.
 database-tests = ["testing", "session-core/testing"]
 
@@ -17,7 +17,7 @@ database-tests = ["testing", "session-core/testing"]
 serde = { workspace = true }
 session-core = { workspace = true }
 sqlx = { workspace = true }
-tokio = { workspace = true, features = ["rt", "time"], optional = true }
+tokio = { workspace = true, features = ["rt", "time"] }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "net", "rt", "time"] }
