@@ -1536,6 +1536,18 @@
     },
     {
       "scenario": "GS15",
+      "name": "the same field inside another",
+      "changes": [
+        {"set":"/computed/$serde_json::private::RawValue","value":"1"}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/computed/$serde_json::private::RawValue","code":"expected_value"},
+        {"path":"/computed/$serde_json::private::RawValue","code":"invalid_id"}
+      ]
+    },
+    {
+      "scenario": "GS15",
       "name": "null in place of the document",
       "text": "null",
       "schema": false,
