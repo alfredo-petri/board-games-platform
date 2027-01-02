@@ -12,7 +12,6 @@ workspace = true
 testing = ["dep:tokio"]
 
 [dependencies]
-serde = { workspace = true }
 sha2 = { workspace = true }
 tokio = { workspace = true, features = ["macros"], optional = true }
 uuid = { workspace = true }

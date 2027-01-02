@@ -1093,7 +1093,6 @@ dependencies = [
 name = "session-core"
 version = "0.0.0"
 dependencies = [
- "serde",
  "sha2",
  "tokio",
  "uuid",
