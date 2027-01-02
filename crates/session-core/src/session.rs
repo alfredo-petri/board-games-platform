@@ -1,4 +1,11 @@
-use uuid::Uuid;
+use uuid::{Builder, Uuid};
+
+const NAMES: [&str; 3] = ["Brisa", "Farol", "Nuvem"];
+const COLORS: [PawnColor; 3] = [PawnColor::Blue, PawnColor::Green, PawnColor::Red];
+/// Names are numbered from 1 to this.
+const NUMBERS: u8 = 99;
+/// Squares are numbered from 1 to this.
+const SQUARES: u8 = 20;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Session {
@@ -35,16 +42,23 @@ pub trait Source: Send + Sync + 'static {
 }
 
 impl Session {
-    pub fn draw(_source: &impl Source) -> Self {
+    pub fn draw(source: &impl Source) -> Self {
+        let random = source.random_bytes();
+        let name = choose(source, NAMES);
+        let number = source.pick(NUMBERS) + 1;
         Self {
-            id: Uuid::nil(),
-            name: String::new(),
+            id: Builder::from_random_bytes(random).into_uuid(),
+            name: format!("{name} {number}"),
             state: State {
-                pawn_color: PawnColor::Green,
-                square: 0,
+                pawn_color: choose(source, COLORS),
+                square: source.pick(SQUARES) + 1,
             },
-            format_version: 0,
-            created_at_ms: 0,
+            format_version: 1,
+            created_at_ms: source.now_ms(),
         }
     }
+}
+
+fn choose<T: Copy>(source: &impl Source, list: [T; 3]) -> T {
+    list[usize::from(source.pick(3))]
 }
