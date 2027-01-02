@@ -1,7 +1,7 @@
 use serde_json::Value;
 
 use crate::problem::{Problem, in_order};
-use crate::{document, shape};
+use crate::{cycles, document, references, shape};
 
 /// A valid description of a game.
 #[derive(Clone, Debug, PartialEq)]
@@ -16,6 +16,10 @@ impl GameSpec {
         let document = document::parse(text).map_err(|problem| vec![problem])?;
         accept(shape::check(&document))?;
         let document = shape::normalized(&document);
+        accept(references::check(&document))?;
+        let mut problems = cycles::check_phases(&document);
+        problems.extend(cycles::check_computed(&cycles::uses(&document)));
+        accept(problems)?;
         Ok(Self {
             canonical: String::new(),
             document,
