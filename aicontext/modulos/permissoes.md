@@ -1,6 +1,6 @@
 # Permissões
 
-Consulte ao implementar qualquer ação que dependa de quem pede, da versão ou do que pode ser visto. **Situação: regras do piloto especificadas, nada implementado.** Vocabulário e pendências (P01 a P15) estão na [ESP-001](../../specs/001-piloto.md).
+Consulte ao implementar qualquer ação que dependa de quem pede, da versão ou do que pode ser visto. **Situação: especificadas; no código, só as negativas de M14, M15 e M19 para a [visita](identidade.md).** Vocabulário e pendências (P01 a P15) estão na [ESP-001](../../specs/001-piloto.md).
 
 ## Como decidir
 
@@ -55,8 +55,8 @@ A **equipe editorial** não é um dos papéis de uso: só aparece em M24. Fazer 
 | M16 | Jogar ou executar cenários de Preview | Cond. | Cond. | Cond. | P13 | Cond. | Não | Aceite vigente, versão validada, não submetida nem reprovada (P14). Para jogar, sala de teste aberta pelo autor; só o autor executa cenários |
 | M17 | Jogar ou executar cenários de Projeto privado não publicado | Não | Não | Não | Não | Não | Não | A única exceção é o teste de revisão, em M19 |
 | M18 | Submeter, contestar e reenviar versão | Não | Não | Não | Não | Sim | Não | Só projeto próprio |
-| M19 | Examinar e testar pacote congelado | Não | Não | Não | Não | Não | Cond. | Pacote atribuído. Abrir o conteúdo e testar só após análise satisfatória, em ambiente isolado e auditado; antes, só identificação e motivo do bloqueio |
-| M20 | Aprovar ou reprovar para um destino | Não | Não | Não | Não | Não | Cond. | Mesmo pacote que examinou; projeto próprio: P11. Aprovar só depois de P07 e, para audiência restrita, também de P06 |
+| M19 | Examinar e testar pacote congelado | Não | Não | Não | Não | Não | Cond. | Pacote atribuído, nunca de projeto próprio. Abrir o conteúdo e testar só após análise satisfatória, em ambiente isolado e auditado; antes, só identificação e motivo do bloqueio |
+| M20 | Aprovar ou reprovar para um destino | Não | Não | Não | Não | Não | Cond. | Mesmo pacote que examinou, nunca de projeto próprio (P11). Aprovar só depois de P07 e, para audiência restrita, também de P06 |
 | M21 | Suspender versão insegura | Não | Não | Não | Não | Não | P07 | — |
 | M22 | Jogar versão em publicação restrita | Cond. | Cond. | Cond. | P13 | Cond. | Não | Pessoa na audiência aprovada, depois de P06 e P07 |
 | M23 | Jogar versão do catálogo | Cond. | Cond. | Cond. | Cond. | Cond. | Cond. | Participante do piloto; bot conforme M06. Versão de autor só depois de P07 |
@@ -92,7 +92,7 @@ Cada linha vale para uma versão: submeter uma não bloqueia o teste de outra ve
 | Sorteio futuro | Ninguém | Todos, inclusive bot, simulação e assistência |
 | Rascunho e diagnósticos | Autor | Todos os demais |
 | Projeto em Preview | Autor; quem testa vê só o jogo | Demais pessoas e catálogo; equipe editorial até P15 |
-| Pacote congelado | Autor; revisor atribuído, conforme M19 | Revisor de outro pacote e equipe editorial, se for privado |
+| Pacote congelado | Autor; revisor atribuído, conforme M19 | Revisor de outro pacote e equipe editorial, nas duas modalidades |
 | Motivo da reprovação | Autor e revisor | Demais pessoas |
 | Chave de acesso à IA | Dispositivo do titular | Servidor, equipe, jogos, logs e navegador |
 
@@ -109,8 +109,8 @@ A filtragem acontece antes de serializar. Vale também para mensagens de erro, t
 | Anfitrião que também joga pede a mão de outro | Negado | M08 |
 | Anfitrião da audiência restrita convida alguém de fora | A pessoa pode entrar na sala, mas a partida dessa versão não inicia com ela | M05, M22 |
 | Revisor abre versão diferente da atribuída | Negado, sem confirmar que ela existe | M19 |
-| Revisor joga a versão restrita com amigos | Negado, salvo se estiver na audiência | M22 |
-| Revisor é autor do pacote | Não decide | M20, P11 |
+| Revisor joga a versão restrita com amigos | Negado como revisor; se estiver na audiência, joga como convidado ou jogador | M22 |
+| Revisor é autor do pacote | Não examina, não testa nem decide | M17, M19, M20, P11 |
 | Convidado removido volta com o link ou a conexão antiga | Negado; só com nova admissão | M01, M03 |
 | Bot consulta estado de outro assento | Negado; a visão dele não contém esse dado | M08 |
 | Simulação pede o sorteio real | Negado; o dado não existe na cópia | M08, M10 |

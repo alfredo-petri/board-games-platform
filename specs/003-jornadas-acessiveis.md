@@ -104,7 +104,7 @@ Não têm regra aprovada e **não concedem permissão**. Cabem ao proprietário.
 | L07 | Retorno ao assento por outro navegador, sem a sessão anterior | Assento e visão não são recuperados; entrada nova segue M01 e M06, sem herdar identidade | #8, #14 |
 | L08 | Texto final do aceite e dos avisos de direitos | Redação dos roteiros é ilustrativa | #8, #11 |
 
-As pendências da [ESP-001](001-piloto.md#decisões-pendentes) aparecem nos roteiros assim: P02, P03 e P12 em Jogar; P04 a P07, P14 e P15 em Criar; P06, P07, P11 e P14 na revisão. P09 impede dado real e P10 condiciona o aceite da ESP-001.
+As pendências da [ESP-001](001-piloto.md#decisões-pendentes) aparecem nos roteiros assim: P02, P03 e P12 em Jogar; P04 a P07, P14 e P15 em Criar; P06, P07, P11 e P14 na revisão. P09 impede dado real.
 
 ## Rastreabilidade
 

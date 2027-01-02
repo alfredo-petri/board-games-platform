@@ -24,7 +24,7 @@ Uma repetição sem limite é barrada na validação e não chega ao revisor. Po
 - **Foco:** título → item → título do pacote.
 - **Resultado:** abre a identificação do pacote e a situação da análise.
 - **Vê:** só pacotes atribuídos e, antes da análise satisfatória, só identificação e motivo do bloqueio. **Não vê:** nome e conteúdo do projeto, outros projetos de Lia e outros pacotes.
-- **Recuperação:** lista vazia, `review.none`: “Nenhum pacote atribuído a você.” Endereço de outro pacote, `content.not_found`: “Não encontramos este conteúdo.”, sem confirmar que existe. Projeto próprio, `review.own_project`: “Você não pode decidir sobre um projeto seu.” (P11)
+- **Recuperação:** lista vazia, `review.none`: “Nenhum pacote atribuído a você.” Endereço de outro pacote, `content.not_found`: “Não encontramos este conteúdo.”, sem confirmar que existe. Projeto próprio, `review.own_project`: “Você não pode examinar, testar nem decidir sobre um projeto seu.”, sem abrir o pacote (M19, P11)
 - **Referência:** C06, C10; M19, M20.
 
 ### RV02 — Conferir a análise

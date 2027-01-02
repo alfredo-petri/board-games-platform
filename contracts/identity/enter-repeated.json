@@ -1,0 +1,22 @@
+{
+  "name": "enter-repeated",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/visit",
+    "headers": { "Sec-Fetch-Site": ["same-origin"], "Content-Type": ["application/json"] },
+    "body": {
+      "invite": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "attempt": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "nickname": "Bia"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json",
+      "Set-Cookie": "__Host-visit=h_oB7T5ef8mgRt94kcUTZrekPCobp3oM9SL7Ss8Q_cs; Path=/; Max-Age=3600; HttpOnly; Secure; SameSite=Strict"
+    },
+    "body": { "nickname": "Bia", "expiresAt": "2027-01-01T13:00:00.123Z" }
+  }
+}

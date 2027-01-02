@@ -1,6 +1,6 @@
 # ESP-000 — Fundação e entrega contínua
 
-**Estado:** F0 e o ensaio técnico implementados no repositório. A prova no GitHub (CI, proteção da `main` e promoção) está pendente. F2 a F4 são propostas.
+**Estado:** F0 e o ensaio técnico implementados no repositório. A prova no GitHub (CI, proteção da `main` e promoção) está pendente. F2 está liberada; F3 e F4 são propostas.
 
 ## Objetivo
 
@@ -15,13 +15,13 @@ Todo código do produto nasce em um repositório público com CI, documentação
 | F0 | Documentos, verificador, limitador local e workflow de CI | Implementada |
 | F1 | Repositório público e proteção da `main` | Repositório criado; proteção pendente |
 | Ensaio de CD | Pacote técnico e promoção manual, sem publicar produto | Implementado; execução pendente |
-| F2 | Workspaces Rust e TypeScript com uma regra real cada | Proposta; antecipada só na sessão de exemplo |
+| F2 | Workspaces Rust e TypeScript com uma regra real cada | Liberada em 2027-01-02; em uso desde a sessão de exemplo |
 | F3 | Imagens e testes de navegador na `main` | Proposta; navegador antecipado só na sessão de exemplo |
 | F4 | Entrega no servidor, com volta ao digest anterior | Proposta |
 
-F2 depende do aceite da especificação do piloto, a [ESP-001](001-piloto.md). F3 e F4 acompanham a primeira tela jogável.
+F2 dependia do aceite da especificação do piloto, a [ESP-001](001-piloto.md), aceita em 2027-01-02 como base técnica. Cada entrega continua exigindo a própria spec revisada. F3 e F4 acompanham a primeira tela jogável.
 
-- [Exceção técnica à F2 para a BGP-7 (#7)](005-sessao-recuperavel.md#exceção-técnica-à-f2): **aceita em 2027-01-01**, só para essa entrega. Para as demais, a condição acima continua valendo.
+- [Exceção técnica à F2 para a BGP-7 (#7)](005-sessao-recuperavel.md#exceção-técnica-à-f2): **aceita em 2027-01-01**, só para essa entrega. Desde o aceite da ESP-001, novas entregas não precisam de exceção.
 
 ## Requisitos
 

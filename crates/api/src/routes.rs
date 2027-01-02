@@ -71,7 +71,7 @@ where
 }
 
 /// Refuses the other methods, including the HEAD that axum would answer as a GET.
-fn only<T>(methods: MethodRouter<T>, allowed: &'static str) -> MethodRouter<T>
+pub fn only<T>(methods: MethodRouter<T>, allowed: &'static str) -> MethodRouter<T>
 where
     T: Clone + Send + Sync + 'static,
 {
@@ -191,7 +191,7 @@ async fn ends_empty(mut body: Body) -> bool {
 }
 
 /// Turns a panic of the work into an internal error.
-async fn guard<T>(work: impl Future<Output = Result<T, StoreError>>) -> Result<T, StoreError> {
+pub async fn guard<T>(work: impl Future<Output = Result<T, StoreError>>) -> Result<T, StoreError> {
     let mut work = pin!(work);
     poll_fn(|cx| {
         let step = catch_panic(|| work.as_mut().poll(cx));
@@ -207,17 +207,17 @@ fn recorded(status: StatusCode, session: Session) -> Response {
     })
 }
 
-fn invalid_request() -> Response {
+pub fn invalid_request() -> Response {
     report(Category::Request);
     replies::invalid_request()
 }
 
-fn expired() -> Response {
+pub fn expired() -> Response {
     report(Category::Deadline);
     replies::unavailable()
 }
 
-fn refusal(error: StoreError) -> Response {
+pub fn refusal(error: StoreError) -> Response {
     match error {
         StoreError::Internal => replies::internal_error(),
         StoreError::Unconfirmed | StoreError::Unavailable(_) => replies::unavailable(),

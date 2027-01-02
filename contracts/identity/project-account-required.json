@@ -1,0 +1,16 @@
+{
+  "name": "project-account-required",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/trial-projects",
+    "headers": {
+      "Sec-Fetch-Site": ["same-origin"],
+      "Cookie": ["__Host-visit=h_oB7T5ef8mgRt94kcUTZrekPCobp3oM9SL7Ss8Q_cs"]
+    }
+  },
+  "response": {
+    "status": 403,
+    "headers": { "Cache-Control": "no-store", "Content-Type": "application/json" },
+    "body": { "code": "account_required" }
+  }
+}

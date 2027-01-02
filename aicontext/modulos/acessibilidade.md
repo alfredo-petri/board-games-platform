@@ -1,6 +1,6 @@
 # Acessibilidade
 
-Consulte ao desenhar, implementar ou testar tela, mensagem ou interação. **Situação: critérios propostos pela [ESP-003](../../specs/003-jornadas-acessiveis.md), ainda não aceitos.** Só a [sessão de exemplo](sessao-exemplo.md) tem tela: teclado, foco, avisos e textos verificados em DOM simulado; contraste, 320 px e axe, só no navegador, após o merge. Mesa, zonas e segredo: nada implementado. Quem pode ver cada informação está em [permissões](permissoes.md); este guia só define como ela é apresentada.
+Consulte ao desenhar, implementar ou testar tela, mensagem ou interação. **Situação: critérios propostos pela [ESP-003](../../specs/003-jornadas-acessiveis.md), ainda não aceitos.** Só a [sessão de exemplo](sessao-exemplo.md) e a [visita](../../specs/006-tela-visita.md) têm tela: teclado, foco, avisos e textos verificados em DOM simulado; contraste, 320 px e axe, só no navegador, após o merge. Mesa, zonas e segredo: nada implementado. Quem pode ver cada informação está em [permissões](permissoes.md); este guia só define como ela é apresentada.
 
 ## Referência
 

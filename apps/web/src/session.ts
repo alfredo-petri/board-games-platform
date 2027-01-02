@@ -43,7 +43,7 @@ function isState(value: unknown): value is Session["state"] {
   )
 }
 
-function isInstant(value: unknown): value is string {
+export function isInstant(value: unknown): value is string {
   if (!matches(value, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/)) return false
   // Impossible dates are either invalid or roll over to another day.
   const instant = new Date(value)

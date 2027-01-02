@@ -1,7 +1,7 @@
 use std::net::{Ipv4Addr, SocketAddr};
 use std::time::Duration;
 
-use api::config::{Config, LogLevel};
+use api::config::{Config, IdentityConfig, LogLevel};
 use serde_json::json;
 use session_postgres::PgConnectOptions;
 use tokio::net::TcpListener;
@@ -45,6 +45,20 @@ pub struct Api {
 
 impl Api {
     pub async fn start(database: PgConnectOptions, limits: Limits) -> Self {
+        Self::start_with(database, limits, None).await
+    }
+
+    /// With the identity mode on and visits of one hour.
+    pub async fn start_with_visits(database: PgConnectOptions, limits: Limits) -> Self {
+        let visit_lifetime = Duration::from_secs(3600);
+        Self::start_with(database, limits, Some(IdentityConfig { visit_lifetime })).await
+    }
+
+    async fn start_with(
+        database: PgConnectOptions,
+        limits: Limits,
+        identity: Option<IdentityConfig>,
+    ) -> Self {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await;
         let listener = listener.expect("find a port");
         let address = listener.local_addr().expect("read the address");
@@ -56,6 +70,7 @@ impl Api {
             acquire_timeout: Duration::from_millis(limits.acquire),
             statement_timeout: Duration::from_millis(limits.statement),
             request_timeout: Duration::from_millis(limits.request),
+            identity,
         });
         let server = tokio::spawn(async move {
             api::serve(listener, app).await.expect("serve the API");

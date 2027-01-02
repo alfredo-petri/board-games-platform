@@ -3,13 +3,21 @@
 use axum::Json;
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
+use identity_core::Visit;
 use serde::Serialize;
 use session_core::{PawnColor, Session};
 use time::OffsetDateTime;
 
 #[derive(Serialize)]
-struct Health {
+struct Status {
     status: &'static str,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Visiting<'a> {
+    nickname: &'a str,
+    expires_at: String,
 }
 
 #[derive(Serialize)]
@@ -35,7 +43,7 @@ struct State {
 }
 
 pub fn healthy() -> Response {
-    json(StatusCode::OK, Health { status: "ok" })
+    json(StatusCode::OK, Status { status: "ok" })
 }
 
 /// Nothing if the contract cannot represent the instant of the session.
@@ -55,6 +63,47 @@ pub fn recorded(status: StatusCode, session: Session) -> Option<Response> {
         created_at: rfc3339(session.created_at_ms)?,
     };
     Some(json(status, recorded))
+}
+
+/// Nothing if the contract cannot represent the end of the visit.
+pub fn visiting(status: StatusCode, visit: &Visit) -> Option<Response> {
+    let visiting = Visiting {
+        nickname: visit.nickname.as_str(),
+        expires_at: rfc3339(visit.expires_at_ms)?,
+    };
+    Some(json(status, visiting))
+}
+
+pub fn erased() -> Response {
+    json(StatusCode::OK, Status { status: "erased" })
+}
+
+pub fn session_required() -> Response {
+    refusal(StatusCode::UNAUTHORIZED, "session_required")
+}
+
+pub fn cross_origin() -> Response {
+    refusal(StatusCode::FORBIDDEN, "cross_origin")
+}
+
+pub fn account_required() -> Response {
+    refusal(StatusCode::FORBIDDEN, "account_required")
+}
+
+pub fn content_not_found() -> Response {
+    refusal(StatusCode::NOT_FOUND, "content_not_found")
+}
+
+pub fn invite_invalid() -> Response {
+    refusal(StatusCode::NOT_FOUND, "invite_invalid")
+}
+
+pub fn visit_active() -> Response {
+    refusal(StatusCode::CONFLICT, "visit_active")
+}
+
+pub fn invite_expired() -> Response {
+    refusal(StatusCode::GONE, "invite_expired")
 }
 
 pub fn invalid_request() -> Response {

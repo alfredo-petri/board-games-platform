@@ -4,6 +4,8 @@ import { fixture, type ResponseFixture, toResponse } from "./fixtures"
 interface Exchange {
   method: string
   reference: string
+  /** The content sent, already parsed. */
+  body: unknown
   /** Answers with a fixture, by name, or with a response built by the test. */
   respond: (response: string | ResponseFixture | Response) => void
   fail: () => void
@@ -24,6 +26,7 @@ export function stubTransport() {
     const exchange: Exchange = {
       method: init?.method ?? "GET",
       reference: new Headers(init?.headers).get("Example-Session-Reference") ?? "",
+      body: typeof init?.body === "string" ? JSON.parse(init.body) : undefined,
       respond: (response) => {
         if (typeof response === "string") resolve(toResponse(fixture(response).response))
         else resolve(response instanceof Response ? response : toResponse(response))

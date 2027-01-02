@@ -163,7 +163,7 @@ Todas aguardam aceite. D02 bloqueia a contestação.
 | D03 | Prestígio mais tesouros, desempate por prestígio e vitória compartilhada |
 | D04 | Retorno definitivo, com apoio, registro e contestação |
 | D05 | Três faróis em até cinco rodadas e demais parâmetros, sem balanceamento |
-| D06 | Duas revisões independentes, uma de regras e outra de privacidade; P10 segue aberta para a ESP-001 |
+| D06 | Duas revisões independentes, uma de regras e outra de privacidade, o mesmo número fixado depois por P10 |
 | D07 | Ganho de 1 para quem contesta certo e uma só contestação válida |
 | D08 | Maré leva o melhor tesouro de quem ficou fora |
 | D09 | A mesa nunca publica se uma alegação aceita era blefe |

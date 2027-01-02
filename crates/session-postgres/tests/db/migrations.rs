@@ -69,7 +69,7 @@ async fn s13_a_failed_migration_leaves_nothing_behind() {
     assert!(!database.has_table("half_done").await);
     database.assert_migrated().await;
     let recorded = database.number("SELECT count(*) FROM _sqlx_migrations");
-    assert_eq!(recorded.await, 1);
+    assert_eq!(recorded.await, 2);
     assert_eq!(crate::store(&database).ready().await, Ok(()));
 }
 

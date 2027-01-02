@@ -1,6 +1,6 @@
 # ESP-001 — Piloto: Jogar e Criar
 
-**Estado:** proposta, aguardando revisão independente e aceite do proprietário. Nada implementado. Depende da [ESP-000](000-fundacao.md).
+**Estado:** aceita em 2027-01-02, por delegação, como base técnica. Texto marcado como proposta segue provisório; pendências, negadas. Depende da [ESP-000](000-fundacao.md).
 
 ## Objetivo
 
@@ -101,7 +101,7 @@ A escolha entre **Preview compartilhado com a equipe** e **Projeto privado** vem
 
 ## Decisões pendentes
 
-Todas cabem ao proprietário. P01 a P10 vieram do planejamento; P11 a P15 surgiram ao montar e revisar a matriz.
+Todas cabem ao proprietário.
 
 | ID | O que falta decidir | Até decidir | Resolver antes de |
 | --- | --- | --- | --- |
@@ -114,8 +114,8 @@ Todas cabem ao proprietário. P01 a P10 vieram do planejamento; P11 a P15 surgir
 | P07 | Quem suspende uma versão e o efeito em partidas em andamento, histórico e replay | Nenhum papel suspende e nenhuma versão de autor é publicada | #22, #25 |
 | P08 | Prova mínima de cada contestação: [proposta](004-expedicao.md#prova-mínima-p08) | Contestação não é implementada | #6 |
 | P09 | Retenção e exclusão de fichas, auditoria e evidências: [matriz proposta](../aicontext/modulos/avaliacao.md#retenção-e-exclusão) | Sem dados reais | Coleta real; #8, #33 |
-| P10 | Número de revisões independentes para specs de autorização e privacidade | ESP-001 não é aceita | Aceite desta spec |
-| P11 | Se um revisor pode decidir sobre projeto próprio | Não pode | #22 |
+| P10 | **Decidida em 2027-01-02:** duas revisões independentes para specs de autorização e privacidade | — | — |
+| P11 | Se um revisor pode examinar, testar ou decidir sobre projeto próprio | Não pode | #22 |
 | P12 | O que vê quem está na sala sem assento | Só a sala, nunca a partida | #14, #25 |
 | P13 | Bots em jogos de autores e voto de bot em correções | Bot só na expedição; mesa com bot não aplica correção | #20, #24 |
 | P14 | Se a versão de Preview submetida ou reprovada continua testável pelo autor | Ninguém a joga, salvo o teste de revisão; outra versão validada segue testável | #18, #21, #22 |
@@ -146,7 +146,7 @@ Mecânicas da expedição: #6; percursos e acessibilidade: #5. #4 entrega só o 
 1. Os seis papéis têm permissões, condições e negativas na matriz.
 2. Edição, validação, simulação, teste, publicação restrita e catálogo estão separados, com os dados que atravessam cada [fronteira](../aicontext/arquitetura.md#fronteiras-do-piloto).
 3. Os 29 cenários apontam para uma entrega responsável e para a matriz.
-4. Uma revisão independente refaz E1 a E5 e os casos de acúmulo de papéis sobre o SHA examinado e chega às mesmas respostas.
+4. Duas revisões independentes refazem E1 a E5 e os casos de acúmulo de papéis sobre o SHA examinado e chegam às mesmas respostas.
 5. Nenhuma pendência aparece como permissão.
 
 As metas do piloto (4 de 5 iniciantes criam e alteram uma regra sem ajuda humana; 2 de 3 grupos voltam por conta própria em 14 dias) são hipóteses não medidas, nunca critério de merge.

@@ -1,3 +1,5 @@
+import { drawSecret, isSecret } from "./secret"
+
 const DATABASE = "example-session"
 const STORE = "reference"
 const KEY = "current"
@@ -64,12 +66,12 @@ function runTransaction(
     stored.onsuccess = () => {
       if (isLate()) {
         transaction.abort()
-      } else if (isReference(stored.result)) {
+      } else if (isSecret(stored.result)) {
         reference = stored.result
       } else if (stored.result !== undefined) {
         transaction.abort()
       } else if (mode === "readwrite") {
-        reference = generateReference()
+        reference = drawSecret()
         store.add(reference, KEY)
       }
     }
@@ -85,14 +87,3 @@ function runTransaction(
     }
   })
 }
-
-function generateReference(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(32))
-  return btoa(String.fromCharCode(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replaceAll("=", "")
-}
-
-const isReference = (value: unknown): value is string =>
-  typeof value === "string" && /^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(value)

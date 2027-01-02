@@ -1,0 +1,20 @@
+{
+  "name": "leave-erased",
+  "request": {
+    "method": "DELETE",
+    "path": "/api/v1/visit",
+    "headers": {
+      "Sec-Fetch-Site": ["same-origin"],
+      "Cookie": ["__Host-visit=h_oB7T5ef8mgRt94kcUTZrekPCobp3oM9SL7Ss8Q_cs"]
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json",
+      "Set-Cookie": "__Host-visit=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict"
+    },
+    "body": { "status": "erased" }
+  }
+}

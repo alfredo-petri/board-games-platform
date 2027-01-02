@@ -1,0 +1,18 @@
+{
+  "name": "enter-invite-invalid",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/visit",
+    "headers": { "Sec-Fetch-Site": ["same-origin"], "Content-Type": ["application/json"] },
+    "body": {
+      "invite": "BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "attempt": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "nickname": "Bia"
+    }
+  },
+  "response": {
+    "status": 404,
+    "headers": { "Cache-Control": "no-store", "Content-Type": "application/json" },
+    "body": { "code": "invite_invalid" }
+  }
+}

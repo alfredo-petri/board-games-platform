@@ -14,11 +14,9 @@ pub const METHODS: [&str; 7] = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "PO
 pub struct OpenApi(Value);
 
 impl OpenApi {
-    pub fn load() -> Self {
-        let path = concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../contracts/example-session.openapi.yaml",
-        );
+    /// From the name of a document in the folder of contracts.
+    pub fn load(name: &str) -> Self {
+        let path = format!("{}/../../contracts/{name}", env!("CARGO_MANIFEST_DIR"));
         let text = fs::read_to_string(path).expect("read the contract");
         let documents = Yaml::load_from_str(&text).expect("the contract is YAML");
         Self(to_json(&documents[0]))

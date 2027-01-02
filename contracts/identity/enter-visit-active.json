@@ -1,0 +1,22 @@
+{
+  "name": "enter-visit-active",
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/visit",
+    "headers": {
+      "Sec-Fetch-Site": ["same-origin"],
+      "Content-Type": ["application/json"],
+      "Cookie": ["__Host-visit=h_oB7T5ef8mgRt94kcUTZrekPCobp3oM9SL7Ss8Q_cs"]
+    },
+    "body": {
+      "invite": "DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "attempt": "EAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "nickname": "Bia"
+    }
+  },
+  "response": {
+    "status": 409,
+    "headers": { "Cache-Control": "no-store", "Content-Type": "application/json" },
+    "body": { "code": "visit_active" }
+  }
+}
