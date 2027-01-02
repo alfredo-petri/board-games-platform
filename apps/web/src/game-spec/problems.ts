@@ -44,3 +44,18 @@ export interface Problem {
   /** The broken limit or, for `unsupported_version`, the supported format. */
   readonly limit?: number
 }
+
+/** The pointer to a field or to a position inside the path. */
+export const pointer = (path: string, key: string | number) =>
+  `${path}/${String(key).replaceAll("~", "~0").replaceAll("/", "~1")}`
+
+/** In the order of the contract, by path and then by code. */
+export const inOrder = (problems: readonly Problem[]): Problem[] =>
+  [...problems].sort((a, b) => compareText(a.path, b.path) || compareText(a.code, b.code))
+
+/** Compares by code point. The operators of the language compare by UTF-16 unit. */
+function compareText(a: string, b: string): number {
+  let index = 0
+  while (index < a.length && a[index] === b[index]) index++
+  return (a.codePointAt(index) ?? -1) - (b.codePointAt(index) ?? -1)
+}
