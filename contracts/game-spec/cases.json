@@ -1350,6 +1350,15 @@
     },
     {
       "scenario": "GS14",
+      "name": "a fraction that a shorter calculation would lose",
+      "replace": ["\"sides\": 6","\"sides\": 6.00000000000000045"],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/sides","code":"expected_integer"}
+      ]
+    },
+    {
+      "scenario": "GS14",
       "name": "an integer that the browser rounds",
       "replace": ["\"sides\": 6","\"sides\": 9007199254740993"],
       "schema": false,
