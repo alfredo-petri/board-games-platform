@@ -15,3 +15,7 @@ pub const REPEATS: i64 = 100;
 pub const TITLE: usize = 80;
 /// The arguments of the operations that take several.
 pub const TERMS: (usize, usize) = (2, 8);
+pub const PHASES: usize = 32;
+pub const ACTIONS: usize = 64;
+pub const EFFECTS: usize = 32;
+pub const OPERATIONS: usize = 2_000;

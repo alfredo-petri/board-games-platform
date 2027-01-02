@@ -1,7 +1,7 @@
 use serde_json::Value;
 
 use crate::problem::{Problem, in_order};
-use crate::{cycles, document, references, shape};
+use crate::{cycles, document, references, shape, totals};
 
 /// A valid description of a game.
 #[derive(Clone, Debug, PartialEq)]
@@ -17,9 +17,7 @@ impl GameSpec {
         accept(shape::check(&document))?;
         let document = shape::normalized(&document);
         accept(references::check(&document))?;
-        let mut problems = cycles::check_phases(&document);
-        problems.extend(cycles::check_computed(&cycles::uses(&document)));
-        accept(problems)?;
+        accept(cycles_and_limits(&document))?;
         Ok(Self {
             canonical: String::new(),
             document,
@@ -35,6 +33,18 @@ impl GameSpec {
     pub fn canonical(&self) -> &str {
         &self.canonical
     }
+}
+
+fn cycles_and_limits(document: &Value) -> Vec<Problem> {
+    let uses = cycles::uses(document);
+    let mut problems = cycles::check_computed(&uses);
+    // Computed values in a cycle have no cost to add.
+    if problems.is_empty() {
+        problems = totals::check_operations(document, &uses);
+    }
+    problems.extend(cycles::check_phases(document));
+    problems.extend(totals::check(document));
+    problems
 }
 
 /// A stage with problems stops the next ones.

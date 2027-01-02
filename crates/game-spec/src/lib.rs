@@ -9,6 +9,7 @@ mod references;
 mod rules;
 mod shape;
 mod spec;
+mod totals;
 
 pub use history::{History, Revision};
 pub use problem::{Code, Problem};
