@@ -12,6 +12,7 @@ Consulte ao escrever testes ou alterar workflows. Contratos e cenários estão n
 | CI · `web` | PR e `main` | Lint, tipos, testes e build do cliente |
 | CI · `db` | PR e `main` | Só os testes que exigem PostgreSQL real |
 | CI · `ci` | PR e `main` | Portão: aprova só se os jobs acima passarem |
+| CI, por disparo manual em uma branch | Prova de teste em falha ou de mutação | Os mesmos jobs do PR, sem `e2e` nem `package` |
 | CI · `e2e` | Push na `main`, depois do portão | Testes em Chromium com cliente, API e PostgreSQL reais |
 | CI · `package` | Push na `main`, depois do portão e do `e2e` | Gera o pacote técnico, guardado por 7 dias |
 | Promotion rehearsal · `verify` e `promote` | Disparo manual na `main` | Confere o candidato, espera aprovação e registra o resultado |

@@ -14,6 +14,7 @@
 - Conferir status, cabeçalhos e corpo. Resposta fora do contrato vale como **sem resposta**.
 - Sem resposta, 500 ou 503 a uma escrita: **Conferir** com um GET, antes de oferecer nova tentativa.
 - A repetição da entrada usa o mesmo convite e a mesma tentativa.
+- A tela retira os espaços das pontas do apelido antes de conferir e enviar.
 
 ## Textos
 
@@ -22,6 +23,7 @@ Identificadores com prefixo `visit.`, salvo os de convite.
 | Identificador | Texto |
 | --- | --- |
 | `title` | Entrar no piloto |
+| `checking` | Conferindo a visita deste navegador… |
 | `opening` | Conferindo se há uma visita neste navegador… |
 | `unavailable` | Não foi possível conferir sua visita. |
 | `no_invite` | Para entrar, abra o link do convite que você recebeu. |
@@ -68,13 +70,13 @@ T: título. “Atual” preserva a posição da pessoa. Avisos ficam em uma úni
 | Estado | Aparece | Foco inicial → final | Próximo passo |
 | --- | --- | --- | --- |
 | Abrir | `title`, `opening` | T → T | GET. 200: Visita; 401 com convite bem formado: Formulário; 401 sem convite: Sem convite; 401 com fragmento malformado: Convite inválido; demais: Indisponível |
-| Indisponível | `title`, `unavailable`, `check` | Atual → botão | Abrir, no mesmo T |
+| Indisponível | `title`, `unavailable`, `check` | Atual → botão | Abrir, no mesmo T, com `checking` e o botão pendente |
 | Sem convite | `title`, `no_invite` | T → T | Abrir o link recebido; fim |
 | Formulário | `title`, `intro`, campo, `enter` | T → campo → botão | Entrar |
 | Erro no apelido | Formulário com `name_required` ou `name_invalid` junto ao campo | Campo | Corrigir; nada foi enviado |
 | Entrar | Formulário com `entering`, botão pendente | Atual → atual | POST. 201 ou 200: Visita com `entered`; 400: Erro no apelido; 403: Sem suporte; 404: Convite inválido; 410: Convite vencido; 409: Conferir a visita existente; demais: Conferir |
 | Conferir a entrada | `enter_interrupted`, botão pendente | Atual → atual | GET. 200: Entrada registrada; 401: Entrada ausente; demais: Incerto |
-| Conferir a visita existente | `entering`, botão pendente | Atual → atual | GET. 200: Visita com `already`; 401: Entrada ausente; demais: Incerto |
+| Conferir a visita existente | `checking`, botão pendente | Atual → atual | GET. 200: Visita com `already`; 401: Entrada ausente; demais: Incerto |
 | Entrada registrada | `enter_registered`, `continue` no lugar do botão | Atual → botão | Visita |
 | Entrada ausente | `enter_missing`, `retry` no lugar do botão | Atual → botão | Entrar, com a mesma tentativa |
 | Visita | T `active`, aviso se houver, apelido, prazo, `rename`, `leave` | Novo T | Corrigir; Sair |
@@ -82,7 +84,7 @@ T: título. “Atual” preserva a posição da pessoa. Avisos ficam em uma úni
 | Conferir a correção | `rename_interrupted`, `save` pendente | Atual → atual | GET. 200 com o apelido enviado: `renamed` e `continue`; 200 com outro: `rename_missing` e `save`; 401: Encerrada; demais: Incerto |
 | Sair | T `leave_title`, `leave_effect`, `confirm_leave`, `back` | Novo T → botão | DELETE. 200: Saiu; 401: Encerrada; 403: Sem suporte; demais: Conferir |
 | Conferir a saída | `leave_interrupted`, `confirm_leave` pendente | Atual → atual | GET. 401: Encerrada; 200: `leave_missing` e `confirm_leave`; demais: Incerto |
-| Incerto | `unknown`, `check` no lugar do botão principal | Atual → botão | Conferir, da mesma ação |
+| Incerto | `unknown`, `check` no lugar do botão principal | Atual → botão | Conferir, da mesma ação, com `checking` e o botão pendente |
 | Saiu | T `left`, `left_effect` | Novo T | Fim |
 | Encerrada | T `over`, `over_effect` | Novo T | Fim |
 | Convite vencido ou inválido | T `invite.expired` ou `invite.invalid` | Novo T | Pedir outro link; fim |

@@ -19,11 +19,11 @@ Cada teste prepara o estado direto no armazenamento e verifica primeiro a própr
 | I05 | Convite que vence em *t* | Entrar em *t* − 1 ms e em *t* | Antes: 201; em *t*: 410, sem visita | `rust`, `db` | Aceita no instante do vencimento |
 | I06 | Convite desconhecido, usado ou revogado | Entrar | 404 idêntico nos três | `rust`, `db` | Resposta distingue os casos |
 | I07 | Entrada registrada | Repetir com a mesma tentativa, com outra e após sair | Mesma visita e token; 404; 404 | `rust`, `db` | Cria outra visita, troca o token ou outra pessoa a recebe |
-| I08 | Um convite, duas pessoas | Entrar ao mesmo tempo, com barreira | Uma entra; a outra espera e recebe 404; uma visita | `db` | Duas visitas ou erro de conflito |
+| I08 | Um convite, duas pessoas | Entrar ao mesmo tempo, com [disputa controlada](#disputa-controlada) | Uma entra; a outra espera e recebe 404; uma visita | `db` | Duas visitas ou erro de conflito |
 | I09 | Um convite, mesma tentativa | Repetir enquanto a primeira não confirma | 201 e 200, mesmo token; uma visita | `db` | O segundo invalida o primeiro |
-| I10 | Navegador com visita ativa | Entrar com outro convite vigente | 409; o convite continua sem uso | `rust`, `db` | Troca de identidade ou gasta o convite |
+| I10 | Navegador com visita ativa | Entrar com outro convite: vigente, vencido e usado | 409, e o convite continua sem uso; 410; 404 | `rust`, `db` | Troca de identidade ou gasta o convite |
 | I11 | Visita que vence em *t* | Consultar, corrigir e sair em *t* − 1 ms e em *t* | Antes: 200; em *t*: 401, sem gravar | `rust`, `db` | Aceita no instante do vencimento |
-| I12 | Entrada ou correção em andamento | Revogar, com barreira | Nenhuma visita ativa ao final; a correção que esperou não grava | `db` | Visita sobrevive à revogação |
+| I12 | Entrada ou correção em andamento | Revogar, com disputa controlada | Nenhuma visita ativa ao final; a correção que esperou não grava | `db` | Visita sobrevive à revogação |
 | I13 | Cookie ausente, repetido, malformado, forjado, vencido, revogado ou de visita apagada | Consultar, corrigir, sair e criar projeto | O mesmo 401, byte a byte, sem `Set-Cookie` | `rust` | Alguma diferença indica o motivo |
 | I14 | Duas visitas | Cada uma consulta, corrige e sai | Só a própria é lida, mudada ou apagada | `rust`, `db` | Uma alcança a outra |
 | I15 | Visita ativa; sem visita | Criar projeto | 403 `account_required`; 401. No domínio, M15 e M19 negados como inexistente | `rust` | Visita cria, ou a recusa revela conteúdo |
@@ -37,11 +37,11 @@ Cada teste prepara o estado direto no armazenamento e verifica primeiro a própr
 | I23 | Contrato e exemplos | Comparar API e leitor da tela; introduzir divergências | Originais passam; cada divergência reprova | `rust`, `web` | Um lado aceita divergência |
 | I24 | Cada linha da tabela de estados | Percorrer por teclado; buscar segredos na página | Avisos, foco e próximos passos previstos; convite fora do endereço depois da entrada | `web`; `e2e` após o merge | Foco ou contexto perdido, envio repetido ou segredo visível |
 
-## Barreira
+## Disputa controlada
 
-Só no banco descartável, gatilho `AFTER INSERT` em `visits` pede a trava consultiva que o teste já tem. A entrada fica com o convite marcado e a visita escrita, sem confirmação. Avançar só após observar a espera nas visões do PostgreSQL: a primeira em `advisory`; a segunda entrada, ou a revogação, em `transactionid`, pela linha do convite.
+O próprio teste faz a primeira mudança em uma transação que mantém aberta: marca o convite e escreve a visita, ou revoga. Depois inicia a operação em prova em outra conexão e confirma a transação só quando a observa esperar por `transactionid` nas visões do PostgreSQL. Se a operação terminar sem esperar, o teste confirma e verifica o resultado do mesmo jeito: primeiro o resultado, depois a espera. Assim, uma operação ausente reprova pela própria regra, e uma que não espera também reprova.
 
-Na correção (I12), o teste revoga em transação própria, observa a correção esperar em `transactionid` e só então confirma. Os prazos do banco são os da [ESP-005](005-cenarios-sessao.md#barreira-de-gravação).
+Os prazos do banco precisam ser maiores que a observação, como na [ESP-005](005-cenarios-sessao.md#barreira-de-gravação).
 
 ## Mutações obrigatórias
 

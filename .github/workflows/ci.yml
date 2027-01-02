@@ -3,6 +3,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Proves a failing test on a branch without another pull request.
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:

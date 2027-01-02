@@ -48,9 +48,9 @@ Segredos têm 32 bytes, em base64url canônico sem preenchimento (43 caracteres)
 
 ## Visita
 
-1. Apelido: sem espaços nas pontas, de 1 a 30 caracteres Unicode, sem caractere de controle, invisível ou de direção de texto. Não é único e não identifica a pessoa.
+1. Apelido: sem espaços nas pontas, de 1 a 30 caracteres Unicode, sem caractere de controle, invisível ou de direção de texto (lista no contrato). O servidor recusa, nunca ajusta. Não é único e não identifica a pessoa.
 2. Entrar cria a visita com prazo absoluto, contado da entrada. Uso não a prolonga.
-3. Navegador com visita ativa não troca de identidade: outro convite válido recebe 409 `visit_active` e continua sem uso. É preciso sair antes.
+3. Navegador com visita ativa não troca de identidade: outro convite vigente recebe 409 `visit_active` e continua sem uso. É preciso sair antes. O convite é conferido primeiro: inválido ou vencido recebe a própria resposta, mesmo com visita ativa.
 4. **Repetição.** O pedido com o mesmo convite e a mesma tentativa devolve a mesma visita e o mesmo token enquanto ela estiver ativa, mesmo depois do prazo do convite. O apelido enviado na repetição é ignorado. Com outra tentativa, o convite está usado.
 5. **Token.** É o SHA-256 de `visit-token-v1`, 32 bytes sorteados pelo servidor e a tentativa, nessa ordem. O banco guarda os bytes sorteados e os resumos do token e da tentativa. Assim:
    - a repetição, mesmo tardia ou simultânea, não invalida o token já entregue;
@@ -97,7 +97,7 @@ Caminho e método → mesma origem → presença e forma do cookie → corpo →
 | Revogar durante a correção | A correção que esperou a revogação é negada e não grava |
 | Duas abas, sem cookie, com convites diferentes | Duas visitas; o navegador fica com o último cookie e a outra vence no prazo |
 
-Na API, cada escrita é uma instrução única, sem transação explícita. Só o comando de revogação usa transação: primeiro marca o convite e, em **outra** instrução, a visita, para enxergar a que foi confirmada durante a espera. O instante usado é o do início do pedido; a espera por trava é limitada pelos prazos da ESP-005.
+Na API, cada escrita é uma instrução única, sem transação explícita. Só o comando de revogação usa transação: primeiro marca o convite e, em **outra** instrução, a visita, para enxergar a que foi confirmada durante a espera. O instante usado é lido antes de chegar ao banco; a espera por trava é limitada pelos prazos da ESP-005.
 
 ## Falhas
 

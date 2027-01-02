@@ -24,6 +24,8 @@ paths:
         Use an invite once and start a visit, as a single operation. Repeating
         the request with the same invite and attempt returns the same visit and
         the same cookie while the visit is active, and ignores the nickname.
+        The invite is checked first: an invalid or expired one gets its own answer
+        even if the browser has an active visit.
         A 5xx response does not establish whether the visit was stored: check
         with GET before repeating. A browser with an active visit has to leave
         it first; its new invite stays unused.
@@ -211,6 +213,7 @@ components:
         at either end or with a control, invisible or text direction character.
       minLength: 1
       maxLength: 30
+      pattern: '^[^\u{0}-\u{1F}\u{7F}-\u{9F}\u{AD}\u{61C}\u{115F}\u{1160}\u{180E}\u{200B}-\u{200F}\u{2028}-\u{202E}\u{2060}-\u{206F}\u{2800}\u{3164}\u{FEFF}\u{FFA0}\u{FFF9}-\u{FFFB}\u{E0000}-\u{E007F}]+$'
     Entry:
       type: object
       description: At most 1024 bytes.
