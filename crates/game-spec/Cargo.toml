@@ -8,5 +8,6 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+serde = { workspace = true }
 # Without `float_roundtrip`, some numbers would be rounded differently from a browser.
 serde_json = { workspace = true, features = ["float_roundtrip"] }

@@ -1,3 +1,5 @@
+use crate::limits;
+
 /// What prevents a document from being valid, and in which field.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Problem {
@@ -118,4 +120,44 @@ impl Code {
             Self::TooManyOperations => "too_many_operations",
         }
     }
+}
+
+impl Problem {
+    pub(crate) fn new(path: impl Into<String>, code: Code) -> Self {
+        Self {
+            path: path.into(),
+            code,
+            limit: None,
+        }
+    }
+
+    pub(crate) fn with_limit(path: impl Into<String>, code: Code, limit: i64) -> Self {
+        Self {
+            path: path.into(),
+            code,
+            limit: Some(limit),
+        }
+    }
+
+    /// With a limit that counts something.
+    pub(crate) fn with_count(path: impl Into<String>, code: Code, limit: usize) -> Self {
+        Self::with_limit(path, code, i64::try_from(limit).unwrap_or(i64::MAX))
+    }
+}
+
+/// The pointer to a field inside the path.
+pub(crate) fn pointer(path: &str, key: &str) -> String {
+    let key = key.replace('~', "~0").replace('/', "~1");
+    format!("{path}/{key}")
+}
+
+/// The first problems in the order of the contract, by path and then by code.
+pub(crate) fn in_order(mut problems: Vec<Problem>) -> Vec<Problem> {
+    // The bytes of UTF-8 have the same order as the code points.
+    problems.sort_by(|a, b| {
+        let by_path = a.path.cmp(&b.path);
+        by_path.then_with(|| a.code.as_str().cmp(b.code.as_str()))
+    });
+    problems.truncate(limits::PROBLEMS);
+    problems
 }
