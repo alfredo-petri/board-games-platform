@@ -1,4 +1,5 @@
 import type { Problem } from "./problems"
+import { readGameSpec } from "./read"
 
 /** A valid version of a game. Neither the text nor its reading ever changes. */
 export interface Revision {
@@ -17,10 +18,11 @@ export type Proposal =
 export const EMPTY_HISTORY: History = Object.freeze([])
 
 /** Returns another history with the next revision. The given one stays as it was. */
-export function proposeRevision(_history: History, _text: string): Proposal {
-  return { ok: false, problems: [] }
+export function proposeRevision(history: History, text: string): Proposal {
+  const reading = readGameSpec(text)
+  if (!reading.ok) return reading
+  const revision = Object.freeze({ number: history.length + 1, text, canonical: reading.canonical })
+  return { ok: true, history: Object.freeze([...history, revision]) }
 }
 
-export function findRevision(_history: History, _number: number): Revision | undefined {
-  return undefined
-}
+export const findRevision = (history: History, number: number): Revision | undefined => history[number - 1]

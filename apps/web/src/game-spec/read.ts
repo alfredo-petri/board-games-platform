@@ -1,3 +1,4 @@
+import { canonicalOf } from "./canonical"
 import { checkComputedCycles, checkPhaseCycles, usesOf } from "./cycles"
 import { parseDocument } from "./document"
 import { LIMITS } from "./limits"
@@ -22,7 +23,9 @@ export function readGameSpec(text: string): Reading {
     const problems = check(spec)
     if (problems.length > 0) return refuse(problems)
   }
-  return { ok: true, spec, canonical: "" }
+  const canonical = canonicalOf(spec)
+  // Without what the canonical text leaves out, such as the sign of zero.
+  return { ok: true, spec: JSON.parse(canonical) as GameSpec, canonical }
 }
 
 function checkCyclesAndLimits(spec: GameSpec): Problem[] {
