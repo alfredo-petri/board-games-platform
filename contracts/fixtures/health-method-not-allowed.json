@@ -1,0 +1,9 @@
+{
+  "name": "health-method-not-allowed",
+  "request": { "method": "POST", "path": "/health/ready", "headers": {} },
+  "response": {
+    "status": 405,
+    "headers": { "Cache-Control": "no-store", "Content-Type": "application/json", "Allow": "GET" },
+    "body": { "code": "method_not_allowed" }
+  }
+}

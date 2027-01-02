@@ -1,6 +1,6 @@
 # Arquitetura
 
-Consulte ao definir limites, contratos ou dados. **Situação: direção aprovada, nada implementado.**
+Consulte ao definir limites, contratos ou dados. **Situação: direção aprovada.** Só a [sessão de exemplo](modulos/sessao-exemplo.md) está implementada, como ensaio das camadas e dos contratos; nenhum contexto abaixo existe ainda.
 
 ## Forma geral
 

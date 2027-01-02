@@ -1,0 +1,13 @@
+{
+  "name": "get-internal-error",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/example-session",
+    "headers": { "Example-Session-Reference": ["AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"] }
+  },
+  "response": {
+    "status": 500,
+    "headers": { "Cache-Control": "no-store", "Content-Type": "application/json" },
+    "body": { "code": "internal_error" }
+  }
+}

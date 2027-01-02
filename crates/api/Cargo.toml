@@ -1,0 +1,48 @@
+[package]
+name = "api"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "board-games-api"
+path = "src/main.rs"
+
+[[test]]
+name = "db"
+required-features = ["database-tests"]
+
+[features]
+# The tests that need a PostgreSQL server in DATABASE_URL.
+database-tests = []
+
+[dependencies]
+axum = { workspace = true }
+rand = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+session-core = { workspace = true }
+session-postgres = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true, features = [
+    "macros",
+    "net",
+    "rt-multi-thread",
+    "signal",
+    "sync",
+    "time",
+] }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+[dev-dependencies]
+regex = { workspace = true }
+saphyr = { workspace = true }
+session-core = { workspace = true, features = ["testing"] }
+session-postgres = { workspace = true, features = ["testing"] }
+sqlx = { workspace = true }
+tokio = { workspace = true, features = ["io-util", "process", "sync", "test-util"] }
+tower = { workspace = true }

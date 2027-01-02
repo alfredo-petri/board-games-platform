@@ -1,0 +1,13 @@
+{
+  "name": "get-short-reference",
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/example-session",
+    "headers": { "Example-Session-Reference": ["AAAA"] }
+  },
+  "response": {
+    "status": 400,
+    "headers": { "Cache-Control": "no-store", "Content-Type": "application/json" },
+    "body": { "code": "invalid_request" }
+  }
+}

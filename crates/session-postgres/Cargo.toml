@@ -1,0 +1,27 @@
+[package]
+name = "session-postgres"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# Disposable databases and the gates that control concurrency in them.
+testing = []
+# The tests that need a PostgreSQL server in DATABASE_URL.
+database-tests = ["testing", "session-core/testing"]
+
+[dependencies]
+serde = { workspace = true }
+session-core = { workspace = true }
+sqlx = { workspace = true }
+tokio = { workspace = true, features = ["rt", "time"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "net", "rt", "time"] }
+
+[[test]]
+name = "db"
+required-features = ["database-tests"]

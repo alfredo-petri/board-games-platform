@@ -34,6 +34,18 @@ A máquina é compartilhada com outras pessoas e outros projetos.
 - Use somente o Docker do próprio usuário, com contêineres de prefixo próprio e limite de memória. Não toque em processo ou contêiner que você não criou.
 - Encerre servidor, contêiner e navegador ao terminar a tarefa.
 
+## Workspaces
+
+| Pasta | Ferramenta | Regra |
+| --- | --- | --- |
+| `crates/` | Cargo, com a versão de `rust-toolchain.toml` | Dependências apontam para `session-core`, que não conhece HTTP nem SQL |
+| `apps/web` | pnpm | Só `react` e `react-dom` chegam ao navegador |
+| `contracts/` | Nenhuma | Rust e TypeScript testam contra os mesmos arquivos; mudar o contrato exige mudar a spec |
+
+- Versões exatas nos manifestos. A CI usa `--locked` e `--frozen-lockfile`: mudança de dependência leva o lockfile no mesmo commit.
+- Sem Rust na máquina, compilação e testes dos crates ficam na CI. Prova vermelha só vale com compilação, lint e formato aprovados e falha na asserção da própria regra.
+- Migração aplicada não é editada: mudança de esquema é uma migração nova.
+
 ## Convenções
 
 - Código, commits e PRs em inglês, com Conventional Commits. `pnpm` para TypeScript e `cargo` para Rust, com lockfiles versionados.

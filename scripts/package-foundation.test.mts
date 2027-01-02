@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { dirname, join, resolve } from "node:path"
+import { dirname, join, relative, resolve } from "node:path"
 import { afterEach, beforeEach, test } from "node:test"
 
 import { checkDocs } from "./check-docs.mts"
@@ -102,6 +102,15 @@ test("rejects an occupied output folder", () => {
 test("rejects an invalid source identity", () => {
   assert.throws(() => pack(["README.md"], { sha: "main" }), /commit SHA/)
   assert.throws(() => pack(["README.md"], { repository: "" }), /repository/)
+})
+
+test("packages every contract file that the specs rely on", () => {
+  const root = resolve(import.meta.dirname, "..")
+  const contracts = readdirSync(join(root, "contracts"), { recursive: true, withFileTypes: true })
+    .filter((entry) => !entry.isDirectory())
+    .map((entry) => relative(root, join(entry.parentPath, entry.name)))
+  assert.ok(contracts.length > 0)
+  assert.deepEqual(contracts.filter((path) => !PACKAGE_FILES.includes(path)), [])
 })
 
 test("packages this repository without private content and with consistent documents", () => {

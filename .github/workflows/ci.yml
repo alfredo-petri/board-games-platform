@@ -35,9 +35,84 @@ jobs:
           echo "${ACTIONLINT_SHA256}  ${archive}" | sha256sum --check
           tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
           "$RUNNER_TEMP/actionlint"
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, submodules: false }
+      - run: rustup toolchain install
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
+        with: &cargo-cache
+          path: &cargo-paths |
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+            target
+          key: cargo-${{ github.job }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - name: Test without a database
+        run: cargo test --workspace --features session-core/testing --no-fail-fast --locked
+      # A failed step does not hide the result of the next ones.
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - name: Check the format
+        if: ${{ !cancelled() }}
+        run: cargo fmt --all --check
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: cargo build --workspace --locked
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+        with: *cargo-cache
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, submodules: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, package-manager-cache: false }
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm web:lint
+      - run: pnpm web:types
+      - run: pnpm web:test
+      - run: pnpm web:build
+  db:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services: &database
+      postgres:
+        image: postgres:18.7@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
+        env:
+          POSTGRES_PASSWORD: disposable-ci-password
+        ports: ["127.0.0.1:5432:5432"]
+        options: >-
+          --health-cmd "pg_isready --username postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    env: &database-url
+      DATABASE_URL: postgres://postgres:disposable-ci-password@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, submodules: false }
+      - run: rustup toolchain install
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: cache
+        with: *cargo-cache
+      - name: Test against PostgreSQL
+        run: >-
+          cargo test --package session-postgres --package api
+          --features session-postgres/database-tests,api/database-tests
+          --test db --no-fail-fast --locked
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'
+        with: *cargo-cache
   ci:
     if: always()
-    needs: [docs, workflows]
+    needs: [docs, workflows, rust, web, db]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -45,9 +120,46 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
         run: echo "$NEEDS" | jq -e 'length > 0 and all(.[]; .result == "success")'
-  package:
+  e2e:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services: *database
+    env: *database-url
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, submodules: false }
+      - run: rustup toolchain install
+      # Saved by the rust job, which finishes before this one starts.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: *cargo-paths
+          key: cargo-rust-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, package-manager-cache: false }
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Build the API
+        run: cargo build --locked --package api
+      - name: Migrate the database
+        run: target/debug/board-games-api migrate
+      - run: pnpm web:build
+      - name: Install Chromium
+        run: pnpm --filter web exec playwright install --with-deps --only-shell chromium
+      - name: Test in the browser
+        run: pnpm web:e2e
+      # Nothing else from the tests is kept: it could have the reference of a session.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: e2e-screenshots-${{ github.sha }}
+          path: apps/web/test-results/screenshots
+          retention-days: 7
+          overwrite: true
+  package:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [ci, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

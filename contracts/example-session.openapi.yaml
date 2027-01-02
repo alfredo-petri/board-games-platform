@@ -1,0 +1,290 @@
+openapi: 3.1.0
+info:
+  title: Synthetic example session
+  version: 1.0.0
+  description: |
+    Same origin only, without CORS. No account, identity or permissions.
+    All application responses, including errors and health checks, require
+    Cache-Control: no-store. Never echo the reference or its digest.
+    Resolve the route and method before validating the request. The fallback
+    responses below cover requests outside the declared operations. As required
+    by HTTP, HEAD responses omit the body.
+x-fallback-responses:
+  '404':
+    $ref: '#/components/responses/RouteNotFound'
+  '405':
+    $ref: '#/components/responses/MethodNotAllowed'
+paths:
+  /api/v1/example-session:
+    parameters:
+      - $ref: '#/components/parameters/Reference'
+    put:
+      operationId: createOrReadExampleSession
+      description: |
+        Send no body. Validate the reference before waiting for the body;
+        an invalid reference returns 400 immediately. The first body byte
+        returns 400 without waiting for the end. If neither a byte nor the
+        end arrives by the absolute request deadline, return 503 (internal
+        diagnostic: deadline). Do not access storage or start a write until
+        an empty body ends, including when the client disconnects early.
+        Create once per reference;
+        never update a stored session. A 5xx response does not establish
+        whether the write committed. Check with GET using the same reference.
+      responses:
+        '201':
+          description: Newly committed session.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+              examples:
+                recorded:
+                  $ref: '#/components/examples/Recorded'
+        '200':
+          $ref: '#/components/responses/Recorded'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    get:
+      operationId: readExampleSession
+      description: Read without creating or modifying a session.
+      responses:
+        '200':
+          $ref: '#/components/responses/Recorded'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '404':
+          description: No committed session visible at read time. A pending write may still commit.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionNotFound'
+              example: { code: session_not_found }
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /health/live:
+    get:
+      operationId: checkLiveness
+      description: Check the running process without accessing the database.
+      responses:
+        '200':
+          $ref: '#/components/responses/Healthy'
+  /health/ready:
+    get:
+      operationId: checkReadiness
+      description: |
+        Check database access and exact agreement with embedded migrations.
+        Internal readiness errors, including panics, return 503 service_unavailable,
+        never 500 (internal diagnostic: internal). Liveness still returns 200.
+      responses:
+        '200':
+          $ref: '#/components/responses/Healthy'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+components:
+  parameters:
+    Reference:
+      name: Example-Session-Reference
+      in: header
+      required: true
+      description: |
+        Exactly one field, counted case-insensitively. Reject missing, repeated,
+        comma-joined or malformed values. Encode 32 browser-generated random
+        bytes as canonical unpadded base64url; the last two pad bits are zero.
+        The example encodes 32 zero bytes for tests only.
+      schema:
+        type: string
+        minLength: 43
+        maxLength: 43
+        pattern: '^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$'
+      example: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+  headers:
+    NoStore:
+      required: true
+      schema:
+        type: string
+        const: no-store
+      example: no-store
+  examples:
+    Recorded:
+      value:
+        id: '00000000-0000-4000-8000-000000000001'
+        name: Brisa 42
+        state: { pawnColor: blue, square: 7 }
+        formatVersion: 1
+        createdAt: '2027-01-01T12:00:00.123Z'
+  schemas:
+    Session:
+      type: object
+      additionalProperties: false
+      required: [id, name, state, formatVersion, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+          minLength: 36
+          maxLength: 36
+          pattern: '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+        name:
+          type: string
+          minLength: 7
+          maxLength: 8
+          pattern: '^(Brisa|Farol|Nuvem) [1-9][0-9]?$'
+        state:
+          $ref: '#/components/schemas/State'
+        formatVersion:
+          type: integer
+          const: 1
+        createdAt:
+          type: string
+          format: date-time
+          description: Valid UTC calendar timestamp with exactly three fractional digits.
+          minLength: 24
+          maxLength: 24
+          pattern: '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{3}Z$'
+    State:
+      type: object
+      additionalProperties: false
+      required: [pawnColor, square]
+      properties:
+        pawnColor:
+          type: string
+          enum: [blue, green, red]
+        square:
+          type: integer
+          minimum: 1
+          maximum: 20
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: { type: string, const: ok }
+    InvalidRequest:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, const: invalid_request }
+    SessionNotFound:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, const: session_not_found }
+    RouteNotFound:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, const: route_not_found }
+    MethodNotAllowed:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, const: method_not_allowed }
+    Unavailable:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, const: service_unavailable }
+    InternalError:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: { type: string, const: internal_error }
+  responses:
+    Recorded:
+      description: Previously committed session, unchanged.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Session'
+          examples:
+            recorded:
+              $ref: '#/components/examples/Recorded'
+    Healthy:
+      description: The requested check passed.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Health'
+          example: { status: ok }
+    InvalidRequest:
+      description: Missing, repeated or malformed reference, or a nonempty PUT body. No write attempted.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/InvalidRequest'
+          example: { code: invalid_request }
+    RouteNotFound:
+      description: Unknown path.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RouteNotFound'
+          example: { code: route_not_found }
+    MethodNotAllowed:
+      description: Unsupported method on a known path. Allow lists the operations for that path.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        Allow:
+          required: true
+          schema:
+            type: string
+            enum: ['GET, PUT', GET]
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/MethodNotAllowed'
+          example: { code: method_not_allowed }
+    Unavailable:
+      description: |
+        Database unavailable, migrations not ready, internal readiness error,
+        deadline reached (including an unfinished PUT body with no bytes received)
+        or write outcome unknown.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Unavailable'
+          example: { code: service_unavailable }
+    InternalError:
+      description: Unexpected internal error.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/InternalError'
+          example: { code: internal_error }

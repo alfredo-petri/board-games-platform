@@ -29,6 +29,10 @@ Contrato proposto para quando houver produto. Imagens, registro e deploy não es
 
 O deploy exige aprovação do proprietário até haver histórico de reversão testada. O disparo usa credencial restrita a essa ação e indisponível para PR de fork.
 
+## Antes de implantar a API
+
+Limites da [sessão de exemplo](modulos/sessao-exemplo.md#limites) a resolver antes de qualquer ambiente. O processo lê variáveis `PG*` e `.pgpass`, além de `DATABASE_URL`: `PGHOSTADDR`, por exemplo, pode trocar o banco de destino. Não as defina no ambiente da API.
+
 ## Isolamento de código de terceiros
 
 A direção proposta é Docker com gVisor, sujeita a prova. Ela exige instalar um runtime no servidor compartilhado, com acordo de quem o usa. Até lá só há regras declarativas próprias, sem código externo em execução.

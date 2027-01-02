@@ -1,0 +1,9 @@
+{
+  "name": "not-ready",
+  "request": { "method": "GET", "path": "/health/ready", "headers": {} },
+  "response": {
+    "status": 503,
+    "headers": { "Cache-Control": "no-store", "Content-Type": "application/json" },
+    "body": { "code": "service_unavailable" }
+  }
+}
