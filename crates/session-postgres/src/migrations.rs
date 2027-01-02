@@ -4,16 +4,18 @@ use sqlx::postgres::{PgConnectOptions, PgConnection};
 use sqlx::{ConnectOptions, Connection, SqlSafeStr};
 
 const EXAMPLE_SESSIONS: &str = include_str!("../migrations/0001_create_example_sessions.sql");
+const VISITS: &str = include_str!("../migrations/0002_create_visits.sql");
 
 /// The migrations embedded in this version.
 pub fn migrator() -> Migrator {
-    Migrator::with_migrations(vec![Migration::new(
-        1,
-        "create example sessions".into(),
-        MigrationType::Simple,
-        EXAMPLE_SESSIONS.into_sql_str(),
-        false,
-    )])
+    let migration = |version, description: &'static str, sql: &'static str| {
+        let kind = MigrationType::Simple;
+        Migration::new(version, description.into(), kind, sql.into_sql_str(), false)
+    };
+    Migrator::with_migrations(vec![
+        migration(1, "create example sessions", EXAMPLE_SESSIONS),
+        migration(2, "create visits", VISITS),
+    ])
 }
 
 /// Applies the embedded migrations that are still missing.
