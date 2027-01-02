@@ -1,5 +1,6 @@
 //! The declarative description of a game: format 1, its validation and its revisions.
 
+mod canonical;
 mod cycles;
 mod document;
 mod history;

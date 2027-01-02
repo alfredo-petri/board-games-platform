@@ -1,7 +1,7 @@
 use serde_json::Value;
 
 use crate::problem::{Problem, in_order};
-use crate::{cycles, document, references, shape, totals};
+use crate::{canonical, cycles, document, references, shape, totals};
 
 /// A valid description of a game.
 #[derive(Clone, Debug, PartialEq)]
@@ -19,7 +19,7 @@ impl GameSpec {
         accept(references::check(&document))?;
         accept(cycles_and_limits(&document))?;
         Ok(Self {
-            canonical: String::new(),
+            canonical: canonical::write(&document),
             document,
         })
     }
