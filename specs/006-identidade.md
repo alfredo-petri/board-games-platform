@@ -94,7 +94,7 @@ Caminho e método → mesma origem → presença e forma do cookie → corpo →
 | Dois usos do mesmo convite | Um cria; o outro espera a confirmação e recebe `invite_invalid` |
 | Duas repetições da mesma tentativa | A mesma visita e o mesmo token |
 | Revogar durante a entrada | Se a entrada confirmar antes, a visita nasce e é revogada em seguida; se depois, não nasce |
-| Revogar durante a correção | A correção que esperou a revogação é negada e não grava |
+| Revogar durante a correção ou a saída | A operação que esperou a revogação é negada e não grava nem apaga |
 | Duas abas, sem cookie, com convites diferentes | Duas visitas; o navegador fica com o último cookie e a outra vence no prazo |
 
 Na API, cada escrita é uma instrução única, sem transação explícita. Só o comando de revogação usa transação: primeiro marca o convite e, em **outra** instrução, a visita, para enxergar a que foi confirmada durante a espera. O instante usado é lido antes de chegar ao banco; a espera por trava é limitada pelos prazos da ESP-005.

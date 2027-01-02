@@ -23,7 +23,7 @@ Cada teste prepara o estado direto no armazenamento e verifica primeiro a própr
 | I09 | Um convite, mesma tentativa | Repetir enquanto a primeira não confirma | 201 e 200, mesmo token; uma visita | `db` | O segundo invalida o primeiro |
 | I10 | Navegador com visita ativa | Entrar com outro convite: vigente, vencido e usado | 409, e o convite continua sem uso; 410; 404 | `rust`, `db` | Troca de identidade ou gasta o convite |
 | I11 | Visita que vence em *t* | Consultar, corrigir e sair em *t* − 1 ms e em *t* | Antes: 200; em *t*: 401, sem gravar | `rust`, `db` | Aceita no instante do vencimento |
-| I12 | Entrada ou correção em andamento | Revogar, com disputa controlada | Nenhuma visita ativa ao final; a correção que esperou não grava | `db` | Visita sobrevive à revogação |
+| I12 | Entrada, correção ou saída em andamento | Revogar, com disputa controlada | Nenhuma visita ativa ao final; a operação que esperou não grava nem apaga | `db` | Visita sobrevive à revogação |
 | I13 | Cookie ausente, repetido, malformado, forjado, vencido, revogado ou de visita apagada | Consultar, corrigir, sair e criar projeto | O mesmo 401, byte a byte, sem `Set-Cookie` | `rust` | Alguma diferença indica o motivo |
 | I14 | Duas visitas | Cada uma consulta, corrige e sai | Só a própria é lida, mudada ou apagada | `rust`, `db` | Uma alcança a outra |
 | I15 | Visita ativa; sem visita | Criar projeto | 403 `account_required`; 401. No domínio, M15 e M19 negados como inexistente | `rust` | Visita cria, ou a recusa revela conteúdo |

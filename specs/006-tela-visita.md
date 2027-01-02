@@ -6,7 +6,7 @@
 
 ## Endereço
 
-`/entrar#<convite>`. O título do documento é sempre “Entrar no piloto”. O convite fica no endereço até a visita existir, para permitir recarregar; depois é retirado do endereço e da entrada atual do histórico. Convite, tentativa e token nunca aparecem na tela, no título, em aviso ou no console. A tentativa fica só na memória da página.
+`/entrar#<convite>`. O título do documento é sempre “Entrar no piloto”. O convite fica no endereço até a visita existir, para permitir recarregar; depois é retirado do endereço e da entrada atual do histórico, também quando a visita já existia ao abrir. Convite, tentativa e token nunca aparecem na tela, no título, em aviso ou no console. A tentativa fica só na memória da página.
 
 ## Pedidos
 
@@ -61,7 +61,7 @@ Identificadores com prefixo `visit.`, salvo os de convite.
 
 Botões: `enter` **Entrar**; `retry` **Tentar novamente**; `check` **Conferir de novo**; `continue` **Continuar**; `rename` **Corrigir apelido**; `save` **Salvar**; `leave` **Sair e apagar**; `confirm_leave` **Confirmar saída**; `back` **Voltar**.
 
-O horário segue o idioma e o fuso do navegador, com data e hora.
+O prazo mostra data e hora em pt-BR, no fuso do navegador.
 
 ## Estados
 
@@ -103,7 +103,7 @@ T: título. “Atual” preserva a posição da pessoa. Avisos ficam em uma úni
 - Erro no apelido: `aria-invalid` e `aria-describedby` no campo, texto junto dele, sem depender de cor, e nenhum texto na região `status`.
 - Botões em ordem de leitura: principal e depois `back`. Alvo de ao menos 24 px; a página cabe em 320 px.
 - Saída tem tela própria de confirmação, não sobreposição.
-- O apelido é mostrado isolado do texto ao redor quanto à direção de escrita (`bdi`).
+- O apelido aparece entre marcas de isolamento de direção (U+2068 e U+2069), para não alterar o texto ao redor.
 
 ## Como verificar
 
