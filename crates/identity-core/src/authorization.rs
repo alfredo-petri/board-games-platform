@@ -23,7 +23,11 @@ pub enum Refusal {
     NotFound,
 }
 
-/// Not implemented yet: allows everything.
-pub fn authorize(_person: Person, _action: Action) -> Result<(), Refusal> {
-    Ok(())
+/// Decides without any default: a new person or action does not compile before it has a decision.
+pub fn authorize(person: Person, action: Action) -> Result<(), Refusal> {
+    match (person, action) {
+        (Person::Visitor, Action::CreateProject) => Err(Refusal::AccountRequired),
+        (Person::Visitor, Action::EditProject) => Err(Refusal::NotFound),
+        (Person::Visitor, Action::ExaminePackage) => Err(Refusal::NotFound),
+    }
 }

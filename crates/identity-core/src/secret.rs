@@ -2,15 +2,12 @@ use std::fmt;
 use std::str::FromStr;
 
 use base64::Engine;
-use base64::alphabet::URL_SAFE;
-use base64::engine::general_purpose::{GeneralPurpose, NO_PAD};
 use base64::prelude::BASE64_URL_SAFE_NO_PAD;
 use session_core::Source;
 use sha2::{Digest, Sha256};
 
-/// Not implemented yet: also reads texts that are not canonical.
-const LENIENT: GeneralPurpose =
-    GeneralPurpose::new(&URL_SAFE, NO_PAD.with_decode_allow_trailing_bits(true));
+/// Separates these tokens from any other use of the same bytes.
+const TOKEN_LABEL: &[u8] = b"visit-token-v1";
 
 /// 32 bytes that prove an invite, an attempt or a visit. Only the digest may be stored.
 #[derive(Clone)]
@@ -28,16 +25,23 @@ pub struct SecretDigest([u8; 32]);
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Seed([u8; 32]);
 
-/// Not implemented yet: the token is the attempt itself.
-pub fn visit_token(_seed: &Seed, attempt: &Secret) -> Secret {
-    attempt.clone()
+/// The token of a visit.
+///
+/// A repetition of the attempt gets the same token, even if an earlier request ends after it.
+/// The storage alone cannot make the token, and neither can the page.
+pub fn visit_token(seed: &Seed, attempt: &Secret) -> Secret {
+    let mut hasher = Sha256::new();
+    hasher.update(TOKEN_LABEL);
+    hasher.update(seed.0);
+    hasher.update(attempt.0);
+    Secret(hasher.finalize().into())
 }
 
 impl FromStr for Secret {
     type Err = InvalidSecret;
 
     fn from_str(text: &str) -> Result<Self, Self::Err> {
-        let bytes = LENIENT.decode(text);
+        let bytes = BASE64_URL_SAFE_NO_PAD.decode(text);
         let bytes = bytes.map_err(|_| InvalidSecret)?;
         bytes.try_into().map(Self).map_err(|_| InvalidSecret)
     }
