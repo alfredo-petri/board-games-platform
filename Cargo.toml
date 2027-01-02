@@ -11,10 +11,12 @@ publish = false
 unsafe_code = "forbid"
 
 [workspace.dependencies]
+identity-core = { path = "crates/identity-core" }
 session-core = { path = "crates/session-core" }
 session-postgres = { path = "crates/session-postgres" }
 
 axum = { version = "=0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
+base64 = { version = "=0.22.1", default-features = false, features = ["alloc"] }
 rand = "=0.10.5"
 regex = "=1.13.2"
 saphyr = { version = "=0.5.0", default-features = false }

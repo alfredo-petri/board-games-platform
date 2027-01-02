@@ -6,11 +6,13 @@
 
 mod barrier;
 mod database;
+mod rows;
 mod wait;
 
 pub use self::barrier::Barrier;
 pub use self::database::{TestDatabase, insert_session};
-pub use self::wait::{eventually, wait_for_locks};
+pub use self::rows::{insert_invite, insert_visit};
+pub use self::wait::{eventually, wait_for_locks, waits_for_the_holder};
 
 /// Statements that make the history of migrations differ from the embedded one.
 pub const DIVERGENT_HISTORIES: [(&str, &str); 4] = [

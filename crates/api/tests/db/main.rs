@@ -1,6 +1,7 @@
 //! The API with a PostgreSQL server in `DATABASE_URL`, where each test creates its own database.
 
 mod availability;
+mod identity;
 mod migrations;
 mod proxy;
 mod server;

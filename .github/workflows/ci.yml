@@ -53,7 +53,7 @@ jobs:
             target
           key: cargo-${{ github.job }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
       - name: Test without a database
-        run: cargo test --workspace --features session-core/testing --no-fail-fast --locked
+        run: cargo test --workspace --features session-core/testing,identity-core/testing --no-fail-fast --locked
       # A failed step does not hide the result of the next ones.
       - name: Lint
         if: ${{ !cancelled() }}

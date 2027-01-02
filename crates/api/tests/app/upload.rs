@@ -19,34 +19,29 @@ pub struct Upload {
 impl Upload {
     /// Sends the headers and leaves the body pending.
     pub async fn start(app: &Router, references: &[&str]) -> Self {
-        let (mut stream, server) = duplex(65_536);
-        let app = app.clone();
-        tokio::spawn(async move {
-            let _ = axum::serve(Single(Some(server)), app).await;
-        });
         let mut head = format!("PUT {SESSION} HTTP/1.1\r\nHost: localhost\r\n");
         for reference in references {
             head.push_str(&format!("Example-Session-Reference: {reference}\r\n"));
         }
         head.push_str("Transfer-Encoding: chunked\r\n\r\n");
-        let sent = stream.write_all(head.as_bytes()).await;
-        sent.expect("send the headers");
-        Self {
-            stream,
-            received: Vec::new(),
-        }
+        Self::open(app, &head).await
     }
 
     /// Sends headers that announce a body of this length and nothing of it.
     pub async fn announce(app: &Router, reference: &str, length: usize) -> Self {
+        let mut head = format!("PUT {SESSION} HTTP/1.1\r\nHost: localhost\r\n");
+        head.push_str(&format!("Example-Session-Reference: {reference}\r\n"));
+        head.push_str(&format!("Content-Length: {length}\r\n\r\n"));
+        Self::open(app, &head).await
+    }
+
+    /// Sends the line of the request and the headers, as written.
+    pub async fn open(app: &Router, head: &str) -> Self {
         let (mut stream, server) = duplex(65_536);
         let app = app.clone();
         tokio::spawn(async move {
             let _ = axum::serve(Single(Some(server)), app).await;
         });
-        let mut head = format!("PUT {SESSION} HTTP/1.1\r\nHost: localhost\r\n");
-        head.push_str(&format!("Example-Session-Reference: {reference}\r\n"));
-        head.push_str(&format!("Content-Length: {length}\r\n\r\n"));
         let sent = stream.write_all(head.as_bytes()).await;
         sent.expect("send the headers");
         Self {

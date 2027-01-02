@@ -15,6 +15,8 @@ use crate::config::{ConfigError, LogLevel};
 #[derive(Clone, Copy, Debug)]
 pub enum Category {
     Request,
+    /// The identity or its permissions do not allow the request.
+    Access,
     Connection,
     Statement,
     Deadline,
@@ -27,6 +29,7 @@ impl Category {
     fn name(self) -> &'static str {
         match self {
             Self::Request => "request",
+            Self::Access => "access",
             Self::Connection => "connection",
             Self::Statement => "statement",
             Self::Deadline => "deadline",
@@ -60,7 +63,7 @@ impl From<StoreError> for Category {
 pub fn report(category: Category) {
     match category {
         // The client caused it, and can repeat it at will.
-        Category::Request => tracing::info!(category = %category.name()),
+        Category::Request | Category::Access => tracing::info!(category = %category.name()),
         _ => tracing::error!(category = %category.name()),
     }
 }

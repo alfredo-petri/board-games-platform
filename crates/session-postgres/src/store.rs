@@ -16,8 +16,8 @@ use crate::lease::Lease;
 
 #[derive(Clone)]
 pub struct PostgresStore {
-    pool: PgPool,
-    expected: Arc<Migrator>,
+    pub(crate) pool: PgPool,
+    pub(crate) expected: Arc<Migrator>,
 }
 
 impl PostgresStore {
@@ -67,7 +67,7 @@ impl SessionStore for PostgresStore {
 }
 
 /// Requires the expected versions, all successful and with the same checksums, and no other.
-async fn check_history(
+pub(crate) async fn check_history(
     connection: &mut PgConnection,
     expected: &Migrator,
 ) -> Result<(), StoreError> {
@@ -100,9 +100,7 @@ async fn create(
     session: Session,
 ) -> Result<Creation, StoreError> {
     check_history(connection, expected).await?;
-    let created_at_ns = i128::from(session.created_at_ms) * 1_000_000;
-    let created_at = OffsetDateTime::from_unix_timestamp_nanos(created_at_ns)
-        .map_err(|_| StoreError::Internal)?;
+    let created_at = instant(session.created_at_ms)?;
     let inserted: Option<Row> = sqlx::query_as(
         "INSERT INTO example_sessions
             (id, reference_digest, name, state, format_version, created_at)
@@ -118,11 +116,7 @@ async fn create(
     .bind(created_at)
     .fetch_optional(&mut *connection)
     .await
-    .map_err(|error| match failure(&error) {
-        // The row may have been confirmed before the connection was lost.
-        StoreError::Unavailable(Cause::Connection) => StoreError::Unconfirmed,
-        other => other,
-    })?;
+    .map_err(|error| unconfirmed(&error))?;
     if let Some(row) = inserted {
         return Ok(Creation::Created(to_session(row)));
     }
@@ -167,7 +161,7 @@ fn to_session((id, name, Json(state), format_version, created_at): Row) -> Sessi
         name,
         state: state.into(),
         format_version,
-        created_at_ms: created_at.unix_timestamp() * 1000 + i64::from(created_at.millisecond()),
+        created_at_ms: milliseconds(created_at),
     }
 }
 
@@ -212,8 +206,25 @@ impl From<StoredState> for State {
     }
 }
 
+pub(crate) fn instant(since_epoch_ms: i64) -> Result<OffsetDateTime, StoreError> {
+    let since_epoch_ns = i128::from(since_epoch_ms) * 1_000_000;
+    OffsetDateTime::from_unix_timestamp_nanos(since_epoch_ns).map_err(|_| StoreError::Internal)
+}
+
+pub(crate) fn milliseconds(instant: OffsetDateTime) -> i64 {
+    instant.unix_timestamp() * 1000 + i64::from(instant.millisecond())
+}
+
+/// The failure of a write, which may have been confirmed before the connection was lost.
+pub(crate) fn unconfirmed(error: &sqlx::Error) -> StoreError {
+    match failure(error) {
+        StoreError::Unavailable(Cause::Connection) => StoreError::Unconfirmed,
+        other => other,
+    }
+}
+
 /// Keeps the kind of the failure and leaves the message of the driver behind.
-fn failure(error: &sqlx::Error) -> StoreError {
+pub(crate) fn failure(error: &sqlx::Error) -> StoreError {
     let cause = match (error, sqlstate(error).as_deref()) {
         (sqlx::Error::Io(_), _) => Cause::Connection,
         // The server cancelled the statement, usually at its time limit.

@@ -2,7 +2,9 @@ use std::ffi::OsString;
 use std::os::unix::ffi::OsStringExt;
 use std::time::Duration;
 
-use api::config::{Config, ConfigError, LogLevel, MigrationConfig, Variables};
+use api::config::{
+    Config, ConfigError, IdentityConfig, IssueConfig, LogLevel, MigrationConfig, Variables,
+};
 
 const URL: &str = "postgres://user:synthetic-secret@db.example:6543/sessions";
 
@@ -212,4 +214,76 @@ fn s15_migrating_reads_only_its_own_variables() {
     assert_eq!(config.database.get_host(), "db.example");
     assert_eq!(config.database.get_database(), Some("sessions"));
     assert_eq!(config.log_level, LogLevel::Error);
+}
+
+#[test]
+fn i19_identity_is_off_unless_the_mode_is_synthetic() {
+    assert_eq!(accept(&[]).identity, None);
+    // Without the mode, its other variables do not matter.
+    assert_eq!(accept(&[("VISIT_TTL_MINUTES", "invalid")]).identity, None);
+
+    for (minutes, seconds) in [("1", 60), ("90", 5400), ("1440", 86_400)] {
+        let config = accept(&[
+            ("IDENTITY_MODE", "synthetic"),
+            ("VISIT_TTL_MINUTES", minutes),
+        ]);
+        let visit_lifetime = Duration::from_secs(seconds);
+        assert_eq!(config.identity, Some(IdentityConfig { visit_lifetime }));
+    }
+
+    for mode in ["", "real", "Synthetic", "synthetic ", "true"] {
+        let variables = variables(&[("IDENTITY_MODE", mode), ("VISIT_TTL_MINUTES", "60")]);
+        refuse(Config::from_variables(&variables), "IDENTITY_MODE", mode);
+        refuse(
+            IssueConfig::from_variables(&variables),
+            "IDENTITY_MODE",
+            mode,
+        );
+    }
+}
+
+#[test]
+fn i19_how_long_a_visit_lasts_has_no_default() {
+    let absent = variables(&[("IDENTITY_MODE", "synthetic")]);
+    refuse(Config::from_variables(&absent), "VISIT_TTL_MINUTES", "");
+
+    for value in ["", "0", "1441", "-1", "1.5", "60m"] {
+        let variables = variables(&[("IDENTITY_MODE", "synthetic"), ("VISIT_TTL_MINUTES", value)]);
+        let result = Config::from_variables(&variables);
+        refuse(result, "VISIT_TTL_MINUTES", value);
+    }
+}
+
+#[test]
+fn i19_how_long_an_invite_lasts_has_no_default() {
+    let absent = variables(&[("IDENTITY_MODE", "synthetic")]);
+    let result = IssueConfig::from_variables(&absent);
+    refuse(result, "INVITE_TTL_MINUTES", "");
+
+    for value in ["", "0", "10081", "7d"] {
+        let variables = variables(&[
+            ("IDENTITY_MODE", "synthetic"),
+            ("INVITE_TTL_MINUTES", value),
+        ]);
+        let result = IssueConfig::from_variables(&variables);
+        refuse(result, "INVITE_TTL_MINUTES", value);
+    }
+    for (minutes, seconds) in [("1", 60), ("10080", 604_800)] {
+        let variables = variables(&[
+            ("IDENTITY_MODE", "synthetic"),
+            ("INVITE_TTL_MINUTES", minutes),
+        ]);
+        let config = IssueConfig::from_variables(&variables);
+        let lifetime = config.map(|config| config.invite_lifetime);
+        assert_eq!(lifetime, Ok(Duration::from_secs(seconds)));
+    }
+}
+
+#[test]
+fn i18_an_invite_needs_the_mode() {
+    let variables = variables(&[("INVITE_TTL_MINUTES", "60")]);
+
+    let result = IssueConfig::from_variables(&variables);
+
+    refuse(result, "IDENTITY_MODE", "");
 }

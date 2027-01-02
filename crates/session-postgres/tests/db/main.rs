@@ -2,6 +2,8 @@
 
 mod concurrency;
 mod contract;
+mod identity;
+mod identity_races;
 mod interruption;
 mod migrations;
 mod schema;
