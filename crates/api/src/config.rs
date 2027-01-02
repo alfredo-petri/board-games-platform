@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 use std::ffi::{OsStr, OsString};
-use std::net::{Ipv4Addr, SocketAddr};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::time::Duration;
 
 use session_postgres::PgConnectOptions;
@@ -39,16 +39,28 @@ pub struct ConfigError {
 }
 
 impl Config {
-    pub fn from_variables(_variables: &Variables) -> Result<Self, ConfigError> {
-        Ok(Self {
-            database: PgConnectOptions::new_without_pgpass(),
-            address: SocketAddr::from((Ipv4Addr::UNSPECIFIED, 0)),
-            log_level: LogLevel::Warn,
-            max_connections: 0,
-            acquire_timeout: Duration::ZERO,
-            statement_timeout: Duration::ZERO,
-            request_timeout: Duration::ZERO,
-        })
+    pub fn from_variables(variables: &Variables) -> Result<Self, ConfigError> {
+        let config = Self {
+            database: database(variables)?,
+            address: SocketAddr::new(host(variables)?, PORT.read(variables)?),
+            log_level: log_level(variables)?,
+            max_connections: MAX_CONNECTIONS.read(variables)?,
+            acquire_timeout: ACQUIRE_TIMEOUT.read_ms(variables)?,
+            statement_timeout: STATEMENT_TIMEOUT.read_ms(variables)?,
+            request_timeout: REQUEST_TIMEOUT.read_ms(variables)?,
+        };
+        for (integer, timeout) in [
+            (ACQUIRE_TIMEOUT, config.acquire_timeout),
+            (STATEMENT_TIMEOUT, config.statement_timeout),
+        ] {
+            if timeout >= config.request_timeout {
+                return Err(ConfigError {
+                    variable: integer.variable,
+                    rule: "must be less than REQUEST_TIMEOUT_MS",
+                });
+            }
+        }
+        Ok(config)
     }
 }
 
@@ -84,6 +96,17 @@ fn names_host_and_database(url: &str) -> bool {
         && !database.trim_start_matches('/').is_empty()
 }
 
+fn host(variables: &Variables) -> Result<IpAddr, ConfigError> {
+    let Some(host) = variables.get(OsStr::new("HOST")) else {
+        return Ok(IpAddr::V4(Ipv4Addr::LOCALHOST));
+    };
+    let address = host.to_str().and_then(|host| host.parse().ok());
+    address.ok_or(ConfigError {
+        variable: "HOST",
+        rule: "must be a literal IP address",
+    })
+}
+
 fn log_level(variables: &Variables) -> Result<LogLevel, ConfigError> {
     let Some(level) = variables.get(OsStr::new("LOG_LEVEL")) else {
         return Ok(LogLevel::Info);
@@ -96,5 +119,68 @@ fn log_level(variables: &Variables) -> Result<LogLevel, ConfigError> {
             variable: "LOG_LEVEL",
             rule: "must be error, warn or info",
         }),
+    }
+}
+
+/// A variable with a decimal integer between two limits, both allowed.
+struct Integer {
+    variable: &'static str,
+    limits: (u32, u32),
+    default: u32,
+    rule: &'static str,
+}
+
+const PORT: Integer = Integer {
+    variable: "PORT",
+    limits: (1, 65_535),
+    default: 3000,
+    rule: "must be a decimal integer within [1,65535]",
+};
+const MAX_CONNECTIONS: Integer = Integer {
+    variable: "DB_MAX_CONNECTIONS",
+    limits: (1, 16),
+    default: 4,
+    rule: "must be a decimal integer within [1,16]",
+};
+const ACQUIRE_TIMEOUT: Integer = Integer {
+    variable: "DB_ACQUIRE_TIMEOUT_MS",
+    limits: (100, 2000),
+    default: 500,
+    rule: "must be a decimal integer within [100,2000]",
+};
+const STATEMENT_TIMEOUT: Integer = Integer {
+    variable: "DB_STATEMENT_TIMEOUT_MS",
+    limits: (100, 3000),
+    default: 1000,
+    rule: "must be a decimal integer within [100,3000]",
+};
+const REQUEST_TIMEOUT: Integer = Integer {
+    variable: "REQUEST_TIMEOUT_MS",
+    limits: (500, 5000),
+    default: 4000,
+    rule: "must be a decimal integer within [500,5000]",
+};
+
+impl Integer {
+    fn read<T: TryFrom<u32>>(&self, variables: &Variables) -> Result<T, ConfigError> {
+        let (lowest, highest) = self.limits;
+        let number = match variables.get(OsStr::new(self.variable)) {
+            None => Some(self.default),
+            // The digits are checked because Rust would also accept a plus sign.
+            Some(value) => value
+                .to_str()
+                .filter(|text| text.bytes().all(|byte| byte.is_ascii_digit()))
+                .and_then(|text| text.parse::<u32>().ok())
+                .filter(|number| (lowest..=highest).contains(number)),
+        };
+        let number = number.and_then(|number| T::try_from(number).ok());
+        number.ok_or(ConfigError {
+            variable: self.variable,
+            rule: self.rule,
+        })
+    }
+
+    fn read_ms(&self, variables: &Variables) -> Result<Duration, ConfigError> {
+        self.read(variables).map(Duration::from_millis)
     }
 }
