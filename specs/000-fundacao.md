@@ -15,13 +15,15 @@ Todo código do produto nasce em um repositório público com CI, documentação
 | F0 | Documentos, verificador, limitador local e workflow de CI | Implementada |
 | F1 | Repositório público e proteção da `main` | Repositório criado; proteção pendente |
 | Ensaio de CD | Pacote técnico e promoção manual, sem publicar produto | Implementado; execução pendente |
-| F2 | Workspaces Rust e TypeScript com uma regra real cada | Proposta; antecipada só na sessão de exemplo |
+| F2 | Workspaces Rust e TypeScript com uma regra real cada | Proposta; antecipada só na sessão de exemplo e no `GameSpec` |
 | F3 | Imagens e testes de navegador na `main` | Proposta; navegador antecipado só na sessão de exemplo |
 | F4 | Entrega no servidor, com volta ao digest anterior | Proposta |
 
 F2 depende do aceite da especificação do piloto, a [ESP-001](001-piloto.md). F3 e F4 acompanham a primeira tela jogável.
 
-- [Exceção técnica à F2 para a BGP-7 (#7)](005-sessao-recuperavel.md#exceção-técnica-à-f2): **aceita em 2027-01-01**, só para essa entrega. Para as demais, a condição acima continua valendo.
+- [Exceção técnica à F2 para a BGP-7 (#7)](005-sessao-recuperavel.md#exceção-técnica-à-f2): **aceita em 2027-01-01**, só para essa entrega.
+- [Exceção técnica à F2 para a BGP-9 (#9)](007-gamespec.md#exceção-técnica-à-f2): **aceita em 2027-01-02**, só para o contrato e os validadores do `GameSpec`, com exemplos sintéticos.
+- Para as demais entregas, a condição acima continua valendo.
 
 ## Requisitos
 

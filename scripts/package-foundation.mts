@@ -48,6 +48,10 @@ export const PACKAGE_FILES: readonly string[] = [
   "contracts/fixtures/put-unexpected-body.json",
   "contracts/fixtures/ready.json",
   "contracts/fixtures/route-not-found.json",
+  "contracts/game-spec/cases.json",
+  "contracts/game-spec/dice.canonical.json",
+  "contracts/game-spec/dice.json",
+  "contracts/game-spec/v1.schema.json",
   "package.json",
   "scripts/check-docs.mts",
   "scripts/limited.sh",
@@ -68,6 +72,8 @@ export const PACKAGE_FILES: readonly string[] = [
   "specs/004-partida-narrada.md",
   "specs/005-cenarios-sessao.md",
   "specs/005-sessao-recuperavel.md",
+  "specs/007-cenarios-gamespec.md",
+  "specs/007-gamespec.md",
 ]
 
 export interface Source {
