@@ -18,7 +18,7 @@ Os documentos e erros exatos estão em [`cases.json`](../contracts/game-spec/cas
 | GS09 | Números no limite e um além; faixa invertida | No limite, válido; além, erro com o limite | Rust, TS |
 | GS10 | 65.536 e 65.537 bytes; 16 e 17 níveis; 20 mil listas abertas; colchetes dentro de texto | No limite, válido; além, um só erro, sem interromper o processo | Rust, TS |
 | GS11 | 32 e 33 fases; 64 e 65 ações; 32 e 33 efeitos; 300 e 301 peças; 100 e 101 repetições | No limite, válido; um a mais, erro com o limite | Rust, TS |
-| GS12 | 2.000 e 2.001 operações; calculados que se multiplicam além de qualquer inteiro; os mesmos sem uso | O custo é somado a cada uso e para ao passar do limite | Rust, TS |
+| GS12 | 2.000 e 2.001 operações; calculados que se multiplicam além de qualquer inteiro; os mesmos sem uso; 900 calculados encadeados | O custo é somado a cada uso e para ao passar do limite | Rust, TS |
 | GS13 | 51 erros; posições 2 e 10 de uma lista | Saem os 50 primeiros, na ordem de texto | Rust, TS |
 | GS14 | `6.0`, `600E-2`, `-0`, `6.000000000000001`, `1e400`, inteiros acima de 2^53 e de 64 bits | A mesma leitura ou o mesmo erro | Rust, TS |
 | GS15 | Par Unicode pela metade, campo repetido, marca de ordem de bytes, vírgula a mais, comentário, texto vazio | A mesma leitura ou o mesmo erro | Rust, TS |
@@ -45,7 +45,7 @@ Os documentos e erros exatos estão em [`cases.json`](../contracts/game-spec/cas
 
 ### GS19 — Mensagem que aponta e orienta
 
-- **Dado** cada erro dos casos comuns, **quando** vira mensagem, **então** traz o caminho do campo em linguagem comum e o que corrigir, com o limite quando houver. Não mostra código, chave de texto nem lacuna por preencher.
+- **Dado** cada erro dos casos comuns, **quando** vira mensagem, **então** traz o caminho do campo em linguagem comum e o que corrigir, com o limite quando houver. Não mostra código, chave de texto nem lacuna por preencher. Formato incompatível diz qual é aceito, não um máximo.
 - **Exemplo:** “Ações › rollDie › efeito 2 › contador: este nome não existe. Escolha um item já criado ou crie-o antes.”
 - **Borda:** campo desconhecido aparece com o nome escrito pela pessoa, como texto.
 - **Onde:** TS.
@@ -61,7 +61,7 @@ O documento sai do exemplo de dados ou de um texto próprio.
 
 | Campo | Significado |
 | --- | --- |
-| `changes` | Mudanças no exemplo, em ordem: `set` cria ou troca; `remove` retira; `fill` completa um objeto (`extra1`, `extra2`…) ou uma lista até `upTo` itens iguais a `value` |
+| `changes` | Mudanças no exemplo, em ordem: `set` cria ou troca; `remove` retira; `fill` completa um objeto (`extra1`, `extra2`…) ou uma lista até `upTo` itens iguais a `value`; `chain` cria de `link1` a `link<upTo>`, cada calculado apontando para o seguinte, e o último vale 1 |
 | `replace` | Troca um trecho, que aparece uma só vez, no **texto** do exemplo |
 | `text` | Texto completo |
 | `padTo` | Exemplo seguido de espaços até esse número de bytes |
@@ -77,7 +77,7 @@ Fixe o SHA e use a CI dele. Registre no PR:
 | --- | --- | --- |
 | Validados após correção | validados / corrigidos | 1 / 1 em cada linguagem |
 | Incompatíveis aceitos | quantidade | 0 |
-| Casos iguais nas duas linguagens | iguais / 115 | 115 / 115 |
+| Casos iguais nas duas linguagens | iguais / 121 | 121 / 121 |
 | Observações com pessoas | contadas à parte | 0 nesta entrega |
 
 É ensaio sintético: mostra que a regra é a mesma nos casos listados, não que uma pessoa entende a mensagem nem que não exista divergência fora deles.

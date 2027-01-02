@@ -24,7 +24,7 @@ Descrever um jogo como dados e dizer a quem cria **qual campo** impede a valida�
 
 | Parte | Entrega |
 | --- | --- |
-| 1, #9 | Base do formato, dados, erros, limites, ciclos e versões |
+| 1, #9 | Base, dados, erros, limites, ciclos e versões |
 | 2, #40 | Zonas, cartas, segredo, escolha simultânea, acampamento e término antecipado. Congela o formato 1 e libera a #10 |
 | 3, #41 | Alegação e contestação. Depende de P08 |
 
@@ -35,7 +35,7 @@ Objeto JSON. Todo campo é obrigatório, mesmo vazio, exceto `when`, cuja ausên
 | Campo | Conteúdo |
 | --- | --- |
 | `formatVersion` | 1 |
-| `name` | Título: 1 a 80 caracteres Unicode, sem caractere de controle nem espaço (U+0020) nas pontas |
+| `name` | Título: 1 a 80 pontos de código Unicode, sem caractere de controle (U+0000–001F, U+007F–009F) nem espaço (U+0020) nas pontas |
 | `seats` | `min` e `max`, de 2 a 6 |
 | `parameters` | Valor, faixa e `variable`, que só registra a indicação do autor. Não libera variação (P01) |
 | `components` | Dado: `sides` de 2 a 100, `count` e `resource` |
@@ -58,14 +58,14 @@ Regras são árvores de objetos com `op`. A lista é fechada.
 
 | Onde | Operações |
 | --- | --- |
-| Valor | Número literal; `parameter`, `counter`, `computed`; `played`, vezes que a fase começou, contando a atual; `highest`, maior contador entre `all` ou `others`; `add` (2 a 8), `subtract`, `multiply` |
+| Valor | Número literal; `parameter`, `counter`, `computed`; `played`, vezes que a fase citada já começou na partida, zero se nenhuma; `highest`, maior contador entre `all` ou `others`; `add` (2 a 8), `subtract`, `multiply` |
 | Condição | `equal`, `less`; `all`, `any` (2 a 8); `not` |
 | Efeito | `roll`, que rola todas as peças do componente e grava a soma em `into`; `increase`; `set`. Todos aceitam `when` |
 | Reservada | `verdict`: recusada como indisponível até P08 |
 
 `counter` é o do assento avaliado. Efeito muda só o próprio assento.
 
-**Código e recursos.** Nenhum campo aceita código: texto no lugar de regra é erro, e título é exibido como texto, nunca interpretado. `resource` só aceita itens do catálogo do formato, hoje `die-plain`; endereço, arquivo ou conteúdo embutido são recusados sem ser abertos.
+**Código e recursos.** Texto no lugar de regra é erro, e título é sempre texto, nunca interpretado. `resource` só aceita o catálogo do formato, hoje `die-plain`; endereço, arquivo ou conteúdo embutido são recusados sem ser abertos.
 
 ## Validação
 
@@ -73,35 +73,37 @@ Entrada: o texto. Saída: a descrição com sua leitura canônica, ou de 1 a 50 
 
 | Etapa | Confere |
 | --- | --- |
-| 1. Documento | Tamanho, profundidade (medida no texto, fora das aspas) e JSON válido, nesta ordem; para no primeiro erro |
+| 1. Documento | Tamanho, profundidade e JSON válido, nesta ordem; para no primeiro erro. A profundidade é medida no texto, fora das aspas; fechamento sem abertura não desconta |
 | 2. Versão | Raiz é objeto e `formatVersion` é 1. Em outra versão, nada mais é julgado |
 | 3. Forma | Campos, tipos, listas fechadas, nomes, faixas e quantidade de argumentos |
 | 4. Referências | Todo nome citado existe na seção certa |
 | 5. Ciclos e limites | Repetição de fases, calculados e totais |
 | 6. Visibilidade | Parte 2 |
 
-Uma etapa com erro impede as seguintes. Dentro da etapa, todos os erros são reunidos, ordenados por `path` e depois `code`, por ponto de código Unicode, e cortados em 50. Posições de lista também são ordenadas como texto.
+Uma etapa com erro impede as seguintes. Dentro dela, os erros são reunidos, ordenados por `path` e depois `code`, por ponto de código Unicode, e cortados em 50. Posições de lista também são ordenadas como texto.
 
-**Erro:** `path` em JSON Pointer (RFC 6901), vazio para o documento; `code` da lista em `cases.json`; `limit` só nos códigos abaixo. O texto em português fica no cliente. O erro nunca traz o valor recusado nem diagnóstico interno.
+**Erro:** `path` em JSON Pointer (RFC 6901), vazio para o documento; `code` da lista em `cases.json`; `limit` só nos códigos abaixo. O texto em português fica no cliente. O erro não traz o valor recusado nem diagnóstico interno.
 
 | `limit` | Códigos |
 | --- | --- |
 | Limite violado | `below_minimum`, `above_maximum`, `too_few_items`, `too_many_items`, `too_many_pieces`, `too_many_repeats`, `too_many_operations`, `document_too_large`, `document_too_deep` |
-| Versão aceita | `unsupported_version` |
+| Formato aceito, não um máximo | `unsupported_version` |
 
 - Campo ausente e campo desconhecido apontam para o próprio campo. Nome de item fora do padrão aponta para o item, e seu conteúdo também é conferido.
 - `mode`, `kind` ou `op` ausente ou inválido é o único erro daquele objeto.
+- Valor que não é texto em campo de nome ou de opção: `expected_text`.
+- Lista de tamanho errado também tem os itens conferidos. Ação repetida na fase: `duplicate_item` em cada repetição, só para nome válido.
 - `seats.max` menor que `min`: erro em `max`, com `limit` igual a `min`. Em parâmetro, o mesmo; se a faixa for válida, confere-se `value`. Só quando os números envolvidos são válidos.
 - Operação existente no lugar errado: `misplaced_operation`.
 
 ### Ciclos
 
-- **Fases:** sem contar o retorno da repetição, o caminho por `next` e `then` não pode voltar à mesma fase, nem em fase nunca alcançada. O erro fica em cada `next` ou `then` do ciclo. Como cada retorno tem máximo na partida inteira, toda partida tem um número finito de fases.
+- **Fases:** sem contar o retorno da repetição, o caminho por `next` e `then` não pode voltar à mesma fase, nem em fase nunca alcançada. O erro fica em cada `next` ou `then` do ciclo. Como cada retorno tem máximo na partida inteira, o número de fases é finito.
 - **Calculados:** nenhum pode depender de si mesmo. O erro fica em cada um que participa do ciclo, não em quem só o usa.
 
 ### Limites iniciais
 
-Aprovados como ponto de partida; podem mudar até a #40.
+Podem mudar até a #40.
 
 | Limite | Valor | Erro em |
 | --- | --- | --- |
@@ -115,34 +117,31 @@ Aprovados como ponto de partida; podem mudar até a #40.
 | Operações | 2.000 | Documento |
 | Zonas | 32 | Parte 2 |
 
-**Operações:** cada objeto com `op` em ações, fases e destaques vale 1. `computed` vale 1 mais o custo do que calcula, **a cada uso**: sem isso, poucos valores encadeados virariam bilhões de contas. Calculado sem uso não conta. A soma para ao passar do limite, sem estourar. Com ciclo entre calculados, não é feita.
+**Operações:** cada objeto com `op` em ações, fases e destaques vale 1. `computed` vale 1 mais o custo do que calcula, **a cada uso**: sem isso, poucas linhas virariam bilhões de contas. O custo de cada calculado é obtido uma só vez e para de crescer ao passar do limite. Calculado sem uso não conta. Com ciclo entre calculados, a soma não é feita.
 
 ## Leitura igual nas duas linguagens
 
-**Leitura canônica:** o mesmo documento em JSON sem espaços, campos em ordem alfabética, listas na ordem original, inteiros em decimal e texto só com os escapes obrigatórios. Compara-se byte a byte.
+**Leitura canônica:** o mesmo documento em JSON sem espaços, campos em ordem alfabética, listas na ordem original, inteiros em decimal. No texto, só `"` e `\` levam escape; o resto, inclusive U+2028, fica como é. Compara-se byte a byte.
 
 | Diferença conhecida | Regra comum |
 | --- | --- |
 | `6.0`, `0.6e1` | Inteiros, se o valor for inteiro depois do arredondamento para precisão dupla (IEEE 754). Em Rust exige `float_roundtrip`, do `serde_json` |
 | `-0` | Zero |
 | `1e400` | JSON inválido, mesmo em campo repetido |
+| Metade de par Unicode (`\ud83c`) | JSON inválido, mesmo em nome de campo ou campo repetido. Como no caso anterior, o `JSON.parse` aceita: o texto é conferido à parte |
 | Inteiro acima de 2^53 | Fora da faixa |
-| Metade de par Unicode (`\ud83c`) | JSON inválido, mesmo em nome de campo ou campo repetido |
 | Campo repetido | Vale o último. O navegador não informa a repetição |
 
 ## Versões
 
-- **Formato e revisão são coisas distintas.** `formatVersion` diz como ler. A revisão numera as versões validadas de um jogo, a partir de 1, e fica fora do documento.
-- **Histórico:** sequência imutável de revisões, em memória. Cada uma guarda o texto recebido, sem alteração, e a leitura canônica. Candidata válida gera **outro** histórico, com a revisão seguinte; inválida devolve os erros, e o histórico continua como estava.
+- **Formato não é revisão.** `formatVersion` diz como ler. A revisão numera as versões validadas de um jogo, a partir de 1, e fica fora do documento.
+- **Histórico:** sequência imutável de revisões, em memória. Cada uma guarda o texto recebido, sem alteração, e a leitura canônica. Candidata válida gera **outro** histórico, com a revisão seguinte; inválida só devolve os erros.
 - **Partida** fixa o número da revisão. Revisão posterior não muda texto nem leitura das anteriores.
 - **Depois do congelamento:** documento aceito continua aceito, com a mesma leitura. O formato 1 pode aceitar mais; mudar o sentido ou recusar o que era aceito exige outro número, e o leitor do 1 permanece.
 
-## Por que validar em cada linguagem
+## Dois validadores
 
-As alternativas estão em [decisões](../aicontext/decisoes.md). O custo é escrever a regra duas vezes: toda divergência encontrada vira caso comum.
-
-- `crates/game-spec`: só `serde_json`.
-- `apps/web/src/game-spec`: nada além do navegador. O `ajv`, já usado em testes, confere que schema e casos concordam.
+Um em `crates/game-spec`, só com `serde_json`; outro em `apps/web/src/game-spec`, sem dependência. Toda divergência encontrada vira caso comum. Alternativas em [decisões](../aicontext/decisoes.md).
 
 ## Capacidades da expedição
 
@@ -166,10 +165,9 @@ O que falta cabe em listas e campos novos, sem mudar o sentido do que existe.
 ## Critérios de aceite
 
 1. Os casos de `cases.json` dão o mesmo resultado em Rust e TypeScript, e cada código tem ao menos um caso.
-2. Quem cria vê o campo e o que corrigir, sem código interno.
-3. Nenhuma versão incompatível, referência inválida, ciclo sem limite, código ou recurso fora do catálogo é aceito.
-4. Candidata inválida não altera o histórico; a revisão 1 mantém texto e leitura depois da 2.
-5. Retirar a checagem de ciclo, de referência ou de versão reprova ao menos um teste em cada linguagem.
+2. A mensagem diz o campo e o que corrigir, sem código interno.
+3. Nada incompatível é aceito (GS03 a GS07) e o histórico não muda (GS17, GS18).
+4. Retirar a checagem de ciclo, de referência ou de versão reprova ao menos um teste em cada linguagem.
 
 ## Lacunas
 
@@ -178,7 +176,7 @@ O que falta cabe em listas e campos novos, sem mudar o sentido do que existe.
 | G01 | Conta que passa de 64 bits durante a partida | O validador não promete que não ocorre | #10 |
 | G02 | Fase, ação ou calculado sem uso | Aceito, sem aviso | #17 |
 | G03 | Caractere que inverte ou oculta texto no título | Aceito; quem exibe isola o texto | #17 |
-| G04 | Clareza dos erros para iniciantes | Sem observação com pessoas | #17 |
+| G04 | Clareza dos erros para iniciantes | Não medida | #17 |
 
 ## Reversão
 

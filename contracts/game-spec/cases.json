@@ -619,6 +619,62 @@
     },
     {
       "scenario": "GS08",
+      "name": "a name and its content, both wrong",
+      "changes": [
+        {"set":"/counters/Bad","value":{"owner":"seat","visibility":"public","initial":"0"}},
+        {"set":"/phases/roll/actions","value":["Bad","Bad"]}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/counters/Bad","code":"invalid_id"},
+        {"path":"/counters/Bad/initial","code":"expected_integer"},
+        {"path":"/phases/roll/actions/0","code":"invalid_id"},
+        {"path":"/phases/roll/actions/1","code":"invalid_id"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "a name with 40 letters",
+      "changes": [
+        {"set":"/counters/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","value":{"owner":"seat","visibility":"public","initial":0}},
+        {"set":"/end/ranking/counter","value":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+      ],
+      "schema": true,
+      "errors": []
+    },
+    {
+      "scenario": "GS08",
+      "name": "options that are not text",
+      "changes": [
+        {"set":"/components/d6/resource","value":1},
+        {"set":"/counters/face/owner","value":null},
+        {"set":"/phases/roll/mode","value":true},
+        {"set":"/computed/deficit/op","value":["add"]},
+        {"set":"/end/ranking/tie","value":{}}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/components/d6/resource","code":"expected_text"},
+        {"path":"/computed/deficit/op","code":"expected_text"},
+        {"path":"/counters/face/owner","code":"expected_text"},
+        {"path":"/end/ranking/tie","code":"expected_text"},
+        {"path":"/phases/roll/mode","code":"expected_text"}
+      ]
+    },
+    {
+      "scenario": "GS08",
+      "name": "a list of the wrong size and its items",
+      "changes": [
+        {"set":"/computed/deficit/args","value":[1,2,"3"]}
+      ],
+      "schema": false,
+      "errors": [
+        {"path":"/computed/deficit/args","code":"too_many_items","limit":2},
+        {"path":"/computed/deficit/args/2","code":"expected_value"}
+      ]
+    },
+    {
+      "scenario": "GS08",
       "name": "a field name that needs escaping",
       "changes": [
         {"set":"/seats/a~1b~0c","value":1},
@@ -872,6 +928,15 @@
     },
     {
       "scenario": "GS10",
+      "name": "closing what was not opened does not make room",
+      "text": "][[[[[[[[[[[[[[[[[",
+      "schema": null,
+      "errors": [
+        {"path":"","code":"document_too_deep","limit":16}
+      ]
+    },
+    {
+      "scenario": "GS10",
       "name": "brackets and quotes inside text are not levels",
       "text": "{\"formatVersion\":1,\"name\":\"\\\"[[[[[[[[[[[[[[[[[[{{{{\\\\\",\"seats\":{\"min\":2,\"max\":6},\"parameters\":{},\"components\":{},\"counters\":{\"points\":{\"owner\":\"seat\",\"visibility\":\"public\",\"initial\":-5}},\"computed\":{},\"actions\":{},\"phases\":{\"only\":{\"mode\":\"automatic\",\"effects\":[{\"op\":\"set\",\"counter\":\"points\",\"to\":7}],\"next\":null}},\"firstPhase\":\"only\",\"end\":{\"ranking\":{\"counter\":\"points\",\"order\":\"lowest\",\"tie\":\"shared\"},\"highlights\":{}}}",
       "schema": true,
@@ -1090,6 +1155,16 @@
         {"set":"/computed/g22","value":{"op":"add","args":[{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"},{"op":"computed","id":"g21"}]}},
         {"set":"/computed/g23","value":{"op":"add","args":[{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"},{"op":"computed","id":"g22"}]}},
         {"set":"/computed/g24","value":{"op":"add","args":[{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"},{"op":"computed","id":"g23"}]}}
+      ],
+      "schema": true,
+      "errors": []
+    },
+    {
+      "scenario": "GS12",
+      "name": "900 computed values in a row",
+      "changes": [
+        {"chain":"/computed","upTo":900},
+        {"set":"/phases/open/effects/1","value":{"op":"set","counter":"face","to":{"op":"computed","id":"link1"}}}
       ],
       "schema": true,
       "errors": []
