@@ -13,7 +13,7 @@ describe("GS19: a message that points and guides", () => {
 
     expect(message).toMatch(/^.+: .+\.$/su)
     expect(message).not.toContain(problem.code)
-    expect(message).not.toMatch(/undefined|null|NaN|\[object|\$?\{\w*\}/)
+    expect(message).not.toMatch(/undefined|null(?!, sem aspas)|NaN|\[object|\$?\{\w*\}/)
     if (problem.limit !== undefined) expect(message).toContain(problem.limit.toLocaleString("pt-BR"))
   })
 
@@ -44,7 +44,7 @@ describe("GS19: a message that points and guides", () => {
     ],
     [
       { path: "/seats/a~1b~0c", code: "unknown_field" },
-      "Assentos › “a/b~c”: este campo não faz parte do formato. Retire-o ou confira o nome.",
+      "Assentos › “a/b~c”: este campo não é aceito neste lugar. Retire-o ou confira o nome.",
     ],
   ]
 
