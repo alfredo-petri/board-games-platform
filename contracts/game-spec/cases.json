@@ -1395,6 +1395,15 @@
     },
     {
       "scenario": "GS14",
+      "name": "a limit written as -0",
+      "replace": ["{ \"value\": 6, \"min\": 1, \"max\": 6, \"variable\": false }","{ \"value\": -1, \"min\": -0, \"max\": 6, \"variable\": false }"],
+      "schema": true,
+      "errors": [
+        {"path":"/parameters/bonusFace/value","code":"below_minimum","limit":0}
+      ]
+    },
+    {
+      "scenario": "GS14",
       "name": "a number inside text is text",
       "text": "{\"formatVersion\":1,\"name\":\"1e400\",\"seats\":{\"min\":2,\"max\":6},\"parameters\":{},\"components\":{},\"counters\":{\"points\":{\"owner\":\"seat\",\"visibility\":\"public\",\"initial\":-5}},\"computed\":{},\"actions\":{},\"phases\":{\"only\":{\"mode\":\"automatic\",\"effects\":[{\"op\":\"set\",\"counter\":\"points\",\"to\":7}],\"next\":null}},\"firstPhase\":\"only\",\"end\":{\"ranking\":{\"counter\":\"points\",\"order\":\"lowest\",\"tie\":\"shared\"},\"highlights\":{}}}",
       "schema": true,

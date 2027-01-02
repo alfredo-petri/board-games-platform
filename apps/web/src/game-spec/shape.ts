@@ -14,7 +14,8 @@ export type Shaped =
 export function checkShape(document: unknown): Shaped {
   const problems: Problem[] = []
   const report: Report = (path, code, limit) => {
-    problems.push(limit === undefined ? { path, code } : { path, code, limit })
+    // Adding zero takes the sign away from -0, which an author can write as a limit.
+    problems.push(limit === undefined ? { path, code } : { path, code, limit: limit + 0 })
   }
   if (!isObject(document)) report("", "expected_object")
   else if (isSupported(document, report)) gameSpec(document, "", report)

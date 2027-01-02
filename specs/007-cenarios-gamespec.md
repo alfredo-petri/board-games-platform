@@ -77,7 +77,7 @@ Fixe o SHA e use a CI dele. Registre no PR:
 | --- | --- | --- |
 | Validados após correção | validados / corrigidos | 1 / 1 em cada linguagem |
 | Incompatíveis aceitos | quantidade | 0 |
-| Casos iguais nas duas linguagens | iguais / 124 | 124 / 124 |
+| Casos iguais nas duas linguagens | iguais / 125 | 125 / 125 |
 | Observações com pessoas | contadas à parte | 0 nesta entrega |
 
 É ensaio sintético: mostra que a regra é a mesma nos casos listados, não que uma pessoa entende a mensagem nem que não exista divergência fora deles.
