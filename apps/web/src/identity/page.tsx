@@ -32,13 +32,16 @@ export function VisitPage({ controller }: { controller: VisitController }) {
     element?.focus()
   }, [])
 
-  // Leaving the reopening removes the button that had the focus, without changing the title, so
-  // the heading does not remount: move the focus back to it by hand.
+  // Leaving the reopening removes the focused button only when the new state does not keep it
+  // (the `visit.check` button remains in `unavailable`). The title does not change then, so the
+  // heading does not remount: move the focus back to it by hand only when the button is gone.
   useEffect(() => {
     const left = previousScreen.current
     previousScreen.current = state.screen
-    if (left === "reopening" && state.screen !== "reopening") heading.current?.focus()
-  }, [state.screen])
+    if (left === "reopening" && state.screen !== "reopening" && button !== "visit.check") {
+      heading.current?.focus()
+    }
+  }, [state.screen, button])
 
   function submit(name?: string) {
     if (isPending) setRepetitions(repetitions + 1)

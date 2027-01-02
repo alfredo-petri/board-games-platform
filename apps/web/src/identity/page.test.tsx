@@ -157,6 +157,20 @@ describe("opening", () => {
     expect(notice()).toBe(text("visit.no_invite"))
     expectFocus(title())
   })
+
+  it("I22: keeps the focus on the check button when the new check stays unavailable", async () => {
+    openPage()
+    await reply("GET", "enter-unconfirmed")
+    expect(notice()).toBe(text("visit.unavailable"))
+
+    await activate("visit.check")
+    expect(notice()).toBe(text("visit.checking"))
+    await reply("GET", "enter-unconfirmed")
+
+    // The button is still there: the focus must not jump to the title.
+    expect(notice()).toBe(text("visit.unavailable"))
+    expectFocus(button("visit.check"))
+  })
 })
 
 describe("entry", () => {
